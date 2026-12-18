@@ -1,0 +1,1505 @@
+{
+  "title": "Question Bank - Additional Question (Part 3)",
+  "subject": "Module 7 - Additional Question (Part 3)",
+  "pageCount": 12,
+  "processedPages": 12,
+  "detectedMode": "extracted",
+  "questions": [
+    {
+      "id": "q_1",
+      "text": "How can you use the RAND function in MS Excel 365 to generate a random number between 1 and 10?",
+      "options": [
+        "=RAND() * 10",
+        "=RAND() + 1",
+        "=RAND() * 9 + 1",
+        "=RAND() + 10"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_2",
+      "text": "Which of the following is the latest technology in computer storage?",
+      "options": [
+        "Solid-State Drive (SSD)",
+        "Hard Disk Drive (HDD)",
+        "Blu-ray Disc (BD)",
+        "Magnetic Tape Drive (MTD)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_3",
+      "text": "Which is the last cell adddress of excel?",
+      "options": [
+        "XFD1045789",
+        "XFD1055786",
+        "XFD1048576",
+        "XFD1046576"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_4",
+      "text": "Which component of a computer is responsible for storing the operating system and user files?",
+      "options": [
+        "Random Access Memory",
+        "Central Processing Unit",
+        "Read Only Memory",
+        "Hard Disk Drive"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_5",
+      "text": "What is the purpose of the IFERROR function in Excel?",
+      "options": [
+        "To correct syntax errors in formulas",
+        "To calculate the error margin in a dataset",
+        "To Check if a value is an error and return a specific value if true.",
+        "To identify circular references in a worksheet"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_6",
+      "text": "What is the function of an IP address in computer networking?",
+      "options": [
+        "Identify the location of a website",
+        "Securely store user login information",
+        "Encrypt data transmission over the network",
+        "Assign a Unique identifier to devices on a network"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_7",
+      "text": "What is the purpose of a cookie in web browsing?",
+      "options": [
+        "Store user login information",
+        "Track User activity and preferences on a website",
+        "Enhance website security",
+        "Provide real time chat Support"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_8",
+      "text": "Which of the following is a type of computer virus?",
+      "options": [
+        "Trojan horse",
+        "Firewall",
+        "Router",
+        "CPU"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_9",
+      "text": "A computer language that is written in binary codes only is _____",
+      "options": [
+        "Machine language",
+        "C",
+        "C#",
+        "pascal"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_10",
+      "text": "In HTML, ……………….. at the bottom of the page. and usually contains disclaimers, copyright information etc.",
+      "options": [
+        "Header area",
+        "Menu bar",
+        "Body of the page",
+        "Footer area"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_11",
+      "text": "Which Excel function is used to find the last day of a specific month?",
+      "options": [
+        "LASTDAY()",
+        "ENDOFMONT H()",
+        "LASTDATE()",
+        "EOMONTH()"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_12",
+      "text": "Which of the following is designed to control the operations of a computer?",
+      "options": [
+        "User",
+        "Application Software",
+        "System Software",
+        "Utility Software"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_13",
+      "text": "The First Mechanical Computer Designed by Charles Babbage was called?",
+      "options": [
+        "Super Computer",
+        "Abacus",
+        "Calculator",
+        "Analytical Engine"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_14",
+      "text": "Which keyboard shortcut is used to switch between open windows in Windows?",
+      "options": [
+        "Windows key+ Tab",
+        "Ctrl + Tab",
+        "Alt + Tab",
+        "Shift + Tab"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_15",
+      "text": "Which Excel feature is used to identify and correct errors in formulas?",
+      "options": [
+        "Data Validation",
+        "Scenario Manager",
+        "What- If Analysis",
+        "Error Checking"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_16",
+      "text": "The DATEDIF formula in Excel is used to calculate the difference between two dates. Which of the following is the correct syntax for using the DATEDIF formula?",
+      "options": [
+        "DATEDIF(start date. end date, unit)",
+        "DATEDIF(unit, start_date, end_date)",
+        "DATEDIF(end date, start_date, unit)",
+        "DATEDIF(unit, end date, start_date)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_17",
+      "text": "Which of the following is the correct way to calculate the number of days between two dates using the DATEDIF formula?",
+      "options": [
+        "DATEDIF (start date, end date, \"Y\")",
+        "DATEDIF(start _date, end_date, \"M\")",
+        "DATEDIF(start date, end date, \"D\")",
+        "DATEDIF(start_d ate, end date, \"MD\")"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_18",
+      "text": "Which of the following is a tool used to view and manage running processes in Windows?",
+      "options": [
+        "Task scheduler",
+        "Task Manager",
+        "Control panel",
+        "Event viewer"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_19",
+      "text": "The \"Above Average\" rule in MS Excel 365 formats the cells that are:",
+      "options": [
+        "Above The average value in a range",
+        "Below the average value in a range",
+        "Equal to the average value in a range",
+        "Blank or empty"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_20",
+      "text": "Which key on the keyboard is used to capitalize letters?",
+      "options": [
+        "Control key",
+        "Shift key",
+        "Alt key",
+        "Enter key"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_21",
+      "text": "How can you use the COUNTBLANK function in MS Excel 365 to count the number of blank cells in a specific column?",
+      "options": [
+        "=COUNTBLANK(column_letter & \":\" & column_letter)",
+        "=COUNTBLANK(range)",
+        "=COUNTBLANK(row_number & \":\" & row_number)",
+        "=COUNTBLANK(\"A1:\" & column_letter & row_number)"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_22",
+      "text": "What does the WEEKDAY function in Excel do?",
+      "options": [
+        "Returns the current date and time",
+        "Calculates the number of days between two dates",
+        "Returns the day of the week for a given date",
+        "Converts a text string into a date"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_23",
+      "text": "Which of the following is a malicious program that captures keystrokes, allowing an attacker to obtain sensitive information?",
+      "options": [
+        "Ransomware",
+        "Keylogger",
+        "Spyware",
+        "File infectors"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_24",
+      "text": "Which one of the following groups contains graphical file extensions?",
+      "options": [
+        "JPG, CPX, GCM",
+        "GIF, TCE, WMF",
+        "JPG, GIF, BMP",
+        "TCP, JPG, BMP"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_25",
+      "text": "How can you highlight cells in MS Excel 365 that are greater than a specific value?",
+      "options": [
+        "Use the \"Greater Than\" rule in the Highlight Cell Rules menu",
+        "Use the \"Less Than\" rule in the Highlight Cell Rules menu",
+        "Use the \"Equal To rule in the Highlight Cell Rules menu",
+        "Use the \"Text That Contains\" rule in the Highlight Cell Rules menu"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_26",
+      "text": "How can you convert a time value to a specific time format using the TEXT function in MS Excel 365?",
+      "options": [
+        "=TEXT(time_value, \"hh:mm\")",
+        "=TEXT(time_value, “h:mm AM/PM”)",
+        "=TEXT(time value, \"hh:mm:ss\")",
+        "=TEXT(time value, \"mm:ss\")"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_27",
+      "text": "How can you remove duplicates from a range of cells in MS Excel 365?",
+      "options": [
+        "Data Tab, Remove Duplicates",
+        "Home tab, Remove Duplicates",
+        "Format tab, Remove Duplicates",
+        "Review tab, Remove Duplicates"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_28",
+      "text": "How can you enter the STDEV.P function in MS Excel 365 using the formula bar?",
+      "options": [
+        "=STDEV_P(range)",
+        "=STDEV(range)",
+        "=STDEV.P(range)",
+        "=STDEVP(range)"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_29",
+      "text": "What is the name of the Facebook feature that allows users to save posts to read later?",
+      "options": [
+        "Facebook favorites",
+        "Facebook bookmarks",
+        "Facebook Saved",
+        "Facebook archive"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_30",
+      "text": "How can you convert a time value to a text string with a specific time format in MS Excel 365?",
+      "options": [
+        "Use the TEXT function",
+        "Use the TIME function",
+        "Use the CONVERT function",
+        "Use the TIMEVALUE function"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_31",
+      "text": "The STDEV.P function in MS Excel 365 ignores:",
+      "options": [
+        "Text values in the range",
+        "Blank cells in the range",
+        "Zero values in the range",
+        "All Of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_32",
+      "text": "Which Excel feature is used to filter data based on multiple criteria?",
+      "options": [
+        "Sort",
+        "Conditional formatting",
+        "Advanced Filter",
+        "Data validation"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_33",
+      "text": "……….. is a process of searching bugs in software",
+      "options": [
+        "Compiling",
+        "Testing",
+        "Debugging",
+        "Running"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_34",
+      "text": "The \"Bottom 10% rule in MS Excel 365 formats the cells that contain the:",
+      "options": [
+        "Top 10% of values",
+        "Top 10 values",
+        "Bottom 10% of values",
+        "Bottom 10 values"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_35",
+      "text": "PARAM was developed by",
+      "options": [
+        "IIT Kanpur",
+        "C-DAC",
+        "BARC",
+        "IIT Delhi"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_36",
+      "text": "Consider the following path C:\\Device\\Letter\\Letter 1. What is name of the file in this path?",
+      "options": [
+        "Device",
+        "Letter",
+        "Letter 1",
+        "C"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_37",
+      "text": "To calculate the difference between two dates excluding weekends, which function should you use?",
+      "options": [
+        "NETWORKDAY S()",
+        "WORKDAY()",
+        "DAY()",
+        "DATEDIF()"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_38",
+      "text": "How can you use AutoFill to fill a series of dates in MS Excel 365?",
+      "options": [
+        "Type the starting date and press Enter",
+        "Type the starting date, select the range, and use the Fill handle",
+        "Type the starting date, go to the Data tab, and click on Fill",
+        "Type the starting date, right-click on the cell, and choose Fill Series"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_39",
+      "text": "What is the purpose of the Excel function SUBSTITUTE(A1, \"old\", \"new\")?",
+      "options": [
+        "Replaces all Occurrences of the text \"old\" in cell A1 with the text “new”",
+        "Replaces all occurrences of the text \"new\" in cell A1 with the text “old”",
+        "Calculates the sum of a range of values",
+        "Counts the number of cells that meet o certain criteria"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_40",
+      "text": "In Excel, what does the function =RAND () return?",
+      "options": [
+        "The current date",
+        "A Random number between 0 and 1",
+        "The value of the last cell in the active column",
+        "The sum of the values in the active row"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_41",
+      "text": "Which operation is not performed by computer?",
+      "options": [
+        "Understanding",
+        "Controlling",
+        "Processing",
+        "Inputting"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_42",
+      "text": "What is the function of a motherboard?",
+      "options": [
+        "To store data and files",
+        "To connect peripheral devices to the computer",
+        "To Provide a communicatio n pathway between hardware components",
+        "To regulate the flow of electricity in the computer"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_43",
+      "text": "How can you convert a time value to a text string with a specific time format in MS Excel 365?",
+      "options": [
+        "Use the TEXT function",
+        "Use the TIME function",
+        "Use the CONVERT function",
+        "Use the TIMEVALUE function"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_44",
+      "text": "Which of the following is not a font formatting option in Microsoft Word?",
+      "options": [
+        "Underline",
+        "Strikethrough",
+        "Highlight",
+        "Superscript"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_45",
+      "text": "How can you use the STDEV.P function in MS Excel 365 to calculate the standard deviation of a range of cells from Sheet1?",
+      "options": [
+        "=STDEV_P(Sheet1!A1:A10)",
+        "=STDEV(Sheet1!A1:A10)",
+        "=STDEV.P(Sheet1!A1:A10)",
+        "=STDEVP(Sheet1!A1:A10)"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_46",
+      "text": "Which of the following is a feature that allows you to star or bookmark specific messages in WhatsApp?",
+      "options": [
+        "Pin Messages",
+        "Favorite Messages",
+        "Mark Messages",
+        "Star Messages"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_47",
+      "text": "which of the following is a Gmail feature that allows you to search for emails using advanced criteria?",
+      "options": [
+        "Advanced Search",
+        "Search filters",
+        "Smail search",
+        "Super search"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_48",
+      "text": "Start screen was introduced in Which version of Windows?",
+      "options": [
+        "Windows 10",
+        "Windows 11",
+        "Windows 8",
+        "Windows 8.1"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_49",
+      "text": "Which feature in MS PowerPoint allows you to add predefined visual elements such as shapes arrows, and callouts to your slides?",
+      "options": [
+        "Clip Art",
+        "SmartArt",
+        "Action Buttons",
+        "Equation Editor"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_50",
+      "text": "How can you apply Data Bars to a range of cells in MS Excel 365?",
+      "options": [
+        "Go to the Home tab, click on Conditional Formatting, and select Data Bars",
+        "Go to the Insert tab, click on Data Bars, and select the desired range",
+        "Go to the Format tab, click on Data Bars, and choose the range from the dropdown",
+        "Go to the Review tab, click on Conditional Formatting, and choose Data Bars"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_51",
+      "text": "Vendor-created program modifications are called …………",
+      "options": [
+        "antiviruses",
+        "patches",
+        "holes",
+        "foxes"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_52",
+      "text": "What is the purpose of the Excel function= SUMPRODUCT(A1:A10, B1:B10)?",
+      "options": [
+        "Calculates the average of values in the range A1:A10 and B1:B10",
+        "Calculates the sum of values in the range A1:A10 and B1:B10",
+        "Calculates The sum of values in the range A1: A10 multiplied by the corresponding values in the range B1:B10",
+        "Checks if any cell in the range A1:A10 or B1:B10 is empty"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_53",
+      "text": "What is the Data Bars feature in MS Excel 365 used for?",
+      "options": [
+        "Creating custom data labels",
+        "Applying conditional formatting to cells",
+        "Generating random data in a range",
+        "Creating data validation rules"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_54",
+      "text": "How can you use absolute cell references in MS Excel 365 to fix a specific value in a formula?",
+      "options": [
+        "By using the SUM function",
+        "By using the AVERAGE function",
+        "By adding a dollar sign ($) before the cell reference",
+        "By using the IF function instead of cell references"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_55",
+      "text": "How can you quickly fill a column with a sequence of months using AutoFill in MS Excel 365?",
+      "options": [
+        "Type the first month and drag the Fill handle",
+        "Type the first month, go to the Home tab, and use the Fill Series option",
+        "Type the first month, select the range, and use the Fill handle",
+        "Type the first month, go to the Data tab, and click on Fil"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_56",
+      "text": "Which of the following is a tool used to manage and monitor system events in Windows?",
+      "options": [
+        "Event Viewer",
+        "Task manager",
+        "Device manager",
+        "Computer management"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_57",
+      "text": "When you cut or copy information it gets place in the ……..",
+      "options": [
+        "RAM",
+        "clipboard",
+        "Mother board",
+        "None Of these"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_58",
+      "text": "Which of the following is a tool used to manage user accounts in Windows?",
+      "options": [
+        "User Accounts",
+        "Computer management",
+        "System configuration",
+        "Task manager"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_59",
+      "text": "Which of the following is a method used by antivirus software to detect and identify computer viruses?",
+      "options": [
+        "Scanning for specific virus signatures",
+        "Removing all executable files from the system",
+        "Deleting temporary internet files",
+        "Disabling system updates"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_60",
+      "text": "What does the function= VLOOKUP (A1, B: C, 2, FALSE) do in Excel ?",
+      "options": [
+        "Searches For the value in A1 in column B and returns the corresponding value from column C.",
+        "Searches for the value in A1 in column C and returns the corresponding value from column B.",
+        "Searches for the value in B1 in column A and returns the corresponding value from column C.",
+        "Searches for the value in B1 in column C and returns the corresponding value from column B."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_61",
+      "text": "How can you apply a filter to a column in MS Excel 365?",
+      "options": [
+        "Data tab, Filter",
+        "Home Tab, Filter",
+        "View tab, Filter",
+        "Format tab, Filter"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_62",
+      "text": "A person who used his or her expertise to gain access to 50 other people's computers to get information illegally or do damage is a ………….",
+      "options": [
+        "spammer",
+        "hacker",
+        "instant messenger",
+        "programmer"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_63",
+      "text": "In MS Excel 365, which chart type is best suited for comparing proportions or percentages?",
+      "options": [
+        "Line chart",
+        "Bar chart",
+        "Pie Chart",
+        "Scatter chart"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_64",
+      "text": "Which type of storage device provides the fastest access to data?",
+      "options": [
+        "Hard disk drive",
+        "USB flash drive",
+        "Solid-State drive",
+        "Optical disc"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_65",
+      "text": "Which of the following is a feature of MS PowerPoint?",
+      "options": [
+        "Spreadsheet creation",
+        "Photo editing",
+        "Presentation Design and delivery",
+        "Email management"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_66",
+      "text": "How can you use the STDEV.P function in MS Excel 365 to calculate the standard deviation of a range named \"Sales\"?",
+      "options": [
+        "STDEV_P(Sales)",
+        "=STDEV(Sales)",
+        "=STDEV.P(Sales)",
+        "=STDEVP(Sales)"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_67",
+      "text": "Which generation of computers introduced graphical user interfaces (GU) and networking capabilities?",
+      "options": [
+        "Fifth generation",
+        "Fourth Generation",
+        "Third generation",
+        "Second generation"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_68",
+      "text": "What is the purpose of the Excel function =IF( A1>10, \"Yes\", \"No\")?",
+      "options": [
+        "Calculates the sum of a range of values",
+        "Checks If the value in cell A1 is greater than 10 and returns \"Yes\" if true, \"No\" if false",
+        "Checks if the value in cell A1 is smaller than 10 and returns \"Yes\" if true, \"No\" if false",
+        "Checks if the value in cell A1 is greater than 10 and returns \"No\" if true, \"Yes\" if false"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_69",
+      "text": "Which of the following is NOT an authentication method Supported by Gmat for enhanced security?",
+      "options": [
+        "Two-factor authentication",
+        "Biometric Authentication",
+        "Security keys",
+        "One-time password"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_70",
+      "text": "Facebook's feature that allows users to follow public figures and celebrities?",
+      "options": [
+        "Facebook fans",
+        "Facebook celebs",
+        "Facebook Followers",
+        "Facebook public figures"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_71",
+      "text": "which of the following is NOT a Gmail inbox category?",
+      "options": [
+        "Primary",
+        "Social",
+        "News",
+        "Updates"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_72",
+      "text": "How can you use the STDEV.P function in MS Excel 365 to calculate the standard deviation of a range named \"Expenses\" on a different worksheet named \"Sheet2\"?",
+      "options": [
+        "=STDEV_P(Sheet2!Expenses)",
+        "=STDEV(Sheet2!Expenses)",
+        "=STDEV.P(Sheet2! Expenses)",
+        "=STDEVP(Sheet2!Expenses)"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_73",
+      "text": "Which social media platform was acquired by Facebook in 2012 for $1 billion?",
+      "options": [
+        "Facebook",
+        "Twitter",
+        "Instagram",
+        "Linkedin"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_74",
+      "text": "How much free storage space does a typical Gmail account offer?",
+      "options": [
+        "5 GB",
+        "10 GB",
+        "15 GB",
+        "30 GB"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_75",
+      "text": "Which of the following is NOT a Gmail account recovery option?",
+      "options": [
+        "Phone number verification",
+        "Security question",
+        "Backup email address",
+        "CAPTCHA Verification"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_76",
+      "text": "Which of the following is not a type of paragraph alignment in Microsoft Word?",
+      "options": [
+        "left",
+        "right",
+        "justify",
+        "Diagonal"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_77",
+      "text": "Which of the following is not a way to change the line spacing in Microsoft Word?",
+      "options": [
+        "Use the keyboard shortcut Ctrl+ 1. Ctrl + 2 or Ctrl + 5",
+        "Type the line spacing into the Line Spacing box in the home tab",
+        "Use The line spacing slider in the View tab",
+        "Use the line spacing drop down menu in the home tab."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_78",
+      "text": "What is the maximum number of friends you can have on Facebook?",
+      "options": [
+        "2500",
+        "7500",
+        "5000",
+        "10000"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_79",
+      "text": "How can you use absolute cell references in MS Excel 365 to fix a specific value in a formula?",
+      "options": [
+        "By using the SUM function",
+        "By using the AVERAGE function",
+        "By adding a dollar sign ($) before the cell reference",
+        "By using the IF function instead of cell references"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_80",
+      "text": "Which of the following is the extension of Notepad?",
+      "options": [
+        ".ppt",
+        ".xls",
+        ".txt",
+        ".bmp"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_81",
+      "text": "The octal equivalent of 1100101.001010 is ______",
+      "options": [
+        "624.12",
+        "145.12",
+        "154.12",
+        "145.21"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_82",
+      "text": "How can you convert a time value to a specific time format using the TIME function in MS Excel 365?",
+      "options": [
+        "=TIME(hour, minute, second)",
+        "=TIMEVALUE(time_text)",
+        "=TIME(hour)",
+        "=TIMEVALUE(time_value)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_83",
+      "text": "Which social media platform is known for its disappearing photo and video messages, called \"Snaps\"?",
+      "options": [
+        "Facebook",
+        "Twitter",
+        "Instagram",
+        "Snapchat"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_84",
+      "text": "Which keyboard shortcut is used to open the windows Settings app in Windows 10/11?",
+      "options": [
+        "Shift+I",
+        "Alt + I",
+        "Windows key + I",
+        "Ctrl+I"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_85",
+      "text": "Which key combination is used to open the Windows Task Manager?",
+      "options": [
+        "Ctrl+Shift+Esc",
+        "Alt+ Tab",
+        "Ctrl+Alt+Del",
+        "Windows key + R"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_86",
+      "text": "Which Excel formula is used to convert a text string to lowercase?",
+      "options": [
+        "SMALL",
+        "LCASE",
+        "LOWER",
+        "TEXT"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_87",
+      "text": "How can you protect a worksheet in Excel?",
+      "options": [
+        "Go to the Review tab and click on the Protect Sheet button.",
+        "Apply a password to the worksheet.",
+        "Lock specific cells or ranges.",
+        "All Of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_88",
+      "text": "Computers Work in",
+      "options": [
+        "Machine linguistics",
+        "Binary Language",
+        "HTML code",
+        "Bit language"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_89",
+      "text": "The instructions for starting the computer are housed in ….………",
+      "options": [
+        "RAM",
+        "ROM Chip",
+        "CD-ROM",
+        "None of these"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_90",
+      "text": "What is the primary purpose of an Ethernet cable?",
+      "options": [
+        "Connect a computer to a power source",
+        "Transfer Data between computers on a local network",
+        "Connect a printer to a computer",
+        "Charge mobile devices"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_91",
+      "text": "What is the function of an HDMI (High-Definition Multimedia Interface) port on a computer?",
+      "options": [
+        "Connect to a wireless network",
+        "Transfer data between devices",
+        "Output High- quality audio and video to an external display",
+        "Provide additional USB ports"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_92",
+      "text": "Which of the following is the device used for converting maps, pictures, and drawings into digital form for storage in computers?",
+      "options": [
+        "Scanner",
+        "Printer",
+        "Plotter",
+        "MICR"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_93",
+      "text": "Which of the following is not a type of page orientation in Microsoft Word?",
+      "options": [
+        "Square",
+        "Landscape",
+        "Portrait",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_94",
+      "text": "Which keyboard shortcut is used to minimize all open windows in Windows?",
+      "options": [
+        "Ctrl+D",
+        "Windows key + P",
+        "Windows key + D",
+        "Windows key + R"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_95",
+      "text": "Which type of keyboard is specifically designed to reduce strain and discomfort during long typing sessions?",
+      "options": [
+        "Mechanical keyboard",
+        "Membrane keyboard",
+        "Wireless keyboard",
+        "Ergonomic keyboard"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_96",
+      "text": "What is the purpose of the INDEX function in Excel?",
+      "options": [
+        "To return the average of a range of values",
+        "To return the sum of a range of values",
+        "To Return the value of a specific cell in a range",
+        "To return the count of cells in a range that meet a certain criteria."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_97",
+      "text": "Which Excel feature is used to highlight cells that meet specific criteria?",
+      "options": [
+        "Data tables",
+        "Conditional Formatting",
+        "What if Analysis",
+        "Scenario Manager"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_98",
+      "text": "Can you share your live location with other WhatsApp users?",
+      "options": [
+        "Yes, but only for a maximum duration of 1 hour",
+        "No, live location sharing is not a feature in WhatsApp",
+        "Yes, For a duration of 15 minutes. 1 hour, or 8 hours",
+        "Yes, but only with contacts on your favorites list"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_99",
+      "text": "How can you generate a random number between two specified values using the RAND function in MS Excel 365?",
+      "options": [
+        "=RAND() * (Upper Value - Lower Value) + Lower Value",
+        "=RAND() + (Upper Value - Lower Value)",
+        "=RAND() * (Upper Value + Lower Value)",
+        "=RAND() + (Upper Value + Lower Value)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_100",
+      "text": "A computer is accurate, but if the result of a computation is false, what is the main reason for it?",
+      "options": [
+        "Power failure",
+        "The computer circuits",
+        "Incorrect data entry",
+        "Distraction"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_101",
+      "text": "Moving from one website to another is called",
+      "options": [
+        "Browsing",
+        "Downloading",
+        "Attaching",
+        "Uploading"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_102",
+      "text": "The first completely 64-bit compatible version of Android",
+      "options": [
+        "Android 5.0 Lollipop",
+        "Android 2.3 Gingerbread",
+        "Android 4.0 Ice Cream Sandwich",
+        "Android 3.0 Honeycomb"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_103",
+      "text": "Which Excel function can be used to extract the hour from a time value in MS Excel 365?",
+      "options": [
+        "HOUR",
+        "MINUTE",
+        "SECOND",
+        "TIME"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_104",
+      "text": "Which of the following is a type of computer virus that spreads by attaching itself to executable files?",
+      "options": [
+        "File infectors",
+        "Spyware",
+        "Adware",
+        "Logic bomb"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_105",
+      "text": "How can you apply the STDEV.P function to a range of cells in MS Excel 365?",
+      "options": [
+        "Home tab, Statistical Functions",
+        "Formulas Tab, Statistical Functions",
+        "Data tab, Statistical Functions",
+        "Review tab, Statistical Functions"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_106",
+      "text": "The syntax of the TRIM function in MS Excel 365 is:",
+      "options": [
+        "LEFT(text, num_chars)",
+        "UPPER(text)",
+        "TRIM(text)",
+        "LEN(text)"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_107",
+      "text": "In the binary Language each letter of the alphabet, each number and each special character is made up of a unique combination of",
+      "options": [
+        "eight bytes",
+        "eight characters",
+        "eight bits",
+        "eight kilobytes"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_108",
+      "text": "Output devices make it possible to",
+      "options": [
+        "View or print a data",
+        "Scan a data",
+        "Input a data",
+        "Sending a data"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_109",
+      "text": "Which of the following technologies is used to improve website performance and reduce loading times by storing frequently accessed data closer to the user?",
+      "options": [
+        "Content Delivery Network (CDN)",
+        "Internet of Things (IoT)",
+        "Machine Learning (ML)",
+        "Robotics Process Automation (RPA)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_110",
+      "text": "The \"Below Average\" rule in MS Excel 365 formats the cells that are:",
+      "options": [
+        "Above the average value in a range",
+        "Below The average value in a range",
+        "Equal to the average value in a range",
+        "Blank or empty"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_111",
+      "text": "Which Excel formula can be used to extract the day from a given date?",
+      "options": [
+        "MONTH()",
+        "YEAR()",
+        "DAY()",
+        "DATE()"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_112",
+      "text": "Which Excel function can be used to extract the minute from a time value in MS Excel 365?",
+      "options": [
+        "HOUR",
+        "MINUTE",
+        "SECOND",
+        "TIME"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_113",
+      "text": "Which social media platform is primarily used for professional networking and job searching?",
+      "options": [
+        "Facebook",
+        "Twitter",
+        "Instagram",
+        "Linkedin"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_114",
+      "text": "How can you use the MODE function in MS Excel 365 to calculate the mode of a range of cells from A1 to A10?",
+      "options": [
+        "=MODE(A1:A10)",
+        "=MEAN(A1:A10)",
+        "=MEDIAN(A1:A10)",
+        "=MAX(A1:A10)"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_115",
+      "text": "Which keyboard shortcut is used to take a screenshot in Windows?",
+      "options": [
+        "Alt print screen",
+        "Ctrl print screen",
+        "Windows Key + Print screen",
+        "Shift + print screen"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_116",
+      "text": "How can you remove Highlight Cell Rules from a range of cells in MS Excel 365?",
+      "options": [
+        "Go to the Home tab, click on Conditional Formatting, and select Clear Rules",
+        "Go to the Format tab, click on Highlight Cell Rules, and choose Remove Highlight Cell Rules",
+        "Go to the Review tab, click on Conditional Formatting, and choose Clear Rules",
+        "Go to the Design tab, click on Highlight Cell Rules, and select Remove Highlight Cell Rules"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_117",
+      "text": "The use of parentheses in a formula in MS Excel 365 can help to:",
+      "options": [
+        "Improve readability of the formula",
+        "Avoid formula errors",
+        "Perform complex calculations",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_118",
+      "text": "What does the term \"phishing\" refer to?",
+      "options": [
+        "Distributing computer viruses",
+        "Attempting To obtain sensitive information through deceitful means",
+        "Sending unsolicited emails",
+        "Hacking into computer systems"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_119",
+      "text": "What characteristic of read- 13 only memory (ROM) makes it useful?",
+      "options": [
+        "Data in ROM is non volatile, that is, it remains there even without electrical power",
+        "ROM information can be easily updated",
+        "ROM provides very large",
+        "ROM chips are easily swapped between different brands"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_120",
+      "text": "Which of the following protocols does Gmail support for email retrieval?",
+      "options": [
+        "POP3",
+        "IMAP",
+        "SMTP",
+        "BOTH 1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_121",
+      "text": "In Excel, which function is used to count the number of cells within a range that meet multiple criteria?",
+      "options": [
+        "COUNT",
+        "COUNTA",
+        "COUNTIFS",
+        "COUNTIF"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_122",
+      "text": "What is the term used to describe a computer virus that replicates and spreads itself over a network?",
+      "options": [
+        "Keylogger",
+        "Trojan horse",
+        "Adware",
+        "Computer worm"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_123",
+      "text": "The Highlight Cell Rules feature in MS Excel 365 can be applied to:",
+      "options": [
+        "A single cell",
+        "A range of cells",
+        "An entire worksheet",
+        "All of the above"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_124",
+      "text": "How can you use the SUMIFS function in MS Excel 365 to sum values based on multiple criteria using OR logic?",
+      "options": [
+        "Use the OR function in the criteria",
+        "Use the XOR function in the criteria",
+        "Use the AVERAGE function in the criteria",
+        "Use the SUMPRODUCT function in the criteria"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_125",
+      "text": "What is the name of the Facebook feature that allows users to raise money for a cause?",
+      "options": [
+        "Facebook Fundraisers",
+        "Facebook Donations",
+        "Facebook Charity",
+        "Facebook Causes"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_126",
+      "text": "Which social media platform focuses on sharing photos and videos, allowing users to apply various filters and effects?",
+      "options": [
+        "Facebook",
+        "Twitter",
+        "Instagram",
+        "Linkedin"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_127",
+      "text": "What is the purpose of an API (Application Programming Interface)?",
+      "options": [
+        "Improve the performance of computer hardware",
+        "Facilitate Communicatio n and interaction between software systems and applications",
+        "Securely store user login information",
+        "Provide a graphical user interface (GUI) for software"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_128",
+      "text": "Which of the following are physical devices of a computer?",
+      "options": [
+        "Hardware",
+        "Software",
+        "System Software",
+        "Package"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_129",
+      "text": "Can you share your live location with other WhatsApp users?",
+      "options": [
+        "Yes, but only for a maximum duration of 1 hour",
+        "No, live location sharing is not a feature in WhatsApp",
+        "Yes, For a duration of 15 minutes. 1 hour, or 8 hours",
+        "Yes, but only with contacts on your favorites list"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_130",
+      "text": "If a new device is attached to a computer, such as printer 43 or scanner, its ………. must be installed before the device can be used",
+      "options": [
+        "buffer",
+        "server",
+        "pager",
+        "driver"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_131",
+      "text": "Which of the following is a measure to protect against email-borne viruses?",
+      "options": [
+        "Regularly clearing the browser cache",
+        "Enabling two- factor authentication",
+        "Avoiding opening email attachments from unknown sources",
+        "Disabling automatic software updates"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_132",
+      "text": "………….. are attempts by individuals to obtain confidential information from you by falsifying their identity",
+      "options": [
+        "Phishing trips",
+        "Phishing scams",
+        "Computer viruses",
+        "Spyware scams"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_133",
+      "text": "How can you remove duplicates from a range of data in Excel?",
+      "options": [
+        "Apply a remove duplicates cell style to the range",
+        "Convert the range to a table and use the Table Tools tab",
+        "Use The Remove Duplicates option in the Data tab",
+        "Use the IFERROR function to remove duplicates in a formula"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_134",
+      "text": "Which type of loop is best suited for situations where the number of iterations is unknown?",
+      "options": [
+        "for loop",
+        "While loop",
+        "do - while loop",
+        "switch loop"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_135",
+      "text": "Which of the following is a tool used to configure system startup settings in Windows?",
+      "options": [
+        "Windows 8",
+        "Windows 8.1",
+        "Windows 10",
+        "Windows 11"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_136",
+      "text": "What does SQL stand for?",
+      "options": [
+        "Structured Query Language",
+        "Simple Query Language",
+        "Sequential Query Language",
+        "Secondary Query Language"
+      ],
+      "correctIndex": 0
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ExamDesk",
+  "description": "PDF-to-MCQ objective test platform with shareable direct exam links, live timer, instant results, and admin analytics dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

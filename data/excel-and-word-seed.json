@@ -1,0 +1,1670 @@
+{
+  "title": "Question Bank - Excel and Word",
+  "subject": "Module 2 - Excel and Word",
+  "pageCount": 15,
+  "processedPages": 15,
+  "detectedMode": "extracted",
+  "questions": [
+    {
+      "id": "q_1",
+      "text": "In Excel, you have a list of student names in column A and their corresponding scores in column B. You want to find the average score of all students whose names start with the letter \"A\". Which formula should you use?",
+      "options": [
+        "=AVERAGEIF(A:A,\"A*\",B:B)",
+        "=SUMIF(A:A,\"A*\",B:B)/COUNTIF(A:A,\"A*\")",
+        "=AVERAGE(IF(LEFT(A:A,1)=\"A\",B:B)) (requires array formula entry with Ctrl+Shift+Enter)",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_2",
+      "text": "You accidentally deleted an important email. How can you recover it?",
+      "options": [
+        "Check the \"Deleted Items\" or \"Trash\" folder.",
+        "Contact your email provider or IT administrator for assistance.",
+        "Use a data recovery tool to try and retrieve the deleted email from your computer's hard drive.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_3",
+      "text": "You have a dataset with sales data for different months. You want to find the highest sales value in the dataset. Which function should you use?",
+      "options": [
+        "=MAX()",
+        "=SUM()",
+        "=AVERAGE()",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_4",
+      "text": "Which method is used to align text on both sides of a page?",
+      "options": [
+        "Left alignment",
+        "Centre alignment",
+        "Right alignment",
+        "Justify alignment"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_5",
+      "text": "What will the formula =IF(A1=\"\",\"Empty\",\"Not Empty\") return if A1 contains a space (\" \")?",
+      "options": [
+        "Empty",
+        "Not Empty",
+        "#Value!",
+        "FALSE"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_6",
+      "text": "How can you insert a multi-column text block into a Word document?",
+      "options": [
+        "Use tab stops",
+        "Use a table",
+        "Use the Columns feature",
+        "Use text boxes"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_7",
+      "text": "You want to create a dynamic report that automatically updates when the source data changes. Which Excel feature should you use?",
+      "options": [
+        "Data Tables to create \"what-if\" scenarios and analyze the impact of different inputs on your results.",
+        "PivotTables to summarize and analyze data from multiple sources.",
+        "Goal Seek to find the input value needed to achieve a specific target output.",
+        "2 & 3"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_8",
+      "text": "You want to round the number in cell A1 to the nearest whole number. Which function should you use?",
+      "options": [
+        "=ROUND(A1,0)",
+        "=ROUND(A1,1)",
+        "=ROUND(A1,2)",
+        "1 & 2"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_9",
+      "text": "In Word, you're working on a document with sensitive information that needs to be protected from unauthorized access. Which security measures can you implement?",
+      "options": [
+        "Encrypt the document with a password.",
+        "Restrict editing by marking the document as final.",
+        "Apply Information Rights Management (IRM) to control access and permissions.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_10",
+      "text": "You have a table with city names in column A and their corresponding zip codes in column B. You want to find the zip code for a specific city, but the city names are listed in a row (horizontally) instead of a column. Which function should you use?",
+      "options": [
+        "VLOOKUP",
+        "HLOOKUP",
+        "INDEX and MATCH combination.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_11",
+      "text": "You are creating a presentation with a lot of text on each slide. How can you make the text more readable and visually appealing?",
+      "options": [
+        "Use a large font size and a clear, easy-to-read font.",
+        "Break up the text into smaller chunks using bullet points or headings.",
+        "Use contrasting colors for the text and background.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_12",
+      "text": "You have a list of numbers in a column, and you want to count how many of those numbers are greater than 10. Which function should you use?",
+      "options": [
+        "=COUNTIF()",
+        "=COUNT()",
+        "=SUMIF()",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_13",
+      "text": "You're responding to a lengthy email with multiple questions or requests. How can you ensure your response is clear and organized?",
+      "options": [
+        "Quote the relevant parts of the original email and address each point individually.",
+        "Use bullet points or numbered lists to break down your response and make it easier to read.",
+        "Use bold or italic formatting to highlight key information or action items.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_14",
+      "text": "You want to share your presentation with someone who doesn't have PowerPoint installed. How can you do this?",
+      "options": [
+        "Save the presentation as a PDF file.",
+        "Save the presentation as a video file.",
+        "Use PowerPoint Online to share the presentation online.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_15",
+      "text": "You are creating a presentation with a large amount of information. How can you organize the content effectively?",
+      "options": [
+        "Use sections to group related slides together.",
+        "Create a table of contents slide to provide an overview of the presentation structure.",
+        "Use hyperlinks to allow navigation between different sections.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_16",
+      "text": "In Excel, you have a dataset with sales data for different products across various regions. You want to summarize the total sales for each product and region. Which tools would be most effective for this task?",
+      "options": [
+        "PivotTable to create a summary table with product and region as rows/columns and sum of sales as values.",
+        "SUMIF function to calculate the sum of sales for each product and region separately.",
+        "Subtotals feature to insert summary rows for each product and region.",
+        "1, 2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_17",
+      "text": "You want to emphasize a specific element on a slide by making it larger. Which animation effect should you use?",
+      "options": [
+        "\"Grow/Shrink\"",
+        "\"Emphasis\"",
+        "\"Motion Paths\"",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_18",
+      "text": "You are using email to send a survey to your customers. You want to track the number of recipients who opened the email. Which technique can you use?",
+      "options": [
+        "Ask recipients to reply to the email if they opened it.",
+        "Include a hidden image in the email that loads when the email is opened.",
+        "Use an email tracking tool that provides open and click-through data.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_19",
+      "text": "You are trying to use VLOOKUP to return a value from a table, but it's always returning the value from the row below the correct match. What is the most likely cause of this issue?",
+      "options": [
+        "The last argument in your VLOOKUP formula is set to TRUE (approximate match) instead of FALSE (exact match).",
+        "The lookup range is not sorted in ascending order.",
+        "The lookup value is not found in the first column of the lookup range.",
+        "1 & 2"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_20",
+      "text": "You have a table with employee names in column A and their salaries in column B. You want to find the salary of a specific employee named \"Ram Mohan\". Which function should you use?",
+      "options": [
+        "=VLOOKUP(\"Ram Mohan \",A:B,2,FALSE)",
+        "=HLOOKUP(\"Ram Mohan \",A:B,2,FALSE)",
+        "=INDEX(B:B,MATCH(\"Ram Mohan \",A:A,0))",
+        "1 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_21",
+      "text": "How do you customize a document to have a custom margin for printing?",
+      "options": [
+        "Use Layout > Margins > Custom Margins",
+        "Use Print Preview > Custom Settings",
+        "Insert a page border with custom margins",
+        "Use Page Setup > Custom Borders"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_22",
+      "text": "How do you create fillable form fields in Word?",
+      "options": [
+        "Use Insert > Form Field",
+        "Use Developer > Legacy Tools",
+        "Use Mail Merge fields",
+        "Use Quick Parts"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_23",
+      "text": "Which feature is used to prevent the last line of a paragraph from being separated across pages?",
+      "options": [
+        "Paragraph Alignment",
+        "Widow/Orphan Control",
+        "Line Spacing",
+        "Page Break Before"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_24",
+      "text": "You have a dataset with sales data for different products and regions. You want to analyze the sales trends over time for each product and region. Which tool would be most suitable for this analysis?",
+      "options": [
+        "PivotTable with a timeline filter to visualize sales trends over time.",
+        "Line chart to show the sales trend for each product and region.",
+        "Data Analysis toolpak to perform regression analysis and forecast future sales.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_25",
+      "text": "You're collaborating on an Excel workbook with multiple users. You want to track changes made by each user and prevent accidental overwrites. Which features can help you achieve this?",
+      "options": [
+        "\"Track Changes\" feature to record all edits made to the workbook.",
+        "\"Share Workbook\" feature to allow simultaneous editing with co-authoring.",
+        "\"Protect Workbook\" feature to prevent unauthorized changes to the structure and windows of the workbook.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_26",
+      "text": "You have a small table of data about fruits: [Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. Why is it important to use FALSE as the last argument in VLOOKUP in this case?",
+      "options": [
+        "To find an approximate match.",
+        "To find the first value in the table.",
+        "To ensure an exact match to the fruit name.",
+        "To make the formula work with unsorted data"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_27",
+      "text": "You want to create a lookup formula that can dynamically adjust the column index number based on a user-selected value in a dropdown list. Which function can you use to achieve this?",
+      "options": [
+        "CHOOSE or MATCH to determine the column index number based on the dropdown selection.",
+        "INDIRECT to create a dynamic cell reference based on the dropdown selection.",
+        "Nested IF statements to check the dropdown selection and return different column index numbers.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_28",
+      "text": "Which of the following statements about multi-factor authentication (MFA) are true? (1) MFA significantly improves security by requiring multiple factors for verification. (2) MFA can be implemented with various factors, including knowledge, possession, and inherence. (3) MFA completely eliminates the risk of phishing attacks. (4) MFA is only necessary for accessing highly sensitive systems.",
+      "options": [
+        "1&2",
+        "2&3",
+        "1, 2, 3 & 4",
+        "None"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_29",
+      "text": "Which formula will correctly return \"Pass\" if the value in cell A1 is greater than or equal to 50, and \"Fail\" if it is less than 50?",
+      "options": [
+        "=IF(A1>50,\"Pass\",\"Fail\")",
+        "=IF(A1>=50,\"Pass\",\"Fail\")",
+        "=IF(A1<50,\"Fail\",\"Pass\")",
+        "=IF(A1=50,\"Fail\",\"Pass\")"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_30",
+      "text": "You're receiving a lot of unwanted emails, including spam and phishing attempts. How can you manage your inbox effectively?",
+      "options": [
+        "Use spam filters to automatically block or move unwanted emails to a separate folder.",
+        "Unsubscribe from unwanted newsletters and marketing emails.",
+        "Be cautious about clicking on links or downloading attachments from unknown senders.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_31",
+      "text": "You have a dataset with missing values. You want to fill in the missing values with the average of the surrounding values. Which technique should you use?",
+      "options": [
+        "Manually calculate the average and enter it for each missing value.",
+        "Use the \"Go To Special\" feature to select blank cells and fill them with the average.",
+        "Use the AVERAGE function with relative cell references to calculate the average of the surrounding cells.",
+        "2 & 3"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_32",
+      "text": "How do you update a caption for a figure if it was moved to a new page?",
+      "options": [
+        "Update Field",
+        "Manually edit the caption number",
+        "Insert a new caption",
+        "Use cross-references"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_33",
+      "text": "You have a table with product codes in column A and their descriptions in column B. The product codes are sorted in ascending order. You want to find the description of a product with a code that may not exist in the table, and you want to return the description of the nearest matching code. Which function should you use?",
+      "options": [
+        "VLOOKUP with an approximate match (TRUE as the last argument).",
+        "HLOOKUP with an exact match.",
+        "INDEX and MATCH combination.",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_34",
+      "text": "You have a small table of data about fruits: [Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. What will the formula =VLOOKUP(\"Mango\",A:C,2,FALSE) return?",
+      "options": [
+        "#N/A",
+        "Yellow",
+        "$1.00",
+        "0"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_35",
+      "text": "You are sending an email with a request that requires a response from the recipient. How can you increase the likelihood of receiving a timely reply?",
+      "options": [
+        "Clearly state your request and the desired deadline in the email.",
+        "Use a clear and concise subject line that grabs the recipient's attention.",
+        "Send a follow-up email if you haven't received a response within a reasonable timeframe.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_36",
+      "text": "You manage the social media accounts for a non-profit organization. You want to increase awareness and encourage donations for a specific cause. What strategies can you use?",
+      "options": [
+        "Share compelling stories and visuals that highlight the impact of donations.",
+        "Partner with influencers or other organizations to reach a wider audience.",
+        "Use social media advertising to target specific demographics or interests.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_37",
+      "text": "How do you insert a watermark that only appears on specific pages in Word?",
+      "options": [
+        "Use Insert> Picture",
+        "Use Insert> Object> Adobe PDF",
+        "Use Copy and Paste",
+        "Use Insert> File"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_38",
+      "text": "You want to combine the text values from cell A1 and cell B1, separated by a space. Which function should you use?",
+      "options": [
+        "=CONCATENATE(A1,\" \",B1)",
+        "=A1&\" \"&B1",
+        "=TEXTJOIN(\" \",TRUE,A1,B1)",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_39",
+      "text": "What is the primary purpose of the Document Inspector tool in Word?",
+      "options": [
+        "To create a bibliography",
+        "To check for hidden metadata",
+        "To format text",
+        "To view document properties"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_40",
+      "text": "Which of the following are valid reasons for implementing a strong password policy? (1) To prevent unauthorized access to systems and data. (2) To comply with regulatory requirements. (3) To make it easier for users to remember their passwords. (4) To reduce the risk of social engineering attacks.",
+      "options": [
+        "1, 3 & 4",
+        "2, 3, & 4",
+        "1, 2 & 4",
+        "All of the above"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_41",
+      "text": "What is the advantage of using Styles over manual formatting in Word?",
+      "options": [
+        "Styles allow for faster typing",
+        "Styles update formatting document-wide",
+        "Styles prevent formatting errors",
+        "Styles only apply to headings"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_42",
+      "text": "You're working on a Word document with a long table that spans multiple pages. You want to ensure that the table headers appear on every page. How can you achieve this?",
+      "options": [
+        "Manually copy and paste the header row on each page.",
+        "Use the \"Repeat Header Rows\" option in the Table Properties.",
+        "Insert a page break before each new section of the table.",
+        "None of the above"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_43",
+      "text": "You are concerned about the potential negative impact of social media on mental health. How can you promote responsible social media use among your loved ones?",
+      "options": [
+        "Encourage mindful social media consumption and taking breaks.",
+        "Share resources and tips for managing online interactions and dealing with negativity.",
+        "Promote positive and uplifting content that fosters a healthy online environment.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_44",
+      "text": "You're concerned about the privacy and security of your personal information on social media. What steps can you take to protect yourself?",
+      "options": [
+        "Review and adjust your privacy settings to control who can see your posts and information.",
+        "Be mindful of what you share online and avoid posting sensitive personal details.",
+        "Use strong passwords and enable two-factor authentication for added security.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_45",
+      "text": "Given the table: [Fruit | Color | Price per kg — Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. What does the formula =VLOOKUP(\"Grapefruit\", A:C, 3, FALSE) return?",
+      "options": [
+        "Yellow",
+        "$1.25",
+        "#N/A",
+        "Grapefruit"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_46",
+      "text": "You're creating a PowerPoint presentation with a consistent design throughout. You want to ensure that all slides have the same font, colors, and background. What is the most efficient way to achieve this?",
+      "options": [
+        "Manually format each slide with the desired font, colors, and background.",
+        "Create a Master Slide with the desired formatting and apply it to all slides.",
+        "Use the \"Format Painter\" tool to copy formatting from one slide to others.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_47",
+      "text": "You are concerned about the environmental impact of email communication. How can you reduce your email footprint?",
+      "options": [
+        "Delete unnecessary emails and unsubscribe from unwanted newsletters.",
+        "Use a sustainable email provider that prioritizes renewable energy and data efficiency.",
+        "Encourage colleagues and clients to use alternative communication channels when appropriate.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_48",
+      "text": "You have an Excel sheet with sales data in columns A (Product), B (Region), and C (Sales Amount). You want to create a formula to find the total sales for \"Product A\" sold in the \"North\" region. Which of the following functions would correctly return the total sales?",
+      "options": [
+        "=SUMIFS(C:C, A:A,\"Product A\", B:B,\"North\")",
+        "=SUMIF(A:A,\"Product A\",C:C)",
+        "=SUMIFS(C:C, B:B,\"North\", A:A,\"Product A\")",
+        "=SUMIF(C:C,A:A,\"Product A\", B:B,\"North\")"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_49",
+      "text": "You're collaborating on an Excel workbook with multiple users, and you want to prevent accidental changes to specific cells or ranges. How can you protect these areas?",
+      "options": [
+        "\"Protect Sheet\" feature to lock cells and ranges from editing.",
+        "\"Data Validation\" feature to restrict input to specific values or formats.",
+        "\"Hide\" rows or columns to prevent them from being viewed or modified.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_50",
+      "text": "You are preparing for a meeting in Outlook. Which of the following steps are important? (1) Send meeting invitations to all attendees. (2) Attach relevant documents to the meeting request. (3) Use the Scheduling Assistant to find a suitable time. (4) Book a conference room if needed.",
+      "options": [
+        "1 & 2",
+        "1 & 3",
+        "2 & 3",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_51",
+      "text": "You have a small table of data about fruits: [Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. Which formula correctly finds the color of an orange using INDEX and MATCH?",
+      "options": [
+        "=INDEX(A:A,MATCH(\"Orange\",B:B,0))",
+        "=INDEX(B:B,MATCH(\"Orange\",A:A,0))",
+        "=MATCH(\"Orange\",A:A,0)",
+        "=INDEX(C:C,MATCH(\"Orange\",A:A,0))"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_52",
+      "text": "You're creating a complex formula in Excel that involves multiple functions and cell references. You want to understand how the formula is calculated step-by-step. Which feature can you use?",
+      "options": [
+        "\"Evaluate Formula\" tool to see the intermediate results of each calculation.",
+        "\"Show Formulas\" option to display the formulas instead of the results in the cells.",
+        "\"Formula Auditing\" tools to trace precedents and dependents of the formula",
+        "1 & 3"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_53",
+      "text": "A Bihar government employee receives an email that appears to be from the Bihar Finance Department, asking them to click on a link to update their personal information for salary processing. What should the employee do? (1) Click on the link and provide the requested information. (2) Forward the email to their colleagues to warn them about the potential threat. (3) Contact the Bihar Finance Department directly through a known and trusted channel (e.g., phone, official website) to verify the email's authenticity. (4) Ignore the email and delete it.",
+      "options": [
+        "Only 1",
+        "2 & 3",
+        "Only 3",
+        "All of the above"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_54",
+      "text": "What is the purpose of the Compatibility Mode in Word?",
+      "options": [
+        "To allow older Word versions to open the document",
+        "To ensure the document can be opened in any software",
+        "To protect the document from edits",
+        "To remove all formatting"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_55",
+      "text": "You want to control the order in which animations appear on a slide. Which feature should you use?",
+      "options": [
+        "\"Animation Pane\" to reorder animations.",
+        "\"Slide Show\" settings to set the slide duration.",
+        "\"Rehearse Timings\" to record timings for each animation.",
+        "1 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_56",
+      "text": "How do you create a professional-looking cover page in Word?",
+      "options": [
+        "Use Cover Page templates",
+        "Create a text box",
+        "Use a table",
+        "Use a custom watermark"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_57",
+      "text": "You want to perform a case-insensitive lookup, where the lookup value doesn't have to exactly match the case of the values in the lookup range. How can you achieve this with VLOOKUP?",
+      "options": [
+        "Use the UPPER or LOWER function to convert both the lookup value and the lookup range to the same case.",
+        "Use the EXACT function within VLOOKUP.",
+        "VLOOKUP is not case-sensitive by default, so no additional steps are needed.",
+        "1 & 3"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_58",
+      "text": "You have a small table of data about fruits: [Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. What is the correct formula to find the price of a banana using VLOOKUP?",
+      "options": [
+        "=VLOOKUP(\"Banana\",A:C,2,FALSE)",
+        "=VLOOKUP(\"Banana\",A:C,3,TRUE)",
+        "=VLOOKUP(\"Banana\",A:C,3,FALSE)",
+        "=VLOOKUP(B2,A:C,3,FALSE)"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_59",
+      "text": "You are working on a confidential Word document and want to prevent others from modifying it. Which option offers the highest level of protection?",
+      "options": [
+        "\"Read-Only\" mode to prevent any changes to the document.",
+        "\"Restrict Editing\" with password protection to limit specific editing actions.",
+        "\"Mark as Final\" to indicate the document is complete and discourage further edits.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_60",
+      "text": "You have a table with employee names in column A and their departments in column B. You want to find the row number of a specific employee. Which function should you use?",
+      "options": [
+        "MATCH",
+        "INDEX",
+        "VLOOKUP",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_61",
+      "text": "You are creating a PowerPoint presentation with complex animations and transitions. You want to preview how the animations will look during the slideshow. Which feature should you use?",
+      "options": [
+        "\"Slide Show\" view to see the presentation with all animations and transitions",
+        "\"Animation Pane\" to preview and adjust individual animations on a slide.",
+        "\"Rehearse Timings\" to practice the presentation and record timings for each slide.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_62",
+      "text": "Which feature is used to ensure that an entire paragraph stays on the same page?",
+      "options": [
+        "Widow/Orphan Control",
+        "Keep Lines Together",
+        "Line Spacing",
+        "Page Break Before"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_63",
+      "text": "You have a table with product IDs in column A and their corresponding quantities in column B. You want to calculate the total quantity for a specific product ID. Which function should you use?",
+      "options": [
+        "=SUMIF(A:A,\"Product ID\",B:B)",
+        "=SUM(A:A,\"Product ID\",B:B)",
+        "=SUMPRODUCT((A:A=\"Product ID\")*B:B)",
+        "1 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_64",
+      "text": "You're using email to collaborate on a project with a team. How can you ensure efficient communication and avoid confusion?",
+      "options": [
+        "Use a clear and descriptive subject line for each email thread.",
+        "Reply to emails promptly and keep the conversation organized.",
+        "Use a shared online workspace or project management tool for centralizing communication and files.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_65",
+      "text": "You want to create handouts for your audience that include space for notes. Which option should you choose when printing your presentation?",
+      "options": [
+        "\"Notes Pages\"",
+        "\"Handouts\" with the \"3 Slides\" layout.",
+        "\"Outline View\"",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_66",
+      "text": "You've received an email with a large attachment that's taking a long time to download. What can you do?",
+      "options": [
+        "Check your internet connection speed and ensure it's stable.",
+        "Ask the sender to compress the attachment or send it through a file-sharing service.",
+        "Try downloading the attachment during off-peak hours when internet traffic may be lower.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_67",
+      "text": "You're working on a large Word document with multiple sections and headings. You want to quickly navigate to a specific heading in the document. Which of the following methods can you use?",
+      "options": [
+        "Use the \"Go To\" feature (Ctrl+G) and select \"Heading\" in the \"Go to what\" dropdown.",
+        "Use the Navigation Pane to view and jump to headings.",
+        "Use the \"Find\" feature (Ctrl+F) and search for the heading text.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_68",
+      "text": "You're creating a mail merge in Word to send personalized letters to a list of recipients. You want to include different information for each recipient, such as their name and address. Which feature should you use?",
+      "options": [
+        "\"Mail Merge Wizard\" to step-by-step guide you through the process.",
+        "\"Insert Merge Field\" to add placeholders for recipient-specific data.",
+        "\"Select Recipients\" to choose the data source for the merge.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_69",
+      "text": "A Bihar government department is using social media platforms to engage with citizens. Which of the following security practices are important for managing social media accounts? (1) Use strong passwords and enable two-factor authentication. (2) Be cautious about the information shared on social media. (3) Monitor social media accounts for malicious activity or misinformation. (4) Have a plan in place to respond to security incidents or negative publicity on social media.",
+      "options": [
+        "2 & 3",
+        "3 & 4",
+        "1, 2 & 4",
+        "All of the Above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_70",
+      "text": "You are working on a large Excel workbook with multiple worksheets. You want to perform the same data analysis on each worksheet. What is the most efficient way to do this?",
+      "options": [
+        "Manually copy and paste the analysis formulas or tools to each worksheet.",
+        "Use the \"Group\" feature to select all worksheets and apply the analysis simultaneously.",
+        "Create a macro to automate the analysis process across all worksheets.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_71",
+      "text": "How do you manage multiple versions of the same document in Word?",
+      "options": [
+        "Use Track Changes",
+        "Use Document Inspector",
+        "Use Compare and Merge Documents",
+        "Use Document Versions feature"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_72",
+      "text": "You want to create a smooth transition between two slides. Which transition effect would be most suitable?",
+      "options": [
+        "\"Cut\"",
+        "\"Fade\"",
+        "\"Push\"",
+        "None of the above"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_73",
+      "text": "You want to animate a bullet point list so that each item appears one at a time. Which animation effect should you use?",
+      "options": [
+        "\"Appear\"",
+        "\"Fly In\"",
+        "\"Wipe\"",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_74",
+      "text": "You want to add a visual element to your presentation to illustrate a complex concept. Which option would be most effective?",
+      "options": [
+        "Insert a relevant image or graphic.",
+        "Create a chart or diagram to represent the data",
+        "Use a SmartArt graphic to visually organize information.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_75",
+      "text": "How do you apply different page numbering styles in different sections of a document?",
+      "options": [
+        "Use continuous page numbers",
+        "Insert section breaks and unlink headers/footers",
+        "Use a manual page numbering",
+        "Use page borders"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_76",
+      "text": "How can you restrict editing of a document but allow users to fill in forms?",
+      "options": [
+        "Use track changes",
+        "Use document protection for form fields",
+        "Use comments",
+        "Use password protection"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_77",
+      "text": "You're composing a professional email to a potential client. How should you format the email to make a good impression?",
+      "options": [
+        "Use a clear and concise subject line that accurately reflects the email's content.",
+        "Use a professional tone and avoid slang or informal language.",
+        "Proofread the email carefully for any errors in grammar or spelling.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_78",
+      "text": "In Word, you have a document with a list of names. You want to sort the list alphabetically in descending order (Z to A). Which sorting option should you choose?",
+      "options": [
+        "Ascending",
+        "Descending",
+        "By Paragraph",
+        "None of the above"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_79",
+      "text": "How do you create a dynamic Table of Contents that updates as the document changes?",
+      "options": [
+        "Insert TOC manually",
+        "Use Styles for headings and insert TOC",
+        "Use captions for headings",
+        "Create cross-references for headings"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_80",
+      "text": "You want to remove all leading and trailing spaces from a text string in cell A1, except for single spaces between words. Which formula would you use?",
+      "options": [
+        "=CLEAN(A1)",
+        "=SUBSTITUTE(A1,\"\",\"\")",
+        "=TRIM(A1)",
+        "=TEXT(A1,\"No Spaces\")"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_81",
+      "text": "How can you insert a multi-page PDF into a Word document?",
+      "options": [
+        "Use Insert> Picture",
+        "Use Insert> Object> Adobe PDF",
+        "Use Copy and Paste",
+        "Use Insert> File"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_82",
+      "text": "Which feature allows you to create a list of legal citations in a document?",
+      "options": [
+        "Table of Contents",
+        "Index",
+        "Table of Authorities",
+        "Bibliography"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_83",
+      "text": "What is the advantage of using a Master Document in Word?",
+      "options": [
+        "Easier to print",
+        "Easier to organize and manage large documents",
+        "Creates multiple versions",
+        "Automatically formats citations"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_84",
+      "text": "You have a list of product names in column A and their corresponding prices in column B. You want to calculate the total cost for each product, considering a 10% discount on all items. Which formula should you use in column C?",
+      "options": [
+        "=B1*(1-10%)",
+        "=B1*0.9",
+        "=B1-(B1*10/100)",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_85",
+      "text": "How do you manage a bibliography using Word's built-in citation tools?",
+      "options": [
+        "Use References > Citation & Bibliography",
+        "Insert Footnotes",
+        "Create a custom bibliography manually",
+        "Use Quick Parts"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_86",
+      "text": "You have a table with employee IDs in column A, their names in column B, and their salaries in column C. You want to find the name of the employee with the highest salary. Which function(s) would you use?",
+      "options": [
+        "MAX and VLOOKUP",
+        "INDEX, MATCH, and MAX",
+        "SUMIF and INDEX",
+        "None of the above"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_87",
+      "text": "Which feature allows you to compare two documents for differences?",
+      "options": [
+        "Review > Compare",
+        "Track Changes",
+        "Document Inspector",
+        "View > Side by Side"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_88",
+      "text": "A Bihar government employee is concerned about phishing attacks targeting their colleagues. Which of the following tips can they share to help their colleagues identify and avoid phishing attempts? (1) Be wary of emails asking for personal or sensitive information. (2) Check the sender's email address carefully for any inconsistencies. (3) Hover over links in emails to see the actual destination URL before clicking. (4) Report any suspicious emails to the IT department or cybersecurity team.",
+      "options": [
+        "Only 3",
+        "Only 4",
+        "1, 2 & 3",
+        "All of the Above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_89",
+      "text": "Which formula will return \"Good\" if the value in cell A1 is between 50 and 100, inclusive, and \"Bad\" otherwise?",
+      "options": [
+        "=IF(AND(A1>=50,A1<100),\"Good\",\"Bad\")",
+        "=IF(OR(A1>50,A1<100),\"Good\",\"Bad\")",
+        "=IF(AND(A1>50,A1<100),\"Good\",\"Bad\")",
+        "=IF(AND(A1>=50,A1<=100),\"Good\",\"Bad\")"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_90",
+      "text": "Which shortcut is used to insert a footnote in Word?",
+      "options": [
+        "Alt + F",
+        "Ctrl + Alt + F",
+        "Shift + F",
+        "Ctrl + Shift + N"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_91",
+      "text": "You are using INDEX and MATCH to perform a lookup. The MATCH function returns an error because the lookup value is not found in the lookup range. How can you handle this error and return a more user-friendly message?",
+      "options": [
+        "Use the IFERROR function to wrap the INDEX and MATCH formula and specify an alternative value or message to display if an error occurs.",
+        "Use the ISERROR function to check if the MATCH function returns an error, and then use an IF statement to display a different result.",
+        "There is no way to handle errors with INDEX and MATCH.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_92",
+      "text": "You are working with a large dataset in Excel and need to extract the last three characters from a text string in cell A1. Which formula should you use?",
+      "options": [
+        "=RIGHT(A1,3)",
+        "=LEFT(A1,LEN(A1)-3)",
+        "=MID(A1,LEN(A1)-2,3)",
+        "1 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_93",
+      "text": "You want to highlight cells in column A that contain values greater than 100 using Conditional Formatting. Which of the following steps would achieve this?",
+      "options": [
+        "Select column A, go to Conditional Formatting, choose \"Highlight Cell Rules\" -> \"Greater Than\", and enter 100.",
+        "Select column A, go to Conditional Formatting, choose \"Top/Bottom Rules\" -> \"Greater Than\", and enter 100.",
+        "Select column A, go to Conditional Formatting, choose \"Manage Rules\" -> \"Greater Than\", and enter 100.",
+        "Select column A, go to Conditional Formatting, choose \"Data Bars\" -> \"Greater Than\", and enter 100."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_94",
+      "text": "Which feature ensures that footnotes appear at the bottom of each page while endnotes appear at the end of a section or document?",
+      "options": [
+        "Footnote Separator",
+        "Section Break",
+        "Convert Footnote to Endnotes",
+        "Use Footnote Options"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_95",
+      "text": "You have a large dataset and want to identify duplicate rows. Which feature should you use?",
+      "options": [
+        "\"Conditional Formatting\" to highlight duplicate values.",
+        "\"Remove Duplicates\" feature to delete duplicate rows.",
+        "\"Data\" tab -> \"Data Tools\" -> \"Remove Duplicates\" to specify which columns to check for duplicates.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_96",
+      "text": "How do you apply conditional formatting to text based on field values in Word?",
+      "options": [
+        "Use IF fields",
+        "Use Form Fields",
+        "Use Styles",
+        "Use Cross-references"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_97",
+      "text": "You're sending a sensitive email that contains confidential information. How can you ensure its security?",
+      "options": [
+        "Use a strong password to protect your email account.",
+        "Encrypt the email using a secure encryption protocol like PGP or S/MIME.",
+        "Use a secure email provider that prioritizes privacy and data protection.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_98",
+      "text": "Which of the following functions can be used to return the current time (without the date) in Excel?",
+      "options": [
+        "=TIME()",
+        "=NOW()",
+        "=TODAY()",
+        "=TEXT(NOW(),\"HH:MM:SS\")"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_99",
+      "text": "Which option allows you to display hidden formatting symbols such as paragraph marks?",
+      "options": [
+        "Track Changes",
+        "Show/Hide",
+        "Format Painter",
+        "Reveal Codes"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_100",
+      "text": "What will be the result of the following formula: =TEXT(TODAY(),\"dddd\")?",
+      "options": [
+        "Returns the current day of the month (e.g., \"15\")",
+        "Returns the current year (e.g., \"2024\")",
+        "Returns the current day of the week (e.g., \"Monday\")",
+        "Returns the current date in the format (e.g., \"09/15/2024\")"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_101",
+      "text": "You have a small table of data about fruits: [Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. If you wanted to identify the most expensive fruit based on its price per kg, which Excel function would be most helpful?",
+      "options": [
+        "SUM",
+        "COUNT",
+        "MAX",
+        "AVERAGE"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_102",
+      "text": "A Bihar government employee is using a personal device (e.g., smartphone, laptop) to access official email and documents. Which of the following security practices are recommended? (1) Use a strong password or PIN to protect the device. (2) Install and maintain updated security software (e.g., antivirus, anti-malware). (3) Avoid connecting to public Wi-Fi networks when accessing sensitive information. (4) Enable remote device tracking and wiping capabilities in case of loss or theft.",
+      "options": [
+        "Only 2",
+        "Only 3",
+        "All of the Above",
+        "None"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_103",
+      "text": "You're concerned about the spread of misinformation on social media. How can you contribute to creating a more informed online environment?",
+      "options": [
+        "Fact-check information before sharing it and be wary of unverified sources.",
+        "Report misleading or harmful content to the respective social media platforms.",
+        "Engage in respectful dialogue and encourage critical thinking among your followers.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_104",
+      "text": "You want to use social media to build relationships with key stakeholders, such as industry experts and journalists. How can you effectively engage with them?",
+      "options": [
+        "Follow them and interact with their posts, sharing valuable insights and comments.",
+        "Participate in relevant Twitter chats and online discussions where they are active.",
+        "Reach out to them directly with personalized messages, offering collaboration opportunities.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_105",
+      "text": "You want to extract the last name from the full name in cell A1 (e.g., \"John Deo\") using an Excel formula. Which formula would you use?",
+      "options": [
+        "=RIGHT(A1,LEN(A1)-FIND(\" \",A1))",
+        "=LEFT(A1,FIND(\" \",A1)-1)",
+        "=MID(A1,FIND(\" \",A1),LEN(A1))",
+        "=TEXT(A1,FIND(\" \",A1)+1,LEN(A1))"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_106",
+      "text": "What does \"Keep with Next\" do in the Paragraph formatting option?",
+      "options": [
+        "Keeps the paragraph on the same page as the next paragraph",
+        "Keeps the paragraph with its heading",
+        "Moves the paragraph to the next page",
+        "Combines the paragraph with a table"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_107",
+      "text": "You want to add sound effects to your animations. How can you do this?",
+      "options": [
+        "Use the \"Animation Pane\" to add sound effects to individual animations.",
+        "Use the \"Slide Show\" settings to add background music to the entire presentation.",
+        "Insert audio files directly onto the slide and synchronize them with the animations.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_108",
+      "text": "How do you automatically update all the cross-references in a document?",
+      "options": [
+        "Manually right-click and update each one",
+        "Use \"Find and Replace\"",
+        "Ctrl + A, then press F9",
+        "Click \"Update References\" in the References tab"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_109",
+      "text": "You have a table with student IDs in column A and their corresponding grades in column B. You want to find the grade of a student with a specific ID, but the IDs are not sorted. Which function should you use?",
+      "options": [
+        "VLOOKUP with an exact match.",
+        "HLOOKUP with an approximate match.",
+        "INDEX and MATCH combination.",
+        "1 & 3"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_110",
+      "text": "Which tool is used to ensure consistent formatting for an entire document?",
+      "options": [
+        "Format Painter",
+        "Styles",
+        "Page Layout",
+        "Paragraph alignment"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_111",
+      "text": "How can you create multi-level numbering in a large document?",
+      "options": [
+        "Manually type the numbers",
+        "Use multi-level list",
+        "Use bullets and numbering",
+        "Insert page number"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_112",
+      "text": "You have a date in cell A1 and want to extract the year from that date. Which function should you use?",
+      "options": [
+        "=YEAR(A1)",
+        "=DATE(A1,1,1)",
+        "=TEXT(A1,\"yyyy\")",
+        "1 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_113",
+      "text": "What does the formula =TEXT(A1,\"0.00%\") do if A1 contains 0.75?",
+      "options": [
+        "It returns \"7.50%\"",
+        "It returns \"0.75%\"",
+        "It returns \"75%\"",
+        "It returns \"750%\""
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_114",
+      "text": "You are using email to communicate with clients who speak different languages. How can you ensure effective communication and avoid misunderstandings?",
+      "options": [
+        "Use clear and simple language, avoiding jargon or idioms.",
+        "Use a translation tool to translate your emails into the recipient's language.",
+        "Offer to communicate in the recipient's preferred language if you are proficient in it.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_115",
+      "text": "You want to use Outlook to manage your tasks effectively. Which of the following features can help you? (1) Create tasks with due dates and reminders. (2) Assign tasks to different categories. (3) Mark tasks as complete when finished. (4) Use the To-Do Bar to view upcoming tasks.",
+      "options": [
+        "Only 1",
+        "Only 4",
+        "All of the above",
+        "None"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_116",
+      "text": "You want to personalize your email greetings with the recipient's first name. Which email marketing feature can you use?",
+      "options": [
+        "Manually type each recipient's first name in the greeting.",
+        "Use merge tags or personalization fields to dynamically insert the recipient's name from your contact list.",
+        "Use an email template with a generic greeting that applies to all recipients.",
+        "None of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_117",
+      "text": "In Excel, you have a date in cell A1 and want to determine the day of the week (e.g., Monday, Tuesday). Which function should you use?",
+      "options": [
+        "=WEEKDAY(A1)",
+        "=TEXT(A1,\"dddd\")",
+        "=DAY(A1)",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_118",
+      "text": "You are sending an email to a recipient in a different time zone. What should you consider when scheduling your email?",
+      "options": [
+        "The recipient's working hours to ensure they receive the email during their workday.",
+        "Major holidays or events in the recipient's location that might affect their availability.",
+        "The time difference between your location and the recipient's location.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_119",
+      "text": "You're running a social media campaign for a new product launch. You want to track the campaign's performance and measure its effectiveness. What metrics should you monitor?",
+      "options": [
+        "Reach, impressions, and engagement (likes, comments, shares).",
+        "Website traffic, leads generated, and conversions.",
+        "Brand mentions and sentiment analysis.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_120",
+      "text": "You have a small table of data about fruits: [Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. If the data was transposed (Fruit, Color, Price per kg in row 1), which HLOOKUP formula finds the color of an apple?",
+      "options": [
+        "=HLOOKUP(\"Apple\",A1:C5,2,FALSE)",
+        "=HLOOKUP(\"Color\",A1:C5,2,FALSE)",
+        "=HLOOKUP(\"Apple\",A:C,2,TRUE)",
+        "=HLOOKUP(\"Red\",A1:C5,1,FALSE)"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_121",
+      "text": "You are working on a Word document with tracked changes from multiple reviewers. You want to accept or reject specific changes from a particular reviewer. How can you do this?",
+      "options": [
+        "Use the \"Accept/Reject Changes\" feature and filter by reviewer.",
+        "Manually review each change and accept or reject them individually.",
+        "Use the \"Compare\" feature to compare different versions of the document.",
+        "1 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_122",
+      "text": "Which feature allows you to include a caption that automatically updates in a Word document?",
+      "options": [
+        "Cross-reference",
+        "Caption",
+        "Index",
+        "Heading Styles"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_123",
+      "text": "In PowerPoint, you want to create a slide with a timer that counts down from 10 seconds to 0. Which feature can you use?",
+      "options": [
+        "Insert a video of a countdown timer.",
+        "Use the \"Rehearse Timings\" feature to set the slide duration to 10 seconds.",
+        "Use animation effects with timings to create a countdown effect.",
+        "2 & 3"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_124",
+      "text": "Which feature allows you to add notes visible to reviewers but not included in print?",
+      "options": [
+        "Track Changes",
+        "Footnotes",
+        "Comments",
+        "Markups"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_125",
+      "text": "You are presenting your slideshow and want to temporarily hide the screen. Which keyboard shortcut should you use?",
+      "options": [
+        "\"B\" (for black screen) or \"W\" (for white screen)",
+        "\"Esc\" to exit the slideshow.",
+        "\"Ctrl + H\" to hide the current slide.",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_126",
+      "text": "You want to ensure consistency in the design of your presentation. Which feature should you use?",
+      "options": [
+        "Slide Master to define the overall theme, fonts, and colors for all slides.",
+        "\"Format Painter\" to copy formatting from one element to another.",
+        "Manually format each slide to match the desired style.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_127",
+      "text": "How do you create a mail merge using a Word document and an Excel file?",
+      "options": [
+        "Insert merge fields manually",
+        "Use Mail Merge Wizard and select Excel as the data source",
+        "Use copy-paste from Excel",
+        "Use Quick Parts to insert the data"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_128",
+      "text": "You're sending a large email to a recipient with a slow internet connection. How can you optimize the email for them?",
+      "options": [
+        "Compress any attachments to reduce their file size.",
+        "Avoid embedding large images or videos directly in the email.",
+        "Send the email during off-peak hours to avoid network congestion.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_129",
+      "text": "You have a dataset with product names in column A and their prices in row 1. You want to find the price of a specific product by searching both the column and the row. Which function should you use?",
+      "options": [
+        "VLOOKUP",
+        "HLOOKUP",
+        "INDEX and MATCH combination (using both row and column arguments in MATCH)",
+        "None of the above"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_130",
+      "text": "You are presenting your slideshow and want to jump to a specific slide. How can you do this?",
+      "options": [
+        "Use the navigation arrows to move between slides sequentially.",
+        "Type the slide number and press Enter.",
+        "Use the \"See All Slides\" button to view thumbnails of all slides and click on the desired one.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_131",
+      "text": "Which tool is used to visually restructure and reorganize a large document?",
+      "options": [
+        "Thumbnails",
+        "Navigation Pane",
+        "Outline View",
+        "Draft View"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_132",
+      "text": "You are receiving a high volume of emails and struggling to keep up. What strategies can you use to manage your inbox more effectively?",
+      "options": [
+        "Use email filters and rules to automatically sort and prioritize incoming emails.",
+        "Set aside dedicated time slots for checking and responding to emails.",
+        "Use email templates for frequently sent responses to save time.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_133",
+      "text": "In PowerPoint, you want to create an interactive presentation where viewers can click on different objects to navigate to different slides or sections. Which feature can you use?",
+      "options": [
+        "\"Hyperlinks\" to link objects to specific slides or websites.",
+        "\"Action Buttons\" to create clickable buttons with predefined actions.",
+        "\"Slide Show\" settings to customize navigation options and transitions.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_134",
+      "text": "What is the primary difference between \"embedding\" and \"linking\" objects in Word?",
+      "options": [
+        "Embedding stores a link, linking embeds the file.",
+        "Linking updates automatically, embedding doesn't.",
+        "Embedding allows editing, linking does not.",
+        "Linking uses more memory than embedding."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_135",
+      "text": "You want to record your presentation with narration and slide timings. Which feature should you use?",
+      "options": [
+        "\"Record Slide Show\" to capture your narration and timings.",
+        "\"Rehearse Timings\" to practice the presentation and record timings only.",
+        "Use a screen recording tool to capture your presentation.",
+        "1 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_136",
+      "text": "You have a small table of data about fruits: [Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. What does the formula =INDEX(C:C,MATCH(\"Banana\",A:A,0)) return?",
+      "options": [
+        "Yellow",
+        "$0.75",
+        "Banana",
+        "2"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_137",
+      "text": "How do you create a cross-reference to a numbered item in a list?",
+      "options": [
+        "Insert Footnote",
+        "Insert Caption",
+        "Use Cross-reference and select the numbered item",
+        "Use Bookmark and insert a link"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_138",
+      "text": "How do you ensure that headers are different on the first page of a section?",
+      "options": [
+        "Use a section break",
+        "Use \"Different First Page\" option",
+        "Edit the header manually",
+        "Use continuous headers"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_139",
+      "text": "You have a small table of data about fruits: [Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. Can you use HLOOKUP to find the fruit that is \"Red\"?",
+      "options": [
+        "Yes, by searching for \"Red\" in the \"Color\" row.",
+        "No, HLOOKUP only searches in the first row.",
+        "Yes, but only if the data is sorted by color.",
+        "No, HLOOKUP can only be used to find numbers."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_140",
+      "text": "How can you create a hyperlink that links to a specific location in the same document?",
+      "options": [
+        "Use a Cross-reference",
+        "Use a Bookmark",
+        "Use a Heading",
+        "Use a Field Code"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_141",
+      "text": "Which type of section break is best used when changing from portrait to landscape orientation?",
+      "options": [
+        "Next Page Section Break",
+        "Continuous Section Break",
+        "Page Break",
+        "Column Break"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_142",
+      "text": "You're sending an email to multiple recipients who don't know each other. How can you protect their privacy?",
+      "options": [
+        "Use the \"To\" field for all recipients to ensure everyone sees who else received the email.",
+        "Use the \"Cc\" field for all recipients to keep their email addresses visible to everyone.",
+        "Use the \"Bcc\" field to hide the email addresses of all recipients from each other.",
+        "None of the above"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_143",
+      "text": "You have a small table of data about fruits: [Apple | Red | $1.50; Banana | Yellow | $0.75; Orange | Orange | $1.00; Grapefruit | Yellow | $1.25]. What is the main advantage of using INDEX and MATCH over VLOOKUP?",
+      "options": [
+        "It is simpler to write.",
+        "It can search in any column.",
+        "It is faster for small tables.",
+        "It always returns a value, even if there is no match."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_144",
+      "text": "Which feature allows you to create a reusable component in Word, such as a formatted block of text?",
+      "options": [
+        "Auto Correct",
+        "AutoText",
+        "Quick Parts",
+        "Bookmark"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_145",
+      "text": "You want to add BIPARD logo to all slides in your presentation. What is the most efficient way to do this?",
+      "options": [
+        "Manually insert the logo on each slide.",
+        "Add the logo to the Slide Master.",
+        "Copy and paste the logo from one slide to another.",
+        "None of the above"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_146",
+      "text": "You're forwarding an email to a colleague. What should you do before forwarding it?",
+      "options": [
+        "Review the entire email thread to ensure you're not sharing any confidential or sensitive information.",
+        "Add your own comments or context to the email to explain why you're forwarding it.",
+        "Check with the original sender to ensure they're comfortable with you forwarding the email.",
+        "1 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_147",
+      "text": "You are creating a chart in Excel, and you want to highlight specific data points or trends. Which chart elements can you use?",
+      "options": [
+        "Data labels to display values or labels for individual data points.",
+        "Trendlines to show the overall direction of the data.",
+        "Conditional formatting to highlight data points based on specific criteria.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_148",
+      "text": "Which tool would you use to view and manage the structure of a long document?",
+      "options": [
+        "Document Map",
+        "Thumbnails",
+        "Navigation Pane",
+        "Outline View"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_149",
+      "text": "How do you merge two Word documents while retaining formatting and tracked changes?",
+      "options": [
+        "Use Insert > File",
+        "Copy and paste manually",
+        "Use Compare and Merge Documents",
+        "Use Mail Merge"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_150",
+      "text": "You manage a company's social media presence. You want to increase engagement and reach on your posts. What strategies can you employ?",
+      "options": [
+        "Post consistently and at optimal times when your audience is most active.",
+        "Use relevant hashtags to increase visibility and discoverability.",
+        "Run contests and giveaways to encourage interaction and participation.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_151",
+      "text": "You want to import data from a text file into Excel. Which feature should you use?",
+      "options": [
+        "\"Open\" command and select the text file.",
+        "\"Data\" tab -> \"From Text/CSV\" to import and format the data.",
+        "Copy and paste the data from the text file into Excel.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    }
+  ]
+}

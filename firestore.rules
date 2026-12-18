@@ -1,0 +1,183 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'kkeviv100@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidExam(data) {
+      return data.keys().hasAll([
+        'title', 'subject', 'description', 'ownerId', 'ownerName',
+        'durationMinutes', 'passingPercent', 'marksPerQuestion', 'negativeMarking',
+        'shuffleQuestions', 'showResultBreakdown', 'isPublished',
+        'questionCount', 'questions', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'title', 'subject', 'description', 'ownerId', 'ownerName',
+        'durationMinutes', 'passingPercent', 'marksPerQuestion', 'negativeMarking',
+        'shuffleQuestions', 'showResultBreakdown', 'isPublished',
+        'questionCount', 'questions', 'createdAt', 'updatedAt'
+      ])
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+      && data.subject is string && data.subject.size() <= 120
+      && data.description is string && data.description.size() <= 500
+      && isValidId(data.ownerId)
+      && data.ownerName is string && data.ownerName.size() <= 120
+      && data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 360
+      && data.passingPercent is number && data.passingPercent >= 0 && data.passingPercent <= 100
+      && data.marksPerQuestion is number && data.marksPerQuestion >= 1 && data.marksPerQuestion <= 100
+      && data.negativeMarking is number && data.negativeMarking >= 0 && data.negativeMarking <= 10
+      && data.shuffleQuestions is bool
+      && data.showResultBreakdown is bool
+      && data.isPublished is bool
+      && data.questionCount is number && data.questionCount >= 1 && data.questionCount <= 300
+      && data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 300
+      && data.questions[0] is map
+      && data.questions.size() == data.questionCount
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSubmission(data, examId) {
+      return data.keys().hasAll([
+        'examId', 'examTitle', 'examOwnerId', 'studentName', 'studentRollNo',
+        'totalQuestions', 'answeredCount', 'correctCount', 'wrongCount', 'skippedCount',
+        'score', 'maxScore', 'percentage', 'passed', 'timeTakenSeconds',
+        'answers', 'submittedAt'
+      ])
+      && data.keys().hasOnly([
+        'examId', 'examTitle', 'examOwnerId', 'studentName', 'studentRollNo',
+        'totalQuestions', 'answeredCount', 'correctCount', 'wrongCount', 'skippedCount',
+        'score', 'maxScore', 'percentage', 'passed', 'timeTakenSeconds',
+        'answers', 'submittedAt'
+      ])
+      && data.examId == examId
+      && isValidId(data.examId)
+      && data.examTitle is string && data.examTitle.size() >= 1 && data.examTitle.size() <= 200
+      && isValidId(data.examOwnerId)
+      && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120
+      && data.studentRollNo is string && data.studentRollNo.size() <= 60
+      && data.totalQuestions is number && data.totalQuestions >= 1 && data.totalQuestions <= 300
+      && data.answeredCount is number && data.answeredCount >= 0 && data.answeredCount <= 300
+      && data.correctCount is number && data.correctCount >= 0 && data.correctCount <= 300
+      && data.wrongCount is number && data.wrongCount >= 0 && data.wrongCount <= 300
+      && data.skippedCount is number && data.skippedCount >= 0 && data.skippedCount <= 300
+      && data.score is number && data.score >= -3000 && data.score <= 30000
+      && data.maxScore is number && data.maxScore >= 1 && data.maxScore <= 30000
+      && data.percentage is number && data.percentage >= 0 && data.percentage <= 100
+      && data.passed is bool
+      && data.timeTakenSeconds is number && data.timeTakenSeconds >= 0 && data.timeTakenSeconds <= 86400
+      && data.answers is list && data.answers.size() <= 300
+      && (data.answers.size() == 0 || data.answers[0] is number)
+      && data.submittedAt is timestamp;
+    }
+
+    // --- Collection: admins ---
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // --- Collection: exams ---
+    match /exams/{examId} {
+      // Direct URL access for published exams; draft exams restricted to owner or admin
+      allow get: if isValidId(examId) && (
+        existing().isPublished == true ||
+        (isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin()))
+      );
+
+      // Listing exams restricted strictly to owned exams or admin
+      allow list: if isSignedIn() && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+
+      allow create: if isVerifiedUser()
+        && isValidId(examId)
+        && isValidExam(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidExam(incoming())
+        && isVerifiedUser()
+        && isValidId(examId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'subject', 'description', 'durationMinutes', 'passingPercent',
+              'marksPerQuestion', 'negativeMarking', 'shuffleQuestions',
+              'showResultBreakdown', 'isPublished', 'questionCount', 'questions', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(examId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+
+      // --- Subcollection: submissions ---
+      match /submissions/{submissionId} {
+        allow get: if isSignedIn()
+          && isValidId(examId)
+          && isValidId(submissionId)
+          && (existing().examOwnerId == request.auth.uid || isAdmin());
+
+        allow list: if isSignedIn()
+          && (existing().examOwnerId == request.auth.uid || isAdmin());
+
+        // Students accessing a published direct URL can submit their attempt once
+        allow create: if isValidId(examId)
+          && isValidId(submissionId)
+          && isValidSubmission(incoming(), examId)
+          && incoming().submittedAt == request.time
+          && exists(/databases/$(database)/documents/exams/$(examId))
+          && get(/databases/$(database)/documents/exams/$(examId)).data.isPublished == true
+          && incoming().examOwnerId == get(/databases/$(database)/documents/exams/$(examId)).data.ownerId;
+
+        // Immutable once submitted
+        allow update: if false;
+
+        allow delete: if isVerifiedUser()
+          && isValidId(examId)
+          && isValidId(submissionId)
+          && (existing().examOwnerId == request.auth.uid || isAdmin());
+      }
+    }
+  }
+}

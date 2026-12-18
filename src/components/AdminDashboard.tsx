@@ -1,0 +1,2161 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import type { User } from 'firebase/auth';
+import { signInWithPopup, signOut } from 'firebase/auth';
+import {
+  Activity,
+  ArrowRight,
+  BarChart3,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  Download,
+  ExternalLink,
+  FilePlus2,
+  FileText,
+  KeyRound,
+  Layers,
+  LogOut,
+  Menu,
+  PauseCircle,
+  Pencil,
+  PlayCircle,
+  RefreshCw,
+  Search,
+  Send,
+  Trash2,
+  UserPlus,
+  Users,
+  Wifi,
+  X,
+  XCircle,
+} from 'lucide-react';
+import { auth, googleProvider } from '../lib/firebase';
+import {
+  claimLocalAdminPasscode,
+  createExam,
+  createLocalExam,
+  createLocalTrainee,
+  deleteExam,
+  deleteLocalExam,
+  deleteLocalSession,
+  deleteLocalSubmission,
+  deleteLocalTrainee,
+  deleteSubmission,
+  fetchNetworkInfo,
+  forceSubmitLocalSession,
+  formatDurationClock,
+  formatDurationHuman,
+  getLocalAdminStatus,
+  getShareableExamUrl,
+  listLocalExams,
+  listLocalSessions,
+  listLocalSubmissions,
+  listLocalTrainees,
+  listOwnerExams,
+  listPublicLocalExams,
+  listSubmissionsForExams,
+  loginLocalAdminPasscode,
+  logoutLocalAdmin,
+  toggleExamPublished,
+  updateExam,
+  updateLocalExam,
+} from '../lib/examService';
+import {
+  ExamDoc,
+  ExamDraft,
+  ExamSessionDoc,
+  PublicExamSummary,
+  SubmissionDoc,
+  TraineeRecord,
+} from '../types';
+import { ExamCreatorPanel } from './ExamCreatorPanel';
+import { ResultSummaryView } from './ResultSummaryView';
+
+interface AdminDashboardProps {
+  user: User | null;
+  authReady: boolean;
+  onOpenExam: (examId: string) => void;
+  onOpenTraineePortal: () => void;
+}
+
+type AdminTab = 'exams' | 'create' | 'process' | 'results' | 'trainees';
+
+function formatRelativeTime(timestampMs: number, nowMs: number): string {
+  const diffSec = Math.max(0, Math.floor((nowMs - timestampMs) / 1000));
+  if (diffSec < 10) return 'Just now';
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  return `${diffHr}h ${diffMin % 60}m ago`;
+}
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({
+  user,
+  authReady,
+  onOpenExam,
+  onOpenTraineePortal,
+}) => {
+  const [activeTab, setActiveTab] = useState<AdminTab>('exams');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Local No-Gmail Admin session (kept strictly in React memory, never localStorage)
+  const [localToken, setLocalToken] = useState<string | null>(null);
+  const [localAdminConfigured, setLocalAdminConfigured] = useState<boolean | null>(null);
+  const [passcodeInput, setPasscodeInput] = useState('');
+  const [confirmPasscodeInput, setConfirmPasscodeInput] = useState('');
+  const [passcodeBusy, setPasscodeBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [signingInGoogle, setSigningInGoogle] = useState(false);
+
+  // LAN Wi-Fi network URLs detected by server
+  const [lanUrls, setLanUrls] = useState<string[]>([]);
+  const primaryLanBase = lanUrls[0] ?? null;
+
+  const [exams, setExams] = useState<ExamDoc[]>([]);
+  const [publicExams, setPublicExams] = useState<PublicExamSummary[]>([]);
+  const [publicModuleFilter, setPublicModuleFilter] = useState<string>('all');
+  const [sessions, setSessions] = useState<ExamSessionDoc[]>([]);
+  const [submissions, setSubmissions] = useState<SubmissionDoc[]>([]);
+  const [trainees, setTrainees] = useState<TraineeRecord[]>([]);
+  const [traineeSearch, setTraineeSearch] = useState('');
+  const [newTraineeName, setNewTraineeName] = useState('');
+  const [newTraineeFather, setNewTraineeFather] = useState('');
+  const [newTraineeEmail, setNewTraineeEmail] = useState('');
+  const [newTraineeDesignation, setNewTraineeDesignation] = useState('MEO');
+  const [newTraineeMobile, setNewTraineeMobile] = useState('');
+  const [addingTrainee, setAddingTrainee] = useState(false);
+  const [traineeFormError, setTraineeFormError] = useState<string | null>(null);
+  const [copiedTraineeUrl, setCopiedTraineeUrl] = useState(false);
+  const [loadingData, setLoadingData] = useState(false);
+  const [clockTickMs, setClockTickMs] = useState<number>(() => Date.now());
+
+  // Student quick jump input on landing screen
+  const [directCodeInput, setDirectCodeInput] = useState('');
+
+  // Exam list filters & UI states
+  const [examSearch, setExamSearch] = useState('');
+  const [examModuleFilter, setExamModuleFilter] = useState<string>('all');
+  const [examStatusFilter, setExamStatusFilter] = useState<'all' | 'published' | 'paused'>('all');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [confirmDeleteExamId, setConfirmDeleteExamId] = useState<string | null>(null);
+  const [editingExam, setEditingExam] = useState<ExamDoc | null>(null);
+
+  // Exam Process monitor filters & actions
+  const [processExamFilter, setProcessExamFilter] = useState<string>('all');
+  const [processSearch, setProcessSearch] = useState('');
+  const [confirmDeleteSessionKey, setConfirmDeleteSessionKey] = useState<string | null>(null);
+  const [confirmForceSubmitKey, setConfirmForceSubmitKey] = useState<string | null>(null);
+  const [busySessionKey, setBusySessionKey] = useState<string | null>(null);
+
+  // Results filters & inspector
+  const [resultsExamFilter, setResultsExamFilter] = useState<string>('all');
+  const [resultsSearch, setResultsSearch] = useState('');
+  const [inspectingSubmission, setInspectingSubmission] = useState<SubmissionDoc | null>(null);
+  const [confirmDeleteSubId, setConfirmDeleteSubId] = useState<string | null>(null);
+
+  const isAuthenticated = Boolean(localToken || user);
+
+  useEffect(() => {
+    fetchNetworkInfo().then((info) => setLanUrls(info.lanUrls));
+    listPublicLocalExams().then(setPublicExams);
+    getLocalAdminStatus()
+      .then((status) => setLocalAdminConfigured(status.configured))
+      .catch(() => setLocalAdminConfigured(true));
+  }, []);
+
+  const refreshDashboard = useCallback(
+    async (activeToken: string | null, firebaseUser: User | null, silent = false) => {
+      if (!activeToken && !firebaseUser) return;
+      if (!silent) setLoadingData(true);
+      try {
+        const [localExams, cloudExams] = await Promise.all([
+          activeToken ? listLocalExams(activeToken) : Promise.resolve([]),
+          firebaseUser ? listOwnerExams(firebaseUser) : Promise.resolve([]),
+        ]);
+
+        const examMap = new Map<string, ExamDoc>();
+        for (const e of [...localExams, ...cloudExams]) {
+          examMap.set(e.id, e);
+        }
+        const combinedExams = Array.from(examMap.values()).sort(
+          (a, b) => b.createdAtMs - a.createdAtMs
+        );
+        setExams(combinedExams);
+
+        const [localSessions, localSubs, localTrainees, cloudSubs] = await Promise.all([
+          activeToken ? listLocalSessions(activeToken) : Promise.resolve([]),
+          activeToken ? listLocalSubmissions(activeToken) : Promise.resolve([]),
+          activeToken ? listLocalTrainees(activeToken) : Promise.resolve([]),
+          firebaseUser
+            ? listSubmissionsForExams(cloudExams, firebaseUser)
+            : Promise.resolve([]),
+        ]);
+        setSessions(localSessions);
+        setTrainees(localTrainees);
+        const combinedSubs = [...localSubs, ...cloudSubs].sort(
+          (a, b) => b.submittedAtMs - a.submittedAtMs
+        );
+        setSubmissions(combinedSubs);
+        setClockTickMs(Date.now());
+      } finally {
+        if (!silent) setLoadingData(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (!authReady) return;
+    if (!localToken && !user) {
+      setExams([]);
+      setSessions([]);
+      setSubmissions([]);
+      setTrainees([]);
+      return;
+    }
+    refreshDashboard(localToken, user);
+  }, [authReady, localToken, user, refreshDashboard]);
+
+  const traineePortalUrl = useMemo(() => {
+    const isLocalhost =
+      window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1';
+    const base = isLocalhost && primaryLanBase ? primaryLanBase : window.location.origin;
+    return `${base.replace(/\/$/, '')}/trainee`;
+  }, [primaryLanBase]);
+
+  const copyTraineePortalUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(traineePortalUrl);
+      setCopiedTraineeUrl(true);
+      window.setTimeout(() => setCopiedTraineeUrl(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const filteredTrainees = useMemo(() => {
+    const q = traineeSearch.trim().toLowerCase();
+    if (!q) return trainees;
+    return trainees.filter(
+      (t) =>
+        t.name.toLowerCase().includes(q) ||
+        t.fatherName.toLowerCase().includes(q) ||
+        t.email.toLowerCase().includes(q) ||
+        t.mobile.includes(q) ||
+        t.designation.toLowerCase().includes(q)
+    );
+  }, [trainees, traineeSearch]);
+
+  const handleAddTrainee = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!localToken || addingTrainee) return;
+    setTraineeFormError(null);
+    setAddingTrainee(true);
+    try {
+      const created = await createLocalTrainee(
+        {
+          name: newTraineeName.trim(),
+          fatherName: newTraineeFather.trim(),
+          email: newTraineeEmail.trim(),
+          designation: newTraineeDesignation.trim() || 'MEO',
+          mobile: newTraineeMobile.trim(),
+        },
+        localToken
+      );
+      setTrainees((prev) => [...prev, created]);
+      setNewTraineeName('');
+      setNewTraineeFather('');
+      setNewTraineeEmail('');
+      setNewTraineeMobile('');
+    } catch (err) {
+      setTraineeFormError(err instanceof Error ? err.message : 'Unable to add trainee.');
+    } finally {
+      setAddingTrainee(false);
+    }
+  };
+
+  const handleDeleteTrainee = async (t: TraineeRecord) => {
+    if (!localToken || t.isSeeded) return;
+    try {
+      await deleteLocalTrainee(t.id, localToken);
+      setTrainees((prev) => prev.filter((item) => item.id !== t.id));
+    } catch (err) {
+      setTraineeFormError(err instanceof Error ? err.message : 'Unable to delete trainee.');
+    }
+  };
+
+  // Live auto-refresh Exam Process & Final Results every 5s when viewing Exam Process or Exams tab
+  useEffect(() => {
+    if (!localToken) return;
+    if (activeTab !== 'process' && activeTab !== 'exams' && activeTab !== 'results') return;
+    const pollMs = activeTab === 'process' ? 5000 : 12000;
+    const timer = window.setInterval(() => {
+      void Promise.all([listLocalSessions(localToken), listLocalSubmissions(localToken)]).then(
+        ([liveSessions, liveSubs]) => {
+          setSessions(liveSessions);
+          setSubmissions((prev) => {
+            const cloudOnly = prev.filter((s) => s.examOwnerId !== 'local_host');
+            return [...liveSubs, ...cloudOnly].sort((a, b) => b.submittedAtMs - a.submittedAtMs);
+          });
+          setClockTickMs(Date.now());
+        }
+      );
+    }, pollMs);
+    return () => window.clearInterval(timer);
+  }, [localToken, activeTab]);
+
+  const handleLocalPasscodeSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+
+    const trimmed = passcodeInput.trim();
+    if (trimmed.length < 4) {
+      setAuthError('Please enter a passcode of at least 4 characters.');
+      return;
+    }
+
+    if (localAdminConfigured === false && trimmed !== confirmPasscodeInput.trim()) {
+      setAuthError('Passcodes do not match.');
+      return;
+    }
+
+    setPasscodeBusy(true);
+    try {
+      const token =
+        localAdminConfigured === false
+          ? await claimLocalAdminPasscode(trimmed)
+          : await loginLocalAdminPasscode(trimmed);
+      setLocalToken(token);
+      setLocalAdminConfigured(true);
+      setPasscodeInput('');
+      setConfirmPasscodeInput('');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
+    } finally {
+      setPasscodeBusy(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setAuthError(null);
+    setSigningInGoogle(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Google sign-in failed. You can use the Local Admin Passcode instead.'
+      );
+    } finally {
+      setSigningInGoogle(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    if (localToken) {
+      await logoutLocalAdmin(localToken);
+      setLocalToken(null);
+    }
+    if (user) {
+      await signOut(auth);
+    }
+    listPublicLocalExams().then(setPublicExams);
+  };
+
+  const handleSaveExam = async (
+    draft: ExamDraft,
+    existingExamId?: string
+  ): Promise<ExamDoc> => {
+    if (localToken) {
+      if (existingExamId) {
+        const updated = await updateLocalExam(existingExamId, draft, localToken);
+        await refreshDashboard(localToken, user);
+        return updated;
+      }
+      const created = await createLocalExam(draft, localToken);
+      setExams((prev) => [created, ...prev]);
+      return created;
+    }
+
+    if (!user) throw new Error('Please sign in first.');
+    if (existingExamId) {
+      await updateExam(existingExamId, draft);
+      await refreshDashboard(localToken, user);
+      const updated = (await listOwnerExams(user)).find((e) => e.id === existingExamId);
+      if (updated) return updated;
+      throw new Error('Exam updated but could not reload.');
+    } else {
+      const created = await createExam(draft, user);
+      setExams((prev) => [created, ...prev]);
+      return created;
+    }
+  };
+
+  const handleTogglePublish = async (exam: ExamDoc) => {
+    const next = !exam.isPublished;
+    if (exam.ownerId === 'local_host' && localToken) {
+      await updateLocalExam(exam.id, { isPublished: next }, localToken);
+    } else {
+      await toggleExamPublished(exam.id, next);
+    }
+    setExams((prev) =>
+      prev.map((e) => (e.id === exam.id ? { ...e, isPublished: next } : e))
+    );
+  };
+
+  const handleDeleteExam = async (exam: ExamDoc) => {
+    if (exam.ownerId === 'local_host' && localToken) {
+      await deleteLocalExam(exam.id, localToken);
+    } else {
+      await deleteExam(exam.id);
+    }
+    setExams((prev) => prev.filter((e) => e.id !== exam.id));
+    setSubmissions((prev) => prev.filter((s) => s.examId !== exam.id));
+    setConfirmDeleteExamId(null);
+  };
+
+  const handleDeleteSubmission = async (sub: SubmissionDoc) => {
+    if (sub.examOwnerId === 'local_host' && localToken) {
+      await deleteLocalSubmission(sub.id, localToken);
+    } else {
+      await deleteSubmission(sub.examId, sub.id);
+    }
+    setSubmissions((prev) => prev.filter((s) => s.id !== sub.id));
+    setConfirmDeleteSubId(null);
+    if (inspectingSubmission?.id === sub.id) {
+      setInspectingSubmission(null);
+    }
+  };
+
+  const handleDeleteSession = async (session: ExamSessionDoc) => {
+    if (!localToken) return;
+    setBusySessionKey(session.sessionKey);
+    try {
+      await deleteLocalSession(session.sessionKey, localToken);
+      setSessions((prev) => prev.filter((s) => s.sessionKey !== session.sessionKey));
+      setConfirmDeleteSessionKey(null);
+    } finally {
+      setBusySessionKey(null);
+    }
+  };
+
+  const handleForceSubmitSession = async (session: ExamSessionDoc) => {
+    if (!localToken) return;
+    setBusySessionKey(session.sessionKey);
+    try {
+      const submission = await forceSubmitLocalSession(session.sessionKey, localToken);
+      setSessions((prev) => prev.filter((s) => s.sessionKey !== session.sessionKey));
+      setSubmissions((prev) => [submission, ...prev]);
+      setConfirmForceSubmitKey(null);
+    } finally {
+      setBusySessionKey(null);
+    }
+  };
+
+  const copyUrl = async (examId: string) => {
+    try {
+      await navigator.clipboard.writeText(getShareableExamUrl(examId, primaryLanBase));
+      setCopiedId(examId);
+      setTimeout(() => setCopiedId((curr) => (curr === examId ? null : curr)), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const submissionCountByExam = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const s of submissions) {
+      map.set(s.examId, (map.get(s.examId) ?? 0) + 1);
+    }
+    return map;
+  }, [submissions]);
+
+  const availableModules = useMemo(() => {
+    const set = new Set<string>();
+    for (const ex of exams) {
+      const mod = (ex.subject || 'General Module').trim();
+      if (mod) set.add(mod);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [exams]);
+
+  const publicModules = useMemo(() => {
+    const set = new Set<string>();
+    for (const ex of publicExams) {
+      const mod = (ex.subject || 'General Module').trim();
+      if (mod) set.add(mod);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [publicExams]);
+
+  const filteredPublicExams = useMemo(() => {
+    if (publicModuleFilter === 'all') return publicExams;
+    return publicExams.filter(
+      (ex) => (ex.subject || 'General Module').trim() === publicModuleFilter
+    );
+  }, [publicExams, publicModuleFilter]);
+
+  const filteredExams = useMemo(() => {
+    return exams.filter((ex) => {
+      if (examStatusFilter === 'published' && !ex.isPublished) return false;
+      if (examStatusFilter === 'paused' && ex.isPublished) return false;
+      if (
+        examModuleFilter !== 'all' &&
+        (ex.subject || 'General Module').trim() !== examModuleFilter
+      ) {
+        return false;
+      }
+      if (!examSearch.trim()) return true;
+      const needle = examSearch.toLowerCase();
+      return (
+        ex.title.toLowerCase().includes(needle) ||
+        ex.subject.toLowerCase().includes(needle) ||
+        ex.id.toLowerCase().includes(needle)
+      );
+    });
+  }, [exams, examSearch, examModuleFilter, examStatusFilter]);
+
+  const sessionCountByExam = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const s of sessions) {
+      map.set(s.examId, (map.get(s.examId) ?? 0) + 1);
+    }
+    return map;
+  }, [sessions]);
+
+  const filteredSessions = useMemo(() => {
+    return sessions.filter((s) => {
+      if (processExamFilter !== 'all' && s.examId !== processExamFilter) return false;
+      if (!processSearch.trim()) return true;
+      const needle = processSearch.toLowerCase();
+      return (
+        s.studentName.toLowerCase().includes(needle) ||
+        s.studentRollNo.toLowerCase().includes(needle) ||
+        s.examTitle.toLowerCase().includes(needle)
+      );
+    });
+  }, [sessions, processExamFilter, processSearch]);
+
+  const filteredSubmissions = useMemo(() => {
+    return submissions.filter((s) => {
+      if (resultsExamFilter !== 'all' && s.examId !== resultsExamFilter) return false;
+      if (!resultsSearch.trim()) return true;
+      const needle = resultsSearch.toLowerCase();
+      return (
+        s.studentName.toLowerCase().includes(needle) ||
+        s.studentRollNo.toLowerCase().includes(needle) ||
+        s.examTitle.toLowerCase().includes(needle)
+      );
+    });
+  }, [submissions, resultsExamFilter, resultsSearch]);
+
+  const kpis = useMemo(() => {
+    const publishedCount = exams.filter((e) => e.isPublished).length;
+    const avgPct =
+      submissions.length > 0
+        ? (
+            submissions.reduce((sum, s) => sum + s.percentage, 0) /
+            submissions.length
+          ).toFixed(1)
+        : '0.0';
+    const passRate =
+      submissions.length > 0
+        ? Math.round(
+            (submissions.filter((s) => s.passed).length / submissions.length) * 100
+          )
+        : 0;
+    return {
+      totalExams: exams.length,
+      publishedCount,
+      totalSubmissions: submissions.length,
+      avgPct,
+      passRate,
+    };
+  }, [exams, submissions]);
+
+  const exportResultsCsv = () => {
+    if (filteredSubmissions.length === 0) return;
+    const headers = [
+      'Student Name',
+      'Roll No',
+      'Exam Title',
+      'Score',
+      'Max Score',
+      'Percentage',
+      'Status',
+      'Correct',
+      'Wrong',
+      'Skipped',
+      'Time Taken (sec)',
+      'Submitted At',
+    ];
+    const escapeCell = (val: string | number | boolean) =>
+      `"${String(val).replace(/"/g, '""')}"`;
+
+    const rows = filteredSubmissions.map((s) =>
+      [
+        s.studentName,
+        s.studentRollNo,
+        s.examTitle,
+        s.score,
+        s.maxScore,
+        `${s.percentage}%`,
+        s.passed ? 'Pass' : 'Fail',
+        s.correctCount,
+        s.wrongCount,
+        s.skippedCount,
+        s.timeTakenSeconds,
+        new Date(s.submittedAtMs).toISOString(),
+      ]
+        .map(escapeCell)
+        .join(',')
+    );
+
+    const csv = [headers.map(escapeCell).join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `examdesk-results-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="text-sm text-slate-500">Loading ExamDesk...</div>
+      </div>
+    );
+  }
+
+  // Unauthenticated Home: Direct CBT Exam + No-Gmail Local Admin Passcode
+  if (!isAuthenticated) {
+    const handleJumpToExam = (e: React.FormEvent) => {
+      e.preventDefault();
+      const raw = directCodeInput.trim();
+      if (!raw) return;
+      const queryMatch = raw.match(/[?&]exam=([a-zA-Z0-9_-]+)/);
+      const pathMatch = raw.match(/\/exam\/([a-zA-Z0-9_-]+)/);
+      const extractedId = queryMatch ? queryMatch[1] : pathMatch ? pathMatch[1] : raw;
+      onOpenExam(extractedId);
+    };
+
+    const featuredExamId = publicExams[0]?.id ?? 'question-bank';
+
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col">
+        <header className="bg-[#064E4B] text-white px-6 py-4">
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-8">
+            <span className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0">
+              ExamDesk CBT
+            </span>
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-teal-100">
+              <a href="#student-entry" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
+                Module Exams
+              </a>
+              <a href="#admin-login" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
+                Admin Dashboard
+              </a>
+            </nav>
+            <button
+              type="button"
+              onClick={() => onOpenExam(featuredExamId)}
+              className="px-4 py-2 text-xs font-semibold text-[#064E4B] bg-white hover:bg-teal-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Start CBT Exam
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-10 lg:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* Left: Module-wise Direct Student Exams (Zero Login, Zero Gmail) */}
+            <div
+              id="student-entry"
+              className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col"
+            >
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#064E4B]">
+                    <Wifi className="w-3.5 h-3.5" />
+                    <span>Same Wi-Fi / LAN · No Gmail Required</span>
+                  </div>
+                  <span className="text-xs font-mono text-slate-500 tabular-nums">
+                    {publicExams.length} module exam{publicExams.length === 1 ? '' : 's'} live
+                  </span>
+                </div>
+
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight">
+                  Question Module CBT Exams
+                </h1>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Select a Question Module below (or open its direct URL on any device on the same Wi-Fi), enter your name, and start the timed exam immediately.
+                </p>
+
+                {/* Dedicated Trainee Portal Banner (/trainee) */}
+                <div className="mt-4 bg-teal-50/80 border border-teal-200 rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#064E4B]">
+                      <Users className="w-3.5 h-3.5 shrink-0" />
+                      <span>Registered Trainee Login Portal (Email / Mobile No)</span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 mt-0.5 font-mono truncate">
+                      {traineePortalUrl}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={copyTraineePortalUrl}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {copiedTraineeUrl ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-700" />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          Copy Link
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onOpenTraineePortal}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Trainee Login
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Module filter buttons when multiple modules exist */}
+                {publicModules.length > 1 && (
+                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setPublicModuleFilter('all')}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
+                        publicModuleFilter === 'all'
+                          ? 'bg-[#064E4B] text-white border-[#064E4B]'
+                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      All Modules ({publicExams.length})
+                    </button>
+                    {publicModules.map((mod) => (
+                      <button
+                        key={mod}
+                        type="button"
+                        onClick={() => setPublicModuleFilter(mod)}
+                        className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
+                          publicModuleFilter === mod
+                            ? 'bg-[#064E4B] text-white border-[#064E4B]'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        {mod}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* Separate Exam Cards per Question Module */}
+                <div className="mt-5 space-y-3 max-h-[430px] overflow-y-auto pr-1">
+                  {filteredPublicExams.map((exam) => {
+                    const shareUrl = getShareableExamUrl(exam.id, primaryLanBase);
+                    return (
+                      <div
+                        key={exam.id}
+                        className="bg-slate-50 border border-slate-200 rounded-lg p-4 hover:border-teal-300 transition-colors"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#064E4B] mb-1">
+                              <Layers className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{exam.subject || 'General Module'}</span>
+                            </div>
+                            <h2 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                              {exam.title}
+                            </h2>
+                            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
+                              <span>{exam.questionCount} MCQs</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{exam.durationMinutes} min timer</span>
+                              <span aria-hidden="true">·</span>
+                              <span>Pass {exam.passingPercent}%</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => copyUrl(exam.id)}
+                              title={`Copy ${shareUrl}`}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              {copiedId === exam.id ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                  Copied
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5" />
+                                  Copy URL
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onOpenExam(exam.id)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              Start Exam
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="mt-2.5 text-[11px] font-mono text-slate-500 bg-white border border-slate-200 rounded px-2.5 py-1.5 truncate">
+                          {shareUrl}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <form onSubmit={handleJumpToExam} className="mt-6 pt-5 border-t border-slate-200">
+                <label className="block text-xs font-medium text-slate-700 mb-2">
+                  Open by Direct Exam ID or URL
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="e.g. ex_a1b2c3d4 or full exam URL"
+                    value={directCodeInput}
+                    onChange={(e) => setDirectCodeInput(e.target.value)}
+                    className="flex-1 px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Open
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Right: No-Gmail Local Admin Passcode Access */}
+            <div
+              id="admin-login"
+              className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-8 flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center gap-2 text-[#064E4B] text-xs font-semibold mb-2">
+                  <KeyRound className="w-4 h-4" />
+                  <span>Admin Dashboard · No Gmail Needed</span>
+                </div>
+                <h2 className="text-xl font-bold text-slate-900">
+                  {localAdminConfigured === false
+                    ? 'Set Your Local Admin Passcode'
+                    : 'Admin Dashboard Login'}
+                </h2>
+                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                  {localAdminConfigured === false
+                    ? 'Create a passcode once to upload PDFs, generate new direct exam URLs, and view all student results on your local network.'
+                    : 'Enter your Admin Passcode to upload PDFs, manage exams, and export student scores.'}
+                </p>
+
+                <form onSubmit={handleLocalPasscodeSubmit} className="mt-5 space-y-3.5">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                      {localAdminConfigured === false ? 'Create Admin Passcode' : 'Admin Passcode'}
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={4}
+                      maxLength={64}
+                      placeholder="Enter at least 4 characters..."
+                      value={passcodeInput}
+                      onChange={(e) => setPasscodeInput(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
+                  </div>
+
+                  {localAdminConfigured === false && (
+                    <div>
+                      <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                        Confirm Passcode
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={4}
+                        maxLength={64}
+                        placeholder="Re-enter passcode..."
+                        value={confirmPasscodeInput}
+                        onChange={(e) => setConfirmPasscodeInput(e.target.value)}
+                        className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                      />
+                    </div>
+                  )}
+
+                  {authError && (
+                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                      {authError}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={passcodeBusy}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+                  >
+                    {passcodeBusy
+                      ? 'Opening Dashboard...'
+                      : localAdminConfigured === false
+                      ? 'Set Passcode & Open Admin Dashboard'
+                      : 'Open Admin Dashboard'}
+                  </button>
+                </form>
+              </div>
+
+              <div className="mt-6 pt-5 border-t border-slate-200">
+                <button
+                  type="button"
+                  disabled={signingInGoogle}
+                  onClick={handleGoogleSignIn}
+                  className="w-full px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                >
+                  {signingInGoogle ? 'Signing in...' : 'Optional: Sign in with Google (Cloud Sync)'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  const inspectedExam = inspectingSubmission
+    ? exams.find((e) => e.id === inspectingSubmission.examId) ?? null
+    : null;
+
+  const breadcrumbLabel =
+    activeTab === 'exams'
+      ? 'Module Exams'
+      : activeTab === 'create'
+      ? editingExam
+        ? `Edit · ${editingExam.title}`
+        : 'Create Exam (PDF / Excel)'
+      : activeTab === 'process'
+      ? 'Exam Process (Live Saved)'
+      : activeTab === 'trainees'
+      ? 'Registered Trainees (MEO)'
+      : 'Student Results (Final)';
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200 shrink-0">
+        <div className="h-16 px-6 flex items-center border-b border-slate-200">
+          <span className="text-lg font-bold tracking-tight text-[#064E4B]">
+            ExamDesk
+          </span>
+        </div>
+
+        <nav className="flex-1 p-4 space-y-1">
+          <button
+            type="button"
+            onClick={() => {
+              setEditingExam(null);
+              setActiveTab('exams');
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'exams'
+                ? 'bg-teal-50 text-[#064E4B]'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <FileText className="w-4 h-4 shrink-0" />
+            <span>All Exams</span>
+            <span className="ml-auto font-mono text-xs tabular-nums text-slate-400">
+              {exams.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingExam(null);
+              setActiveTab('create');
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'create'
+                ? 'bg-teal-50 text-[#064E4B]'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <FilePlus2 className="w-4 h-4 shrink-0" />
+            <span>Create (PDF / Excel)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingExam(null);
+              setActiveTab('process');
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'process'
+                ? 'bg-teal-50 text-[#064E4B]'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <Activity className="w-4 h-4 shrink-0" />
+            <span>Exam Process</span>
+            <span
+              className={`ml-auto font-mono text-xs tabular-nums ${
+                sessions.length > 0
+                  ? 'px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold'
+                  : 'text-slate-400'
+              }`}
+            >
+              {sessions.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingExam(null);
+              setActiveTab('results');
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'results'
+                ? 'bg-teal-50 text-[#064E4B]'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4 shrink-0" />
+            <span>Student Results</span>
+            <span className="ml-auto font-mono text-xs tabular-nums text-slate-400">
+              {submissions.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingExam(null);
+              setActiveTab('trainees');
+            }}
+            className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+              activeTab === 'trainees'
+                ? 'bg-teal-50 text-[#064E4B]'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <Users className="w-4 h-4 shrink-0" />
+            <span>Trainees</span>
+            <span className="ml-auto font-mono text-xs tabular-nums text-slate-400">
+              {trainees.length}
+            </span>
+          </button>
+        </nav>
+
+        <div className="p-4 border-t border-slate-200">
+          <div className="text-xs font-semibold text-slate-900 truncate">
+            {user?.displayName || 'Local Network Admin'}
+          </div>
+          <div className="text-xs text-slate-500 truncate mb-3">
+            {user?.email || 'No-Gmail Local Session'}
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-900/40"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative w-64 max-w-[80vw] bg-white h-full flex flex-col z-10 border-r border-slate-200">
+            <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200">
+              <span className="text-lg font-bold text-[#064E4B]">ExamDesk</span>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="p-1.5 text-slate-500 hover:text-slate-900 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <nav className="flex-1 p-4 space-y-1">
+              {(
+                [
+                  { id: 'exams', label: 'Module Exams', icon: FileText, badge: exams.length },
+                  { id: 'create', label: 'Create (PDF / Excel)', icon: FilePlus2, badge: null },
+                  { id: 'process', label: 'Exam Process', icon: Activity, badge: sessions.length },
+                  { id: 'results', label: 'Student Results', icon: BarChart3, badge: submissions.length },
+                  { id: 'trainees', label: 'Trainees', icon: Users, badge: trainees.length },
+                ] as const
+              ).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setEditingExam(null);
+                      setActiveTab(item.id);
+                      setMobileMenuOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg cursor-pointer ${
+                      activeTab === item.id
+                        ? 'bg-teal-50 text-[#064E4B]'
+                        : 'text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                    {item.badge !== null && (
+                      <span className="ml-auto font-mono text-xs tabular-nums text-slate-400">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="p-4 border-t border-slate-200">
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 rounded-lg cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Main Content Viewport */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900 cursor-pointer"
+              aria-label="Open menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-2 text-sm truncate">
+              <span className="text-slate-400 hidden sm:inline">Admin</span>
+              <span className="text-slate-300 hidden sm:inline">/</span>
+              <span className="font-semibold text-slate-900 truncate">
+                {breadcrumbLabel}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => refreshDashboard(localToken, user)}
+              disabled={loadingData}
+              title="Refresh data"
+              className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${loadingData ? 'animate-spin' : ''}`}
+              />
+            </button>
+            {activeTab !== 'create' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingExam(null);
+                  setActiveTab('create');
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <FilePlus2 className="w-4 h-4" />
+                New Exam (PDF / Excel)
+              </button>
+            )}
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+          {/* TAB 1: ALL EXAMS */}
+          {activeTab === 'exams' && (
+            <div className="space-y-6">
+              {primaryLanBase && (
+                <div className="bg-white border border-slate-200 rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-2 text-slate-700 min-w-0">
+                    <Wifi className="w-4 h-4 text-[#064E4B] shrink-0" />
+                    <span className="font-semibold text-slate-900">Same Wi-Fi / LAN Host:</span>
+                    <code className="font-mono text-[#064E4B] truncate">{primaryLanBase}</code>
+                  </div>
+                  <span className="text-slate-500">
+                    Copy URL uses this LAN address automatically when opened from localhost
+                  </span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-white border border-slate-200 rounded-xl p-5">
+                  <div className="text-xs font-medium text-slate-500">Total Exams</div>
+                  <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
+                    {kpis.totalExams}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('process')}
+                  className="text-left bg-white border border-slate-200 hover:border-amber-300 rounded-xl p-5 transition-colors cursor-pointer"
+                >
+                  <div className="text-xs font-medium text-slate-500 flex items-center justify-between">
+                    <span>In Process (Live)</span>
+                    <Activity className="w-3.5 h-3.5 text-amber-600" />
+                  </div>
+                  <div className="text-2xl font-bold font-mono tabular-nums text-amber-700 mt-1">
+                    {sessions.length}
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('results')}
+                  className="text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-5 transition-colors cursor-pointer"
+                >
+                  <div className="text-xs font-medium text-slate-500">Final Results</div>
+                  <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
+                    {kpis.totalSubmissions}
+                  </div>
+                </button>
+                <div className="bg-white border border-slate-200 rounded-xl p-5">
+                  <div className="text-xs font-medium text-slate-500">Average Score</div>
+                  <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
+                    {kpis.avgPct}%
+                    <span className="text-xs font-sans font-normal text-slate-500 ml-2">
+                      {kpis.passRate}% pass
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <div className="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+                    <div className="relative flex-1 max-w-sm">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        placeholder="Search exams by title, module, or ID..."
+                        value={examSearch}
+                        onChange={(e) => setExamSearch(e.target.value)}
+                        className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                      />
+                    </div>
+
+                    {availableModules.length > 0 && (
+                      <select
+                        value={examModuleFilter}
+                        onChange={(e) => setExamModuleFilter(e.target.value)}
+                        className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                      >
+                        <option value="all">All Question Modules ({exams.length})</option>
+                        {availableModules.map((mod) => {
+                          const count = exams.filter(
+                            (e) => (e.subject || 'General Module').trim() === mod
+                          ).length;
+                          return (
+                            <option key={mod} value={mod}>
+                              {mod} ({count})
+                            </option>
+                          );
+                        })}
+                      </select>
+                    )}
+                  </div>
+
+                  <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start">
+                    {(
+                      [
+                        { id: 'all', label: 'All' },
+                        { id: 'published', label: 'Published' },
+                        { id: 'paused', label: 'Paused' },
+                      ] as const
+                    ).map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setExamStatusFilter(f.id)}
+                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                          examStatusFilter === f.id
+                            ? 'bg-white text-slate-900 shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {loadingData && exams.length === 0 ? (
+                  <div className="p-8 space-y-3">
+                    {[1, 2, 3].map((n) => (
+                      <div
+                        key={n}
+                        className="h-12 bg-slate-100 rounded-lg animate-pulse"
+                      />
+                    ))}
+                  </div>
+                ) : filteredExams.length === 0 ? (
+                  <div className="p-12 text-center">
+                    <h3 className="text-base font-semibold text-slate-900 mb-1">
+                      {exams.length === 0
+                        ? 'No objective exams created yet'
+                        : 'No exams match your filter'}
+                    </h3>
+                    <p className="text-sm text-slate-600 max-w-md mx-auto mb-5">
+                      {exams.length === 0
+                        ? 'Upload your PDF question bank to auto-generate a shareable exam link.'
+                        : 'Try clearing your search query or switching the status filter.'}
+                    </p>
+                    {exams.length === 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingExam(null);
+                          setActiveTab('create');
+                        }}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer"
+                      >
+                        <FilePlus2 className="w-4 h-4" />
+                        Create Exam from PDF
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-slate-200">
+                    {filteredExams.map((exam) => {
+                      const attempts = submissionCountByExam.get(exam.id) ?? 0;
+                      const isConfirmingDelete = confirmDeleteExamId === exam.id;
+                      const canManage =
+                        exam.ownerId === 'local_host' ? Boolean(localToken) : Boolean(user);
+
+                      return (
+                        <div
+                          key={exam.id}
+                          className="p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-sm sm:text-base font-semibold text-slate-900 truncate">
+                              {exam.title}
+                            </h3>
+                            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
+                              <span
+                                className={`font-semibold ${
+                                  exam.isPublished ? 'text-emerald-700' : 'text-amber-700'
+                                }`}
+                              >
+                                {exam.isPublished ? 'Published' : 'Paused'}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span>{exam.subject || 'General'}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{exam.questionCount} questions</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{exam.durationMinutes} min</span>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {attempts} attempt{attempts === 1 ? '' : 's'}
+                              </span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono text-slate-400">{exam.id}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => copyUrl(exam.id)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#064E4B] bg-teal-50 hover:bg-teal-100 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              {copiedId === exam.id ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5" />
+                                  Link Copied
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5" />
+                                  Copy URL
+                                </>
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => onOpenExam(exam.id)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              Open Test
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setResultsExamFilter(exam.id);
+                                setActiveTab('results');
+                              }}
+                              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            >
+                              Results ({attempts})
+                            </button>
+
+                            {canManage && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleTogglePublish(exam)}
+                                  title={exam.isPublished ? 'Pause exam link' : 'Publish exam link'}
+                                  className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                                >
+                                  {exam.isPublished ? (
+                                    <PauseCircle className="w-4 h-4" />
+                                  ) : (
+                                    <PlayCircle className="w-4 h-4 text-emerald-700" />
+                                  )}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingExam(exam);
+                                    setActiveTab('create');
+                                  }}
+                                  title="Edit exam"
+                                  className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </button>
+
+                                {exam.id !== 'question-bank' &&
+                                  exam.id !== 'excel-and-word' &&
+                                  exam.id !== 'email-etiquette-part-1' &&
+                                  exam.id !== 'email-etiquette-part-2' &&
+                                  exam.id !== 'additional-question-part-1' &&
+                                  exam.id !== 'additional-question-part-2' &&
+                                  exam.id !== 'additional-question-part-3' &&
+                                  (isConfirmingDelete ? (
+                                    <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-md px-2 py-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleDeleteExam(exam)}
+                                        className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
+                                      >
+                                        Delete
+                                      </button>
+                                      <span className="text-slate-300">|</span>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteExamId(null)}
+                                        className="text-xs text-slate-600 hover:underline cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteExamId(exam.id)}
+                                      title="Delete exam"
+                                      className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </button>
+                                  ))}
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: CREATE / EDIT FROM PDF OR EXCEL */}
+          {activeTab === 'create' && (
+            <ExamCreatorPanel
+              key={editingExam?.id ?? 'new'}
+              editingExam={editingExam}
+              lanBaseUrl={primaryLanBase}
+              existingModules={availableModules}
+              onSave={handleSaveExam}
+              onCancel={() => {
+                setEditingExam(null);
+                setActiveTab('exams');
+              }}
+              onOpenExam={onOpenExam}
+            />
+          )}
+
+          {/* TAB 3: EXAM PROCESS (LIVE AUTO-SAVED IN-PROGRESS SESSIONS) */}
+          {activeTab === 'process' && (
+            <div className="space-y-4">
+              <div className="bg-amber-50 border border-amber-200 rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-amber-700 shrink-0" />
+                  <span>
+                    <strong>Live Exam Process Monitor:</strong> Students appear here immediately after login and auto-save on every question. If a student exits early, re-entering the same Name &amp; ID resumes their exam. Once submitted, the entry auto-deletes from here and moves to <strong>Student Results</strong>.
+                  </span>
+                </div>
+                <span className="font-mono text-[11px] text-amber-800 whitespace-nowrap">
+                  Auto-sync every 5s
+                </span>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <div className="p-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                    <div className="relative flex-1 max-w-xs">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        placeholder="Search student name or ID..."
+                        value={processSearch}
+                        onChange={(e) => setProcessSearch(e.target.value)}
+                        className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                      />
+                    </div>
+
+                    <select
+                      value={processExamFilter}
+                      onChange={(e) => setProcessExamFilter(e.target.value)}
+                      className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    >
+                      <option value="all">All Exams ({sessions.length})</option>
+                      {exams.map((ex) => (
+                        <option key={ex.id} value={ex.id}>
+                          {ex.title} ({sessionCountByExam.get(ex.id) ?? 0})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => refreshDashboard(localToken, user)}
+                    disabled={loadingData}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start md:self-auto"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
+                    Refresh Now
+                  </button>
+                </div>
+
+                {!localToken ? (
+                  <div className="p-12 text-center">
+                    <h3 className="text-base font-semibold text-slate-900 mb-1">
+                      Sign in with Local Admin Passcode
+                    </h3>
+                    <p className="text-sm text-slate-600 max-w-md mx-auto">
+                      Live LAN Exam Process sessions are hosted on your local server. Sign in using your Local Admin Passcode to monitor in-progress students.
+                    </p>
+                  </div>
+                ) : filteredSessions.length === 0 ? (
+                  <div className="p-12 text-center">
+                    <div className="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                      <Clock className="w-5 h-5" />
+                    </div>
+                    <h3 className="text-base font-semibold text-slate-900 mb-1">
+                      No exams currently in process
+                    </h3>
+                    <p className="text-sm text-slate-600 max-w-md mx-auto">
+                      When students log in to start an exam, their saved progress appears here in real time. Completed submissions are automatically cleared from this list and shown in Student Results.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                          <th className="py-3 px-4">Student &amp; ID</th>
+                          <th className="py-3 px-4">Exam Module</th>
+                          <th className="py-3 px-4">Progress</th>
+                          <th className="py-3 px-4 text-center">Current Q</th>
+                          <th className="py-3 px-4 text-right">Time Left</th>
+                          <th className="py-3 px-4">Status / Last Saved</th>
+                          <th className="py-3 px-4 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-sm">
+                        {filteredSessions.map((sess) => {
+                          const total = Math.max(1, sess.totalQuestions);
+                          const pct = Math.round((sess.answeredCount / total) * 100);
+                          const isActiveNow = clockTickMs - sess.lastUpdatedAtMs <= 25000;
+                          const isBusy = busySessionKey === sess.sessionKey;
+
+                          return (
+                            <tr
+                              key={sess.sessionKey}
+                              className="hover:bg-slate-50/70 transition-colors"
+                            >
+                              <td className="py-3.5 px-4">
+                                <div className="font-semibold text-slate-900">
+                                  {sess.studentName}
+                                </div>
+                                <div className="text-xs font-mono text-slate-500">
+                                  ID: {sess.studentRollNo}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 max-w-[230px]">
+                                <div className="font-medium text-slate-800 truncate">
+                                  {sess.examTitle}
+                                </div>
+                                <div className="text-xs text-slate-500 truncate">
+                                  {sess.examSubject}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 min-w-[170px]">
+                                <div className="flex items-center justify-between text-xs tabular-nums mb-1">
+                                  <span className="font-semibold text-[#064E4B]">
+                                    {sess.answeredCount} / {sess.totalQuestions} saved
+                                  </span>
+                                  <span className="font-mono text-slate-500">{pct}%</span>
+                                </div>
+                                <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full bg-[#064E4B] transition-all"
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                                <div className="text-[11px] text-slate-500 mt-1 tabular-nums">
+                                  Marked: {sess.markedCount} · Visited: {sess.visitedCount}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                                <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-teal-50 text-[#064E4B] font-mono text-xs font-bold tabular-nums">
+                                  Q {String(sess.currentSlot + 1).padStart(3, '0')}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 text-right font-mono text-xs font-semibold tabular-nums text-slate-800 whitespace-nowrap">
+                                {formatDurationClock(sess.remainingSeconds)}
+                              </td>
+                              <td className="py-3.5 px-4 whitespace-nowrap">
+                                <div className="flex items-center gap-1.5 text-xs font-semibold">
+                                  <span
+                                    className={`w-2 h-2 rounded-full ${
+                                      isActiveNow ? 'bg-emerald-500' : 'bg-amber-500'
+                                    }`}
+                                  />
+                                  <span
+                                    className={
+                                      isActiveNow ? 'text-emerald-700' : 'text-amber-700'
+                                    }
+                                  >
+                                    {isActiveNow ? 'In Process' : 'Exited · Saved'}
+                                  </span>
+                                </div>
+                                <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                                  {formatRelativeTime(sess.lastUpdatedAtMs, clockTickMs)}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                                <div className="inline-flex items-center gap-2">
+                                  {confirmForceSubmitKey === sess.sessionKey ? (
+                                    <div className="inline-flex items-center gap-1.5 bg-teal-50 border border-teal-200 rounded-md px-2 py-1">
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() => handleForceSubmitSession(sess)}
+                                        className="text-xs font-semibold text-[#064E4B] hover:underline cursor-pointer"
+                                      >
+                                        Finalize
+                                      </button>
+                                      <span className="text-slate-300">|</span>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmForceSubmitKey(null)}
+                                        className="text-xs text-slate-600 hover:underline cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => {
+                                        setConfirmDeleteSessionKey(null);
+                                        setConfirmForceSubmitKey(sess.sessionKey);
+                                      }}
+                                      title="Finalize saved answers into Final Result and remove from Exam Process"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#064E4B] bg-teal-50 hover:bg-teal-100 rounded-md transition-colors cursor-pointer"
+                                    >
+                                      <Send className="w-3 h-3" />
+                                      Submit Result
+                                    </button>
+                                  )}
+
+                                  {confirmDeleteSessionKey === sess.sessionKey ? (
+                                    <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-md px-2 py-1">
+                                      <button
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() => handleDeleteSession(sess)}
+                                        className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
+                                      >
+                                        Delete
+                                      </button>
+                                      <span className="text-slate-300">|</span>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteSessionKey(null)}
+                                        className="text-xs text-slate-600 hover:underline cursor-pointer"
+                                      >
+                                        Cancel
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => {
+                                        setConfirmForceSubmitKey(null);
+                                        setConfirmDeleteSessionKey(sess.sessionKey);
+                                      }}
+                                      title="Discard saved in-progress session"
+                                      className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: STUDENT RESULTS (FINAL SUBMITTED ONLY) */}
+          {activeTab === 'results' && (
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <div className="p-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
+                  <div className="relative flex-1 max-w-xs">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Search student name or roll no..."
+                      value={resultsSearch}
+                      onChange={(e) => setResultsSearch(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
+                  </div>
+
+                  <select
+                    value={resultsExamFilter}
+                    onChange={(e) => setResultsExamFilter(e.target.value)}
+                    className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                  >
+                    <option value="all">All Exams ({submissions.length})</option>
+                    {exams.map((ex) => (
+                      <option key={ex.id} value={ex.id}>
+                        {ex.title} ({submissionCountByExam.get(ex.id) ?? 0})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={filteredSubmissions.length === 0}
+                  onClick={exportResultsCsv}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 disabled:opacity-40 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start md:self-auto"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Export CSV
+                </button>
+              </div>
+
+              {filteredSubmissions.length === 0 ? (
+                <div className="p-12 text-center">
+                  <h3 className="text-base font-semibold text-slate-900 mb-1">
+                    No student submissions yet
+                  </h3>
+                  <p className="text-sm text-slate-600 max-w-md mx-auto">
+                    Copy any published exam URL and share it on your Wi-Fi network. As soon as students submit, their scores appear here automatically.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                        <th className="py-3 px-4">Student</th>
+                        <th className="py-3 px-4">Exam</th>
+                        <th className="py-3 px-4 text-right">Score</th>
+                        <th className="py-3 px-4 text-right">Percent</th>
+                        <th className="py-3 px-4">Outcome</th>
+                        <th className="py-3 px-4 text-right">Time</th>
+                        <th className="py-3 px-4">Submitted</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-sm">
+                      {filteredSubmissions.map((sub) => (
+                        <tr
+                          key={sub.id}
+                          className="hover:bg-slate-50/70 transition-colors"
+                        >
+                          <td className="py-3 px-4">
+                            <div className="font-medium text-slate-900">
+                              {sub.studentName}
+                            </div>
+                            {sub.studentRollNo && (
+                              <div className="text-xs font-mono text-slate-500">
+                                {sub.studentRollNo}
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-slate-700 max-w-[220px] truncate">
+                            {sub.examTitle}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-900">
+                            {sub.score}/{sub.maxScore}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono font-semibold tabular-nums text-slate-900">
+                            {sub.percentage}%
+                          </td>
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            {sub.passed ? (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                Pass
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-700">
+                                <XCircle className="w-3.5 h-3.5" />
+                                Fail
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-right font-mono text-xs tabular-nums text-slate-600 whitespace-nowrap">
+                            {formatDurationHuman(sub.timeTakenSeconds)}
+                          </td>
+                          <td className="py-3 px-4 text-xs tabular-nums text-slate-500 whitespace-nowrap">
+                            {new Date(sub.submittedAtMs).toLocaleString()}
+                          </td>
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setInspectingSubmission(sub)}
+                                className="px-2.5 py-1 text-xs font-medium text-[#064E4B] hover:bg-teal-50 rounded-md transition-colors cursor-pointer"
+                              >
+                                Inspect
+                              </button>
+                              {confirmDeleteSubId === sub.id ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteSubmission(sub)}
+                                  className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
+                                >
+                                  Confirm
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteSubId(sub.id)}
+                                  title="Delete submission"
+                                  className="p-1 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'trainees' && (
+            <div className="space-y-6">
+              {/* Dedicated Trainee Portal URL Card */}
+              <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#064E4B]">
+                    <Users className="w-4 h-4" />
+                    <span>Dedicated Trainee Login URL (Email / Mobile Number)</span>
+                  </div>
+                  <p className="text-sm font-mono font-semibold text-slate-900 mt-1 break-all">
+                    {traineePortalUrl}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Share this separate URL with trainees. Existing direct exam links continue working independently without any changes.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={copyTraineePortalUrl}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
+                  >
+                    {copiedTraineeUrl ? (
+                      <>
+                        <Check className="w-4 h-4 text-emerald-700" />
+                        Copied URL
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4" />
+                        Copy Trainee URL
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenTraineePortal}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    Open Trainee Portal
+                  </button>
+                </div>
+              </div>
+
+              {/* Add New Trainee Form */}
+              {localToken && (
+                <form
+                  onSubmit={handleAddTrainee}
+                  className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
+                >
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                    <UserPlus className="w-4 h-4 text-[#064E4B]" />
+                    <span>Add New Trainee</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <input
+                      type="text"
+                      required
+                      placeholder="Full Name *"
+                      value={newTraineeName}
+                      onChange={(e) => setNewTraineeName(e.target.value)}
+                      className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Father's Name"
+                      value={newTraineeFather}
+                      onChange={(e) => setNewTraineeFather(e.target.value)}
+                      className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
+                    <input
+                      type="email"
+                      required
+                      placeholder="Office Email *"
+                      value={newTraineeEmail}
+                      onChange={(e) => setNewTraineeEmail(e.target.value)}
+                      className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      placeholder="10-digit Mobile No *"
+                      value={newTraineeMobile}
+                      onChange={(e) => setNewTraineeMobile(e.target.value)}
+                      className="px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        placeholder="Designation"
+                        value={newTraineeDesignation}
+                        onChange={(e) => setNewTraineeDesignation(e.target.value)}
+                        className="w-24 px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={addingTrainee}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] disabled:opacity-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        {addingTrainee ? 'Adding...' : 'Add'}
+                      </button>
+                    </div>
+                  </div>
+                  {traineeFormError && (
+                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                      {traineeFormError}
+                    </p>
+                  )}
+                </form>
+              )}
+
+              {/* Registered Trainees Table */}
+              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <div className="p-4 sm:px-6 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900">
+                      Registered Trainee List ({filteredTrainees.length} / {trainees.length})
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Trainees can sign in on <span className="font-mono">/trainee</span> using either their Office Email or 10-digit Mobile Number.
+                    </p>
+                  </div>
+                  <div className="relative w-full sm:w-72">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Search name, email, mobile..."
+                      value={traineeSearch}
+                      onChange={(e) => setTraineeSearch(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
+                  </div>
+                </div>
+
+                {filteredTrainees.length === 0 ? (
+                  <div className="p-10 text-center text-sm text-slate-500">
+                    No matching trainees found.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                          <th className="py-3 px-4">#</th>
+                          <th className="py-3 px-4">Name</th>
+                          <th className="py-3 px-4">Father&apos;s Name</th>
+                          <th className="py-3 px-4">Office Email</th>
+                          <th className="py-3 px-4">Designation</th>
+                          <th className="py-3 px-4">Mobile No</th>
+                          <th className="py-3 px-4 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200 text-xs sm:text-sm">
+                        {filteredTrainees.map((t, idx) => (
+                          <tr key={t.id} className="hover:bg-slate-50/70">
+                            <td className="py-2.5 px-4 font-mono text-xs text-slate-400 tabular-nums">
+                              {idx + 1}
+                            </td>
+                            <td className="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                              {t.name}
+                            </td>
+                            <td className="py-2.5 px-4 text-slate-600 whitespace-nowrap">
+                              {t.fatherName || '—'}
+                            </td>
+                            <td className="py-2.5 px-4 text-slate-700 font-mono text-xs">
+                              {t.email}
+                            </td>
+                            <td className="py-2.5 px-4">
+                              <span className="inline-flex px-2 py-0.5 text-[11px] font-semibold bg-teal-50 text-[#064E4B] border border-teal-200 rounded">
+                                {t.designation}
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-4 font-mono text-xs font-medium text-slate-900 tabular-nums">
+                              {t.mobile}
+                            </td>
+                            <td className="py-2.5 px-4 text-right">
+                              {t.isSeeded ? (
+                                <span className="text-[11px] text-slate-400">Roster</span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteTrainee(t)}
+                                  title="Delete custom trainee"
+                                  className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Answer Sheet Inspector Modal */}
+      {inspectingSubmission && inspectedExam && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="max-w-4xl w-full max-h-[90vh] overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl shadow-xl">
+            <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Answer Sheet · {inspectingSubmission.studentName}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {inspectingSubmission.examTitle}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectingSubmission(null)}
+                className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6">
+              <ResultSummaryView
+                exam={inspectedExam}
+                submission={inspectingSubmission}
+                allowBreakdown={true}
+                isAdminInspector={true}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

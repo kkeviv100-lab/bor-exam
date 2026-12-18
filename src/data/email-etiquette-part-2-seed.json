@@ -1,0 +1,1780 @@
+{
+  "title": "Question Bank - Email Etiquette and Best Practices (Part 2)",
+  "subject": "Module 4 - Email Etiquette (Part 2)",
+  "pageCount": 16,
+  "processedPages": 16,
+  "detectedMode": "extracted",
+  "questions": [
+    {
+      "id": "q_1",
+      "text": "Which of the following is NOT a common file format for text documents?",
+      "options": [
+        ".doc",
+        ".pdf",
+        ".jpg",
+        ".txt"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_2",
+      "text": "A Panchayat Secretary needs to create a document that will be printed on both sides of the paper to save resources and reduce paper usage. Explain how to set up page layout options in MS Word to ensure the document is formatted correctly for double-sided printing, including setting appropriate margins and page orientation.",
+      "options": [
+        "Page margins cannot be adjusted and are fixed by default.",
+        "Page orientation (portrait or landscape) can be changed to suit the content and layout of the document.",
+        "The “Print on Both Sides” option is not available in MS Word.",
+        "None of the above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_3",
+      "text": "How can you prevent errors in Mail Merge document if the data source contains incorrect or missing information ?",
+      "options": [
+        "Validate the data in the data source before starting the merge",
+        "Use the “Match Fields” feature to ensure the fields in the main document and data source are correctly mapped",
+        "Preview the merged documents before printing or sending",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_4",
+      "text": "Which of the following is NOT a common advantage of using cloud storage services for sending large files?",
+      "options": [
+        "They are often free to use for small file transfers.",
+        "They allow recipients to access the file from anywhere with an internet connection.",
+        "They can be used to send files to multiple recipients at the same time.",
+        "They are always more secure than traditional email attachments."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_5",
+      "text": "A government official is concerned about phishing attacks. Which of the following is NOT a typical characteristic of a phishing email?",
+      "options": [
+        "An urgent request for personal information or login credentials",
+        "An email from a known and trusted sender with a legitimate request",
+        "Grammatical errors and misspellings",
+        "Links to suspicious or unfamiliar websites"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_6",
+      "text": "A Block Education Officer is creating a worksheet for students and wants to add a WordArt object to the document to create decorative text. Explain how to insert a WordArt object in a Word document, including using the “WordArt” option in the “Insert” tab and choosing from various WordArt styles.",
+      "options": [
+        "WordArt objects are text objects with special effects, such as shadows, reflections, and 3D effects.",
+        "User can customize WordArt objects with different fonts, colors, and size.",
+        "WordArt objects cannot be grouped with other objects.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_7",
+      "text": "A government official needs to print a document with specific page margins and orientation. Which word processing menu allows for adjusting these print settings?",
+      "options": [
+        "File > Print",
+        "Edit > Print",
+        "View > Print",
+        "Insert > Print"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_8",
+      "text": "Which type of document is NOT suitable for creating with Mail Merge?",
+      "options": [
+        "Form letters",
+        "Envelopes",
+        "Labels",
+        "Spreadsheets"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_9",
+      "text": "What is a \"sandbox environment\" in the context of email security?",
+      "options": [
+        "A special folder where you should store all your email attachments.",
+        "A secure, isolated environment where you can open potentially dangerous files without harming your computer.",
+        "A type of antivirus software that scans email attachments.",
+        "A feature that allows you to preview attachments without downloading them."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_10",
+      "text": "A Circle Officer is working on a document that includes a shape that needs to be filled with a specific color. Explain how to format shapes in a Word document, including changing the fill color, line color, and line style.",
+      "options": [
+        "Shape formatting options can be accessed through the “Shape Format\" tab, which appears when a shape is selected.",
+        "Users can choose from a variety of fill colors, including solid colors, gradient, and patterns.",
+        "Line color and style can be be adjusted to customize the shape's outline.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_11",
+      "text": "Which of the following is an example of a complimentary close in a formal letter?",
+      "options": [
+        "\"Best regards,\"",
+        "\"Yours sincerely,\"",
+        "\"Yours faithfully,\"",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_12",
+      "text": "A District Education Officer needs to send a large database of student records to the state education department. Which file transfer method would be the MOST secure and efficient for this purpose?",
+      "options": [
+        "Using a cloud storage service like Google Drive or Dropbox.",
+        "Sending the file as a large email attachment.",
+        "Using a file transfer protocol (FTP) service.",
+        "Burning the data to a DVD and mailing it to the state education department."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_13",
+      "text": "Which of the following is NOT a recommended practice when downloading email attachments?",
+      "options": [
+        "Scan the attachment with antivirus software before opening it.",
+        "Be cautious when opening attachments from unknown senders.",
+        "Disable all security settings on your computer to avoid any interruptions during download.",
+        "Save the attachment to a known location on your computer before opening it."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_14",
+      "text": "How can you use Mail Merge to create personalized emails with different attachments for each recipients?",
+      "options": [
+        "Use the \"Rules\" feature to specify different attachments based on recipients data",
+        "Manually attach the files to each email after the merge",
+        "This is not possible with Mail Merge",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_15",
+      "text": "A Block Education Officers creating a worksheet for students and wants to add a text box to the document, including using the “The Box ” option in the “Insert” tab and choosing from various text box styles.",
+      "options": [
+        "Text boxes are containers for text that can be positioned anywhere in a document.",
+        "Users can format text boxes with different colors, borders, and styles.",
+        "Text boxes cannot be linked to other text boxes or object",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_16",
+      "text": "A District Magistrate is preparing a report that includes a table with calculations. They want to ensure that the calculations are accurate and update automatically if any data in the table changes. Explain how to use formulas in a Word table to perform calculations and how to update the results when the data changes.",
+      "options": [
+        "Word tables do not support formulas or calculations.",
+        "Formulas can be inserted using the \"Formula\" button in the \"Table Tools Layout\" tab.",
+        "To update formula results, right-click on the formula and select \"Update Field.\"",
+        "b & c"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_17",
+      "text": "A District Collector is drafting a new policy document in MS Word. They want to ensure the document is structured logically with clear headings and subheadings that follow a consistent format. Explain the concept of heading styles in MS Word and how they can be applied to specific paragraphs to create a standardized and organized document structure.",
+      "options": [
+        "Heading styles are pre-defined formatting options that can be applied to paragraphs to create a hierarchical structure.",
+        "Heading styles can only be accessed by manually adjusting the font-size and boldness for each heading.",
+        "Users cannot modify existing heading styles or create custom styles.",
+        "None of the above."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_18",
+      "text": "A District Magistrate is preparing a report that includes a large table spanning multiple pages. They want to ensure that the table headers appear on every page for easy readability. Explain how to repeat table headers on subsequent pages in MS Word, including using the \"Repeat Header Rows\" option in the \"Table Properties\" dialog box.",
+      "options": [
+        "Table headers cannot be repeated on subsequent pages.",
+        "The \"Repeat Header Rows\" option can be found in the \"Table Properties\" dialog box under the \"Row\" tab.",
+        "Users can manually copy and paste the header row onto each page.",
+        "None of the above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_19",
+      "text": "What is the advantage of using the built-in citation and bibliography features in MS Word ?",
+      "options": [
+        "It saves time and effort compared to manually formatting citations and bibliographies.",
+        "It helps ensure consistency and accuracy in citations.",
+        "It allows for easy updating of citations and bibliographies.",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_20",
+      "text": "A District Magistrate is preparing a report that includes a complex table with nested rows and columns. They want to adjust the indentation of specific rows or cells to visually represent the hierarchy of the data. Explain how to adjust cell margins and indentation within a Word table to create visual hierarchy and improve readability.",
+      "options": [
+        "Cell margins and indentation cannot be adjusted in Word tables.",
+        "The “Cell Margins” option in the “Table Tools Layout” tab allows users to control the spacing between cell content and cell borders.",
+        "Indentation can be applied to specific cells or rows to visually represent the hierarchy of the data.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_21",
+      "text": "What is the purpose of the “Compare Documents” feature ?",
+      "options": [
+        "To identify differents between two versions of a documents",
+        "To merge two documents into one",
+        "To track changes made to a document",
+        "To restrict editing"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_22",
+      "text": "A government official is going on leave for a week. What email feature can they use to inform senders that they are unavailable and will respond upon their return?",
+      "options": [
+        "Out-of-office auto-reply",
+        "Vacation responder",
+        "Automatic reply",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_23",
+      "text": "What is the purpose of using bullet points or numbered lists in a letter?",
+      "options": [
+        "To organize information and make it easier to read",
+        "To highlight key points or action items",
+        "To break up long paragraphs of text",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_24",
+      "text": "What is the advantage of attaching a file to an email instead of copying and pasting its content into the email body?",
+      "options": [
+        "It preserves the original formatting and layout the file.",
+        "It allows the recipient to easily save and edit the file.",
+        "It can help reduce the size of the email.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_25",
+      "text": "A District Magistrate is creating a cover page for a report and wants to add a decorative text element. Explain how to insert and format a WordArt object in a Word document, including choosing from different WordArt, changing the font, size, and color, and applying special effects like shadows and 3D rotations.",
+      "options": [
+        "WordArt objects can only be inserted as plain text; no special effect are available.",
+        "The “WordArt” option in the “Insert” tab provides a gallery of pre- designed WordArt styles.",
+        "Users can customize the font, size, color, and effects of WordArt objects to match their design preferences.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_26",
+      "text": "How can you prevent blank lines or paragraphs from appearing in a Mail Merge documents if a field in the data source empty ?",
+      "options": [
+        "Use the “Next Record”rule in the “Rules” menu",
+        "Use the “Skip Record If…”rule in the “Rules” menu",
+        "Delete the blank lines manually after the merge",
+        "None of the above"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_27",
+      "text": "A District Magistrate needs to send a complex report to the state government. The report includes tables, charts, and images, and it's crucial that the formatting remains intact when viewed by the recipients. Which file format offers the BEST guarantee of preserving the original layout and visual elements?",
+      "options": [
+        ".docx (Microsoft Word)",
+        ".odt (OpenDocument Text)",
+        ".pdf (Portable Document Format)",
+        ".html (HyperText Markup Language)"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_28",
+      "text": "Which of the following is NOT a standard component of a formal letter in English?",
+      "options": [
+        "Salutation",
+        "Subject line",
+        "Complimentary close",
+        "Postscript"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_29",
+      "text": "A Circle Officer is working on a document that includes a table with data that needs to be updated regularly. They want to link the table to an Excel spreadsheet so that any changes made in the spreadsheet are automatically reflected in the Word table. Explain how to link a Word table to an Excel spreadsheet, including using the \"Paste Special\" option and selecting the \"Paste Link\" option.",
+      "options": [
+        "Word tables cannot be linked to Excel spreadsheets.",
+        "The \"Paste Special\" option allows users to paste data from an Excel spreadsheet into a Word table while maintaining a link between the two.",
+        "Changes made to the linked Excel spreadsheet will not be reflected in the Word table.",
+        "None of the above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_30",
+      "text": "What is the primary purpose of Mail Merge in MS Word?",
+      "options": [
+        "To create personalized letters or labels for multiple recipients",
+        "To merge two separate documents into one",
+        "To compare different versions of a document",
+        "To insert a table of contents"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_31",
+      "text": "A Circle Officer is working on a document that includes a table with data that needs to be presented in a visually appealing way. Explain how to apply different shading patterns to cells in a Word table, including using the “Shading” option in the “Table Tools Design” tab and choosing from various patterns and colors.",
+      "options": [
+        "Shading patterns cannot be applied to Word tables.",
+        "The “Shading” option allows users to apply solid colors, gradients, or patterns to cells.",
+        "Shading patterns can be customized with different colors and densities.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_32",
+      "text": "A Panchayat Secretary receives an email with an attachment that has a exe file extension. What should they do?",
+      "options": [
+        "Open the attachment immediately, as it is likely a safe file.",
+        "Delete the email, as .exe files are often associated with malicious software.",
+        "Forward the email to all their colleagues to warn them about the potential threat.",
+        "Rename the file extension to .txt to make it safe to open."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_33",
+      "text": "A Block Education Officer is creating a table to display student data, but the table is too wide to fit on the page. Explain how to adjust table layout options in MS Word to control the table's width and how it interacts with the surrounding text, including options for wrapping text around the table or positioning the table on a separate page.",
+      "options": [
+        "Table width can be adjusted by dragging the table borders or by specifying a percentage of the page width.",
+        "Text wrapping options allow users to control how text flows around the table, such as aligning it to the left, right, or center.",
+        "Tables cannot be positioned on a separate page; they must always be inline with the text.",
+        "a & b"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_34",
+      "text": "How can you change the numbering format of footnotes ?",
+      "options": [
+        "By modifying the footnote setting in the “Footnotes” dialog box",
+        "By manually changing the number in the footnotes",
+        "By using different font styles for the footnotes numbers",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_35",
+      "text": "A clerk in the Bihar Revenue Department is typing a document and notices a recurring typo. To quickly correct this error throughout the entire document, which function should they use?",
+      "options": [
+        "AutoCorrect",
+        "Find and replace",
+        "Spell check",
+        "Undo"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_36",
+      "text": "What is the main purpose of the “Comments” feature in MS Word ?",
+      "options": [
+        "To track changes made to a document",
+        "To add notes and suggestions without changing the text",
+        "To compare different versions of a document",
+        "To restrict editing"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_37",
+      "text": "What is the purpose of the “Address Block” feature in Mail Merge ?",
+      "options": [
+        "To insert a formatted block of address information for each recipient",
+        "To create a list of addresses",
+        "To validate the addresses in the data source",
+        "To print envelopes"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_38",
+      "text": "A District Magistrate receives an email from an unknown sender with an attachment labelled \"Important Information.\" What is the SAFEST way to handle this email?",
+      "options": [
+        "Open the attachment immediately to see what it contains.",
+        "Delete the email without opening it.",
+        "Forward the email to their IT department for analysis before opening the attachment.",
+        "Reply to the sender asking for more information about the attachment."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_39",
+      "text": "A new clerk in the Patna Secretariat is unsure how to properly address the chief Secretary in an email. Which of the following options demonstrates the correct salutation and closing for formal email correspondence within the Bihar government hierarchy?",
+      "options": [
+        "To: Chief Secretary, Bihar Subject: Request for Leave Body: Hi Sir, I need a leave…… Closing: Thanks!",
+        "To: The Honorable Chief Secretary of Bihar Subject: Leave Application- [Clerk Name] Body: Respected Sir, I am writing to request…… Closing: Yours obediently, [Clerk Name]",
+        "To: [Chief Secretary's Email Address] Subject: Urgent! Leave Needed Body: Dear Mr. [Chief Secretary's Last Name], I want to inform you…. Closing: Regards, [Clerk Name]",
+        "To: Chief Secretary Subject: Leave Body: Dear Sir/Madam, I am writing to formally request…. Closing: Yours sincerely, [Clerk Name], [Clerk Designation]"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_40",
+      "text": "A Block Development Officer wants to attach a large video file to an email, but the email server keeps rejecting it due to file size limitations. What is a creative solution to overcome this issue?",
+      "options": [
+        "Compress the video file using a specialized video compression software.",
+        "Upload the video file to a cloud storage service and share the link in the email.",
+        "Split the video file into smaller parts and send each part as a separate attachment.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_41",
+      "text": "What is a potential drawback of using file compression to reduce the size of an attachment?",
+      "options": [
+        "The recipient may not have the necessary software to decompress the file.",
+        "The compression process may slightly reduce the quality of the file.",
+        "The compressed file may still be too large to send via email.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_42",
+      "text": "When typing an official letter in Hindi, what is the conventional placement for the date?",
+      "options": [
+        "Top left corner",
+        "Top right corner",
+        "Bottom left corner",
+        "Bottom right corner"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_43",
+      "text": "What is the BEST way to organize emails for a specific project?",
+      "options": [
+        "Create a separate folder for the project and move all related emails into it.",
+        "Use a unique label for the project and apply it to all relevant emails.",
+        "Forward all project-related emails to a separate email account.",
+        "Both a and b"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_44",
+      "text": "What is the purpose of using bold or italic font styles in a letter?",
+      "options": [
+        "To emphasize certain words or phrases",
+        "To improve the visual appeal of the letter",
+        "To indicate headings or subheadings",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_45",
+      "text": "What is a digital signature in the context of email security?",
+      "options": [
+        "A scanned copy of your handwritten signature.",
+        "An electronic verification that confirms the sender's identity and ensures the email hasn't been tampered with.",
+        "A personalized closing message at the end of an email.",
+        "A unique code that allows you to track when an email has been opened."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_46",
+      "text": "A District Magistrate is preparing a report that includes a picture that needs to be cropped to remove unnecessary parts. Explain how to crop a picture in a Word document, including using the “Crop” tool and adjusting the cropping handles.",
+      "options": [
+        "Pictures cannot be cropped in Word documents.",
+        "The “Crop” tool allows users to trim the edges of a picture to remove unwanted areas.",
+        "Cropping a picture permanently remove the cropped areas; they cannot be recovered.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_47",
+      "text": "A District Education Officer is conducting a survey of schools in their district. They receive completed survey forms as email attachments. What is the BEST way to organize these attachments for easy analysis?",
+      "options": [
+        "Save all attachments in a single folder with a generic name like “Survey Forms.”",
+        "Create a separate folder for each school and save the corresponding survey form in that folder.",
+        "Rename each attachment with the name of the school and the date of the survey.",
+        "Both b and c."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_48",
+      "text": "A Superintendent of Police receives an email marked with a red exclamation mark in their inbox. What does this signify?",
+      "options": [
+        "The email has been marked as “High Importance” by the sender.",
+        "The email contains a virus",
+        "The email is phishing attempt",
+        "The email has been recalled by the sender."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_49",
+      "text": "A Panchayat Secretary receives an email with an attachment that contains sensitive personal information about villagers. What is the MOST secure way to store this attachment?",
+      "options": [
+        "Save the attachment in a password-protected folder on their computer.",
+        "Save the attachment to a cloud storage service with encryption enabled.",
+        "Print a copy of the attachment and store it in a locked cabinet.",
+        "Forward the attachment to all relevant colleagues for safekeeping."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_50",
+      "text": "A Circle Officer is working on a document that includes a picture that is too large and takes up too much space. Explain how to resize a picture in a Word document, including using the resizing handles and maintaining the aspect ratio to avoid distortion.",
+      "options": [
+        "Pictures cannot be resized in Word documents.",
+        "Resizing handles appears around the picture when it is selected and allow users to drag the edges or corners to resize it.",
+        "Holding down the Shift key while resizing a picture maintains the aspect ratio, preventing distortion.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_51",
+      "text": "What is the purpose of the “Footnotes” feature in MS Word ?",
+      "options": [
+        "To add explanatory notes or comments at the bottom of a page",
+        "To insert citations at the end of a document",
+        "To create a table of contents",
+        "To add a bibliography"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_52",
+      "text": "A Circle Officer is part of several email groups that generate a high volume of messages. What is the BEST way to manage emails from these groups without cluttering their inbox?",
+      "options": [
+        "Create a filter to automatically move emails from those groups to a specific folder.",
+        "Unsubscribe from all email groups.",
+        "Check emails from those groups only once a week.",
+        "Reply to all emails from those groups immediately."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_53",
+      "text": "A District Program Officer is sending an email to all Anganwadi workers in their district, reminding them about an upcoming training session. To allow recipients to easily add the training session to their calendars, what email feature should the officer utilize?",
+      "options": [
+        "\"Request a Read Receipt\"",
+        "\"Add a Voting Button\"",
+        "\"Insert a Calendar Invitation\"",
+        "\"Mark as High Importance\""
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_54",
+      "text": "Which of the following is NOT a recommended practice for managing email overload?",
+      "options": [
+        "Setting aside specific times each day to check and respond to emails.",
+        "Using the \"Mark as Unread\" feature to remind yourself to follow up on emails.",
+        "Keeping all emails in your inbox, regardless of their importance.",
+        "Deleting or archiving emails that are no longer needed."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_55",
+      "text": "A Circle Officer is working on a long-term project that involves receiving and reviewing numerous documents and reports via email. What is a good practice for managing the increasing number of attachments?",
+      "options": [
+        "Regularly delete any attachment that are no longer needed.",
+        "Archive older attachments to a separate location, such as an external hard drive or cloud storage.",
+        "Use a file management tool to help organize and search for attachments.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_56",
+      "text": "A Panchayat Secretary is typing a letter in English and wants to ensure there are no spelling errors. Which feature in the word processing program can help them identify and correct spelling mistakes?",
+      "options": [
+        "Grammar check",
+        "Spell check",
+        "AutoCorrect",
+        "Thesaurus"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_57",
+      "text": "A District Magistrate is reviewing a lengthy report and wants to quickly locate all instances of the word \"development\" within the document. Which word processing function would be MOST efficient for this purpose?",
+      "options": [
+        "Find and replace",
+        "Go To",
+        "Page Numbering",
+        "Thesaurus"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_58",
+      "text": "Which of the following is NOT a typical use of Mail Merge?",
+      "options": [
+        "Sending personalized emails",
+        "Creating address labels for envelopes",
+        "Generating individual reports for students",
+        "Designing a website"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_59",
+      "text": "A District Magistrate has finished typing a letter in Hindi and wants to send it as an attachment via email. What is the BEST file format to save the letter in to ensure the recipient can open it without any formatting issues?",
+      "options": [
+        ".docx",
+        ".pdf",
+        ".txt",
+        ".jpg"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_60",
+      "text": "A Panchayat Secretary is working on a document that includes a table with a large number of columns. They want to freeze the first column so that it remains visible while scrolling horizontally through the table. Explain how to freeze columns in a Word table, including selecting the column and using the “Freeze First Column” option in the “Table Tools Layout” tab.",
+      "options": [
+        "Only the first column of a table can be frozen .",
+        "The “Freeze First Column” Option ensure that the selected column remains visible while scrolling horizontally.",
+        "Frozen column cannot be unfrozen.",
+        "none of above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_61",
+      "text": "A Block Education Officer is creating a table to display student performance data. They want to sort the data in ascending order based on a specific column, such as student names or test scores. Explain how to sort data within a table in MS Word, including selecting the sorting column and choosing the sorting order (ascending or descending).",
+      "options": [
+        "Data in a table cannot be sorted.",
+        "The \"Sort\" option can be found in the \"Table Tools Layout\" tab or by right-clicking within the table.",
+        "Users can choose to sort by one or more columns and specify the sorting order for each column.",
+        "b & c"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_62",
+      "text": "A Block Development Officer is creating a flyer for a public awareness campaign and wants to include a relevant image from the internet. Explain how to insert an online picture into a Word document, including using the “Online Picture” option and searching for images using keywords.",
+      "options": [
+        "The “Online Picture” option allows users to search for and insert images from Bing Image Search directly into their document.",
+        "Users must download the image to their computer before inserting it into the document.",
+        "Online pictures cannot be modified or formatted within the document.",
+        "None of the above."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_63",
+      "text": "A police officer is writing a report on a recent incident and wants to ensure the document is free of any grammatical errors. Which word processing feature can help identify and correct grammatical mistakes?",
+      "options": [
+        "Spell check",
+        "Grammar check",
+        "AutoCorrect",
+        "Word count"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_64",
+      "text": "A Block Development Officer wants to create a system for tracking the progress of different projects. They receive regular email updates with attachments related to each project. How can they organize these attachments effectively?",
+      "options": [
+        "Create a separate folder for each project and save all related attachments in that folder.",
+        "Use a combination of folders and subfolders to categorize attachments by project and type of document.",
+        "Use tags or labels to categorize attachments by project, priority, or status.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_65",
+      "text": "A Circle Officer wants to send a document to a colleague who is using an older version of Microsoft Word. Which file format should the Circle Officer use to ensure the colleague can open the document without any issues?",
+      "options": [
+        ".doc",
+        ".docx",
+        ".rtf",
+        ".pdf"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_66",
+      "text": "Which of the following file formats is commonly associated with audio files?",
+      "options": [
+        ".mp3",
+        ".jpeg",
+        ".docx",
+        ".csv"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_67",
+      "text": "A Block Education Officer is creating a table to display student data. They want to ensure that the table is visually appealing and easy to read. Explain how to apply different table styles in MS Word to quickly format the table with pre-designed color schemes, borders, and font styles.",
+      "options": [
+        "Table styles can be accessed through the “Table Styles” gallery in the “Table Tools Design” tab.",
+        "User can choose from a variety of pre-defined table styles or create their own custom styles.",
+        "Table styles cannot be modified once they are applied to a table.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_68",
+      "text": "How can you reuse a Mail Merge data source for future merges?",
+      "options": [
+        "Save the data source file in the convenient location",
+        "Use the “Select Recipients” option to choose the same data source again",
+        "Both 1 & 2",
+        "Mail Merge data source cannot reused"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_69",
+      "text": "A block Education Officer is creating a worksheet for student and wants to adds, such as a circle or a square, to the document. Explain how to insert shapes in Word document, including using the “Shapes” option in the “Insert” tab and choosing from various shape categories.",
+      "options": [
+        "The “Shapes” option provides a variety of shapes, including basic shapes, line, arrows, and callouts.",
+        "Inserted shapes cannot be resized or formatted.",
+        "Shapes can only be inserted as standalone objects; they cannot be grouped with other objects.",
+        "None of the above."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_70",
+      "text": "Which of the following is NOT a common type of spacing used in formal letters?",
+      "options": [
+        "Single spacing",
+        "Double spacing",
+        "Triple spacing",
+        "1.5 spacing"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_71",
+      "text": "What is the purpose of proofreading a letter before sending it?",
+      "options": [
+        "To check for and correct any errors in grammar, spelling, and punctuation",
+        "To ensure the letter is formatted correctly",
+        "To confirm the letter conveys the intended message clearly",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_72",
+      "text": "A Circle Officer is working on a document that includes a picture they want to rotate to better fit the page layout. Explain how to rotate a picture in a Word document, including using the rotation handle and specifying a precise rotation angle.",
+      "options": [
+        "Pictures cannot be rotated in Word documents.",
+        "The rotation handle appears above the Picture when it is selected and allows users to freely rotate it.",
+        "User can also specify a precise rotation angle in the “Picture Format” tab.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_73",
+      "text": "A Panchayat Secretary is creating a table to track project milestones. They want to create a visual timeline within the table to represent the duration of each milestones. Explain how to use to use the “Timeline” feature is not available in MS Word to create a visual representation of events or milestones within a table.",
+      "options": [
+        "The “Timeline” feature is not available in MS Word.",
+        "The “Timeline” feature can be used to create a graphical representation of event or milestones with dates and durations.",
+        "Timelines can be customized with different colors, shapes, and layouts.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_74",
+      "text": "A Block Education Officer is creating a table to display student information. They want to adjust the spacing between cells to improve readability and make the table less cramped. explain how to adjust cell spacing in a Word table, including using the “Cell Margins” option in the “Table Properties” dialog box.",
+      "options": [
+        "Cell spacing cannot be adjusted in Word tables.",
+        "The “Cell Margins” option allows users to control the spacing between the cell borders and the cell content.",
+        "Cell spacing can only be adjusted for the entire table; individual cells cannot have different spacing.",
+        "None of the above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_75",
+      "text": "A Block Development Officer is trying to send a large image file via email, but the email keeps bouncing back with an error message about exceeding the attachment size limit. What should the BDO do?",
+      "options": [
+        "Reduce the resolution of the image to make it smaller.",
+        "Use a file compression tool to reduce the file size.",
+        "Upload the image to a cloud storage service and share the link",
+        "Any of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_76",
+      "text": "Which of the following is a strong password for an email account?",
+      "options": [
+        "“password123”",
+        "\"MyDog'sName\"",
+        "\"B1h@rG0v!\"",
+        "\"12345678\""
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_77",
+      "text": "When typing a letter that needs to be signed by a higher authority, what should you leave space for?",
+      "options": [
+        "A handwritten signature",
+        "A digital signature",
+        "A stamp or seal",
+        "Any of the above, depending on the organization's practice"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_78",
+      "text": "A Circle Officer is working on a document that includes a table with data that needs to be copied to another document or application. Explain how to copy and paste a Word table, including selecting the table and using the “Copy” and “Paste” options or keyboard shortcuts.",
+      "options": [
+        "Tables cannot be copied and pasted.",
+        "To copy a table, select the entire table and use the “Copy” option (Ctrl+C) or right- click and choose “Copy” .",
+        "To paste a table, position the cursor in the desired location and use the “Paste” option (Ctrl+V) or right- click and choose “Paste”.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_79",
+      "text": "A Circle Officer is working on a document that includes a table with merged cells. They want to split the merged cells back into individual cells to reorganize the table's structure. Describe the process of splitting merged cells in a Word table, including selecting the merged cells and using the \"Split Cells\" option in the \"Table Tools Layout\" tab.",
+      "options": [
+        "Merged cells cannot be split.",
+        "The \"Split Cells\" dialog box allows users to specify how many rows and columns to create from the merged cell.",
+        "Splitting merged cells will delete any content within those cells.",
+        "None of the above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_80",
+      "text": "What is the “Finish & Merge” button used for in Mail Merge?",
+      "options": [
+        "To complete the merge process and generate the individual documents",
+        "To preview the merged documents",
+        "To edit the main document",
+        "To save the data source"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_81",
+      "text": "A District Magistrate is reviewing a lengthy report and wants to quickly find all instances of a specific word or phrase within the document to make necessary corrections or updates. Describe how to use the \"Find and Replace\" feature in MS Word to locate and replace text, including how to use wildcards and other advanced search options for more complex searches or replacing multiple variations of a word.",
+      "options": [
+        "The \"Find and Replace\" dialog box (Ctrl + H) allows users to search for specific text strings and replace them with alternative text.",
+        "Wildcards cannot be used to search for patterns of characters.",
+        "Advanced search options do not exist in MS Word.",
+        "None of the above."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_82",
+      "text": "What is the purpose of the “Resolve” button in a comment ?",
+      "options": [
+        "To delete the comment",
+        "To mark the comment as addressed",
+        "To edit the comment",
+        "To reply to the comment"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_83",
+      "text": "What is the “Propagate Labels” option used for in Mail Merge ?",
+      "options": [
+        "To create a sheet of identical labels",
+        "To create a sheet of labels with different information on each label",
+        "To print label on both sides of the sheet",
+        "To customize the label layout"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_84",
+      "text": "What is the purpose of the “style' menu in the Bibliography” section ?",
+      "options": [
+        "To choose a citation style for the bibliography",
+        "To format the bibliography with different font styles",
+        "To add a title to the bibliography",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_85",
+      "text": "A Circle Officer wants to send a large folder containing multiple documents and images to a colleague. What is the BEST way to send this folder?",
+      "options": [
+        "Attach each file individually to the email.",
+        "Compress the entire folder into a single archive file (e.g., zip) before attaching it.",
+        "Share the folder using a cloud storage service.",
+        "Both b and c."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_86",
+      "text": "What is the difference between a footnote and an endnote ?",
+      "options": [
+        "Footnotes appear at the bottom of the page,while endnotes appear at the end of the document.",
+        "Footnotes are used for citations,while endnotes are used for explanatory notes.",
+        "There is no difference; they are the same thing.",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_87",
+      "text": "A District Magistrate wants to send a document to a colleague who is using a Linux- based operating system. Which file format is the MOST likely to be compatible with the colleague's computer?",
+      "options": [
+        ".doc",
+        ".pdf",
+        ".xlsx",
+        ".ppt"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_88",
+      "text": "When typing a letter that includes financial figures or statistical data, what is important to ensure?",
+      "options": [
+        "The numbers are accurate and formatted correctly.",
+        "The calculations are correct.",
+        "The data is presented clearly and understandably.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_89",
+      "text": "A Block Education Officer is creating a table to display student scores. They want to calculate the average score for each student across multiple subjects. Explain how to use the AVERAGE function in a word table formula to calculate the average of a range of cells.",
+      "options": [
+        "The AVERAGE function can be used to calculate the average of a range of cells by referencing the cells in the formula (e.g., = Average (B2:D2)).",
+        "The AVERAGE function can only be used to calculate the average of an entire column.",
+        "The AVERAGE function can function is not available in word tables.",
+        "None of the above."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_90",
+      "text": "A Circle Officer receives an email with an attachment that appears to be a document, but when they try to open it, their computer restarts unexpectedly. What is the MOST likely explanation for this?",
+      "options": [
+        "The attachment is a legitimate document with complex formatting.",
+        "The attachment contains malware that is causing the computer to malfunction.",
+        "The Circle Officer's computer is running out of disk space.",
+        "The Circle Officer's internet connection is unstable."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_91",
+      "text": "Which citation styles are supported by MS Word ?",
+      "options": [
+        "APA, MLA, Chicago",
+        "Only APA",
+        "Only MLA",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_92",
+      "text": "What is the purpose of using a style guide when typing official letters?",
+      "options": [
+        "To ensure consistency in formatting and language across all letters.",
+        "To adhere to the organization's specific writing standards.",
+        "To create a professional and polished look for the letters",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_93",
+      "text": "What is the purpose of using indentation in a formal letter?",
+      "options": [
+        "To visually separate paragraphs and improve readability",
+        "To indicate the start of a new sentence",
+        "To emphasize important keywords",
+        "To reduce the overall length of the letter"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_94",
+      "text": "How do you start the Mail Merge process in MS Word?",
+      "options": [
+        "Go to the “Mailings” tab and click “Start Mail Merge.”",
+        "Go to the “Insert” tab and click \" Mail Merge.”",
+        "Go to the “File” tab and click “ Mail Merge.”",
+        "Go to the “View” tab and click “Mail Merge.”"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_95",
+      "text": "Which of the following is NOT a common cloud storage service that can be used for sending large files?",
+      "options": [
+        "Google Drive",
+        "Dropbox",
+        "Microsoft OneDrive",
+        "Notepad"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_96",
+      "text": "How do you insert a comment in a Word Document ?",
+      "options": [
+        "Go to the “Review” tab and click “New Comment.\"",
+        "Right-click and select “ New Comment.”",
+        "Both 1 & 2",
+        "Go to the “Insert” tab and click “Comment.\""
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_97",
+      "text": "A government official is collaborating with a team from another department on a project. They need to share documents that can be edited by everyone on the team, regardless of the software they are using. Which file format is the MOST suitable for this collaborative editing?",
+      "options": [
+        ".docx (Microsoft Word)",
+        ".odt (OpenDocument Text)",
+        ".pdf (Portable Document Format)",
+        ".txt (Plain Text)"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_98",
+      "text": "What is the benefit of using plain language in emails?",
+      "options": [
+        "it ensures the email is understandable for people with cognitive disabilities.",
+        "It makes the email easier to read for everyone.",
+        "It can help avoid misunderstandings and misinterpretations.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_99",
+      "text": "What is the purpose of alt text for images in emails?",
+      "options": [
+        "To provide a decorative frame around the image.",
+        "To provide a text description of the image for people who cannot see it.",
+        "To automatically resize the image to fit the screen.",
+        "To add special effects to the image."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_100",
+      "text": "A District Magistrate is preparing a report that includes a table with data that needs to be presented in a specific layout. Explain how to adjust column widths and row heights in a Word table to customize the table's appearance and ensure that all data is displayed clearly.",
+      "options": [
+        "Column widths and row heights can be adjusted by dragging the table borders or by entering specific values in the “Table Properties” dialog box.",
+        "User can distribute column widths or row heights evenly to create a uniform layout.",
+        "Adjusting column widths and row heights does not affect the content within the cells.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_101",
+      "text": "A Section Officer in the Bihar Public Works Department needs to send an email to several contractors, but wants to prevent the contractors from seeing each other's email addresses. Which email field should the officer use when addressing the email to these contractors?",
+      "options": [
+        "To",
+        "Cc",
+        "Bcc",
+        "Reply-to"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_102",
+      "text": "How can you edit the data source during a Mail Merge process ?",
+      "options": [
+        "Use the “Edit Recipients List” button on the “Mailings” tab",
+        "Open the data source file directly and make the changes",
+        "Both 1 & 2",
+        "This is not possible; the data source cannot be edited during the merge"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_103",
+      "text": "What is the purpose of the “Restrict Editing” feature ?",
+      "options": [
+        "To limit the type of edits that can be made to a document",
+        "To prevent unauthorized access to a document",
+        "To track changes made to a document",
+        "To compare different versions of a document"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_104",
+      "text": "A Circle Officer is drafting an email to a village headman about a local issue. They want to ensure the email is easy to read and understand. Which of the following formatting options would improve the readability of the email?",
+      "options": [
+        "Writing the entire email in a single, long paragraph.",
+        "Using bullet points to list key information or action items.",
+        "Using a variety of different fonts and colors in the email body.",
+        "Attaching the information as a PDF document instead of writing it in the email body."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_105",
+      "text": "When attaching a file to an email, what is a good practice to follow regarding the file name?",
+      "options": [
+        "Use a generic file name like \"Document1\" or \"File1.\"",
+        "Use a descriptive file name that clearly indicates the content of the file.",
+        "Use a file name with special characters or symbols.",
+        "Use a file name that is very long and complex."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_106",
+      "text": "A Circle Officer is working on a document that requires input and revisions from multiple colleagues. They want to keep track of all the changes made by each collaborator to easily review and manage them. Describe how to use the “Track Changes” feature in MS Word to monitor revisions, accept or reject changes, and view different versions of the document.",
+      "options": [
+        "“Track Changes” can be enabled from the “Review” tab, allowing users to see all additions, deletions, and formatting changes.",
+        "Different tracking options are not available, and all changes are displayed in the same way.",
+        "Users can only accept or reject all changes at once; individual changes cannot be managed separately.",
+        "None of the above."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_107",
+      "text": "A District Collector is preparing a report that needs to include the official logo of the Bihar government. Explain how to insert a picture into a Word document, including using the “Insert Picture” option and browsing for the image file on the computer.",
+      "options": [
+        "Picture can only be inserted by copying and pasting them from another document.",
+        "The “Insert Picture” option allows users to browse for image files on their computer or from online sources.",
+        "Inserted pictures cannot be resized or repositioned within the document.",
+        "None of the above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_108",
+      "text": "How do you generate a table of figures in MS Word ?",
+      "options": [
+        "Go to the “Reference” tab and click “ Table of Figures.\"",
+        "Manually type the table of figures.",
+        "Use the “Navigation Pane” to create a table of figures.",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_109",
+      "text": "What is a potential consequence of opening an email attachment that contains a virus?",
+      "options": [
+        "The virus could damage or delete files on your computer.",
+        "The virus could steal your personal information, such as passwords or bank details.",
+        "The virus could spread to other computers on your network.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_110",
+      "text": "A District Health Officer needs to send a large dataset of patient records to a research institute. The dataset is in .xlsx format. Which of the following actions is NOT likely to make the file smaller?",
+      "options": [
+        "Removing any unnecessary rows or columns from the dataset.",
+        "Saving the dataset in a .csv format instead of .xlsx.",
+        "Converting the dataset to a PDF format.",
+        "Compressing the dataset using a file compression tool."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_111",
+      "text": "Why it is important to use sufficient color contrast between text and background in emails ?",
+      "options": [
+        "To make the email more visually appealing.",
+        "To ensure the email is readable for people with low vision or color blindness.",
+        "To reduce the file size of the email.",
+        "To make the email look more professional."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_112",
+      "text": "What is the purpose of the “Protect Documents” feature ?",
+      "options": [
+        "To prevent unauthorized access and modification of a document",
+        "To track changes made to a document",
+        "To compare differents versions of a document",
+        "To merge two documents into one"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_113",
+      "text": "A Circle Officer is typing a letter in Hindi using a word processing program. They want to change the font size of the entire document. Which tool should they use?",
+      "options": [
+        "Spell check",
+        "Find and replace",
+        "Font size selector",
+        "Page numbering"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_114",
+      "text": "What is the purpose of a subject line in a formal letter?",
+      "options": [
+        "To briefly state the main topic or purpose of the letter",
+        "To provide contact information for the sender",
+        "To greet the recipient",
+        "To express gratitude to the recipient"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_115",
+      "text": "How can you update a table of contents if you make change to the document ?",
+      "options": [
+        "Right-click on the table of the contents and select “ Update Field.”",
+        "Manually edit the table of contents.",
+        "Delete and re-create the table of contents",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_116",
+      "text": "A government official is having trouble opening an attachment that was sent to them. What is the FIRST step they should take to troubleshoot this issue?",
+      "options": [
+        "Contact their IT department for assistance.",
+        "Send an angry email to the sender complaining about the faulty attachment.",
+        "Try opening the attachment on a different computer or device.",
+        "Assume the attachment is corrupted and delete the email."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_117",
+      "text": "How can you customize the numbering format of captions ?",
+      "options": [
+        "By modifying the caption setting in the “Caption” dialog box",
+        "By manually changing the numbers in the captions",
+        "By using different font styles for the caption numbers",
+        "None of the above."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_118",
+      "text": "A Circle Officer wants to apply the same formatting to multiple sections of text within a document without having to repeat the formatting steps for each section, which can be time- consuming. Explain how to use the \"Format Painter\" tool in MS Word to quickly copy formatting from one section of text and apply it to another.",
+      "options": [
+        "The “Format Painter” tool cannot be found on the \"Home\" tab.",
+        "To use the \"Format Painter,\" select the text with the desired formatting, click the \"Format Painter button, and then select the text to which you want to apply the formatting.",
+        "The \"Format Painter\" cannot be used to copy formatting to multiple sections of text.",
+        "None of the above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_119",
+      "text": "What is a file format?",
+      "options": [
+        "The physical size of a file, measured in bytes.",
+        "The type of data stored in a file, determined by its extension.",
+        "The software program used to create the file.",
+        "The location where a file is stored on your computer."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_120",
+      "text": "A District Magistrate receives an email with an attachment that contains a password-protected ZIP file. What is the BEST way to open this file?",
+      "options": [
+        "Request the password from the sender.",
+        "Try to guess the password.",
+        "Use a file recovery tool to extract the files from the ZIP file without a password.",
+        "Ignore the attachment as it is likely a scam."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_121",
+      "text": "Why is it important to avoid using flashing or blinking content in emails?",
+      "options": [
+        "It can be distracting and annoying for all recipients.",
+        "It can trigger seizures in people with photosensitive epilepsy.",
+        "It can make the email difficult to read for people with visual impairments.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_122",
+      "text": "What is the purpose of the “Check Accessibility” feature ?",
+      "options": [
+        "To ensure the document is accessible to people with disabilities",
+        "To check for grammar and spelling errors",
+        "To check for formatting inconsistencies",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_123",
+      "text": "A District Health Officer needs to send a confidential medical report to a colleague at another hospital. Which method is the MOST secure for transferring this sensitive information?",
+      "options": [
+        "Emailing the report as an attachment.",
+        "Using a cloud storage service with encryption and access controls.",
+        "Using a secure file transfer protocol (FTP) service.",
+        "Mailing a physical copy of the report."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_124",
+      "text": "A District Magistrate needs to send a confidential document to the Chief Secretary in a secure manner. Which file format should they use to encrypt the document before attaching it?",
+      "options": [
+        ".pdf",
+        ".zip",
+        ".gpg",
+        ".txt"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_125",
+      "text": "A government official receives an email with an attachment that contains a virus. What are the potential consequences of opening this attachment?",
+      "options": [
+        "The virus could damage or delete files on their computer.",
+        "The virus could steal their personal information, such as passwords or bank details.",
+        "The virus could spread to other computers on their network .",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_126",
+      "text": "A District Magistrate receives a large number of emails with attachments every day. What is the BEST strategy for organizing these attachments to ensure they can be easily found and accessed later?",
+      "options": [
+        "Create a folder for each sender and save all attachments from that sender in their respective folder.",
+        "Create folders based on the subject matter of the attachments (e.g., “Reports, ” “Circulars, ” “Legal Documents”).",
+        "Use a consistent naming convention for all attachments, including the date and a brief description of the content.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_127",
+      "text": "How can you reply to a comment in a Word document ?",
+      "options": [
+        "Click the \"Reply\" button within the comment.",
+        "Type your reply directly in the comment box.",
+        "Both 1 & 2",
+        "Comments cannot be replied to."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_128",
+      "text": "A Circle Officer is working on a document that contains confidential information. They want to ensure that the document cannot be modified or copied without their permission. Describe how to use the \"Restrict Editing\" feature in MS Word to limit the types of edits that can be made to a document and prevent unauthorized copying of content, such as allowing only comments or filling in forms.",
+      "options": [
+        "The \"Restrict Editing\" feature allows users to limit formatting changes, editing to specific sections, and copying of content.",
+        "Users cannot enforce these restrictions by applying a password to the document.",
+        "The \"Restrict Editing\" feature cannot be accessed through MS Word.",
+        "None of the above."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_129",
+      "text": "What is a common way to reduce the file size of an attachment before sending it via email?",
+      "options": [
+        "Encrypt the file.",
+        "Password-Protect the file",
+        "Compress the file using a tool like WinZip or 7-Zip",
+        "Compress the file to a plain text format."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_130",
+      "text": "What is the main advantage of using a file compression tool before sending a large attachment?",
+      "options": [
+        "It encrypts the file to protect its confidentiality.",
+        "It reduces the file size, making it faster to upload and download.",
+        "It converts the file to a universally compatible format.",
+        "It adds a digital signature to the file for authentication."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_131",
+      "text": "What is the BEST way to protect confidential information in an email?",
+      "options": [
+        "Send the email using a public Wi-fi network.",
+        "Use a strong password for your email account and enable two-factor authentication.",
+        "Include all confidential information in the subject line of the email.",
+        "Forward the email to multiple recipients to ensure it reaches the intended recipient."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_132",
+      "text": "A Block Development Officer is creating a report on the progress of various rural development schemes. They have a table with data on different schemes, including their budget allocation, expenditure, and beneficiaries. Explain how to add a new row to this table to include an additional scheme that was recently implemented.",
+      "options": [
+        "New rows can be added by right-clicking within the table and selecting \"Insert\" to choose between inserting rows above or below the current row.",
+        "The \"Table Tools Layout\" tab provides options for inserting rows and columns.",
+        "Users can also add rows by hovering the mouse outside the table and clicking the plus sign (+) that appears.",
+        "All of the above."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_133",
+      "text": "A newly recruited Assistant Professor in a government college is composing an email to their Head of Department, requesting feedback on a research proposal. They want to ensure the email is well-organized and the proposal document is easily accessible. What is the BEST practice for including the research proposal in the email?",
+      "options": [
+        "Copy and paste the entire proposal into the email body.",
+        "Attach the proposal as a separate document (e.g., docx, .pdf).",
+        "Insert the proposal as an embedded object within the email.",
+        "Provide a link to the proposal stored on a cloud storage service."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_134",
+      "text": "A District Magistrate is preparing a report that includes a table with a large number of rows. They want to insert a page break within the table to ensure that the table continues on the next page without splitting a row across pages. Explain how to insert a page break within a table in MS Word, including positioning the cursor and using the \"Page Break\" option.",
+      "options": [
+        "Page breaks cannot be inserted within tables.",
+        "To insert a page break within a table, position the cursor in the row where you want the break to occur and then go to \"Insert\" > \"Page Break.\"",
+        "Inserting a page break within a table will split the table into two separate tables.",
+        "None of the above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_135",
+      "text": "How can you update a bibliography if you add or remove citations ?",
+      "options": [
+        "Right-click on the bibliography and select “Update Field.”",
+        "Manually edit the bibliography.",
+        "Delete and re-create the bibliography.",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_136",
+      "text": "A District Magistrate is preparing a report that includes a picture that needs to be recoloured to match the document's color scheme. Explain how to recolor a picture in a Word document, including using the “Color” option in the “Picture Format” tab and choosing from different color options or applying a washout effect.",
+      "options": [
+        "Pictures cannot be recolored in Word documents.",
+        "The “Color” option allows users to apply different color tones to a picture, such as sepia or grayscale.",
+        "The washout effect reduces the intensity of a picture's colors, making it appear faded.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_137",
+      "text": "How do you insert a footnote in a Word document ?",
+      "options": [
+        "Go to the “References” tab and click “Insert Footnote.”",
+        "Go to the “Insert” tab and click “Footnote.”",
+        "Type the footnote number manually and add the note at the bottom of the page.",
+        "None of the above"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_138",
+      "text": "A Panchayat Secretary is creating a table to display survey results. They want to convert the table to text to easily share the data in a plain text format without any formatting. Describe the process of converting a Word table to text, including selecting the table and using the \"Convert Table to Text\" option in the \"Table Tools Layout\" tab.",
+      "options": [
+        "Tables cannot be converted to text.",
+        "The \"Convert Table to Text\" option allows users to specify how the table data should be separated in the text format, such as with commas, tabs, or paragraph marks.",
+        "Converting a table to text will delete the original table from the document.",
+        "None of the above."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_139",
+      "text": "A clerk in the Bihar Secretariat wants to create a rule to automatically delete all emails older than one year. Which email feature can they use for this purpose?",
+      "options": [
+        "Filters",
+        "Labels",
+        "Archiving",
+        "Sweep"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_140",
+      "text": "A Block Education Officer is creating a table to track student progress. They want to shade alternate rows to improve readability and visually distinguish between different records. Explain how to apply banded rows to a Word table, including using the “Banded Rows” option in the “Table Tools Design” tab.",
+      "options": [
+        "Banded rows apply alternating shading to rows in a table to improve visual clarity.",
+        "Users can choose from different banding styles and colors to match the document's design.",
+        "Banded rows cannot be applied to tables with merged cells.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_141",
+      "text": "A Block Education Officer is creating a document with a complex layout that includes images, tables, and text boxes. Explain how to use section breaks in MS Word to divide the document into distinct sections with varying layouts and formatting, such as different page orientations or column layouts, without affecting the formatting or layout of other sections.",
+      "options": [
+        "Section breaks do not allow users to apply different page formatting options to different sections of a document.",
+        "Only one type of section break is available.",
+        "Section breaks can be inserted through the \"Breaks\" option under the \"Page Layout\" tab",
+        "None of the above."
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_142",
+      "text": "A Panchayat Secretary is creating a table to list the names and contact details of village residents. They want to adjust the width of the columns to make the table more readable and ensure all information is displayed properly. Describe the methods for resizing columns in a Word table, including dragging column borders and using the \"Table Properties\" dialog box.",
+      "options": [
+        "Column widths can be adjusted by dragging the borders between columns in the table.",
+        "The \"Table Properties\" dialog box allows users to specify precise column widths in centimetres or inches.",
+        "Columns cannot be resized proportionally to fit the content automatically.",
+        "a & b"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_143",
+      "text": "A Circle Officer is preparing a document that needs to be shared with multiple colleagues for feedback and revisions. Which word processing feature allows for collaborative editing and tracks the changes made by different users?",
+      "options": [
+        "Track Changes",
+        "Compare Documents",
+        "Version History",
+        "Protect Document"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_144",
+      "text": "A Panchayat Secretary is creating a table to track expenses for a community project. They want to perform calculations within the table, such as summing up expenses or calculating percentages. Explain how to use formulas in a Word table to perform basic calculations, including using the \"Formula\" button and referencing cells within the table.",
+      "options": [
+        "Word tables do not support formulas or calculations.",
+        "The \"Formula\" button can be found in the \"Table Tools Layout\" tab and provides options for common calculations like sum, average, and count.",
+        "Users can reference cells within the table using their row and column identifiers (e.g., A1, B2).",
+        "b & c"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_145",
+      "text": "A Block Development Officer receives an email with an attachment that has a .csv file extension. What is the MOST likely content of this file?",
+      "options": [
+        "A scanned image of a document",
+        "A presentation with slides and multimedia elements",
+        "A spreadsheet with data organized in rows and columns",
+        "A compressed archive containing multiple files"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_146",
+      "text": "A Panchayat Secretary is creating a poster for a community event and wants to add border to a picture to make it stand out. Explain how to add a border to a picture in a Word document, including using the “Picture Border” option in the “Picture Format” tab and choosing from different border styles, colors, colors, and thicknesses.",
+      "options": [
+        "Borders cannot be added to pictures in Word documents.",
+        "The “Picture Border” Option allows user to add various border styles to picture, including solid lines, dashed lines, and artistic effects.",
+        "Border color and thickness can be customized to match the design of the document.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_147",
+      "text": "A District Collector needs to present population data for various districts in a clear and organized manner within a Word document. They want to create a table with districts listed in rows and population figures in corresponding columns. Describe the process of inserting a table in MS Word, specifying the steps involved in defining the number of rows and columns. Also, explain how to add headings to the table for clarity.",
+      "options": [
+        "Tables can only be inserted by manually drawing them with the \"Draw Table\" tool.",
+        "The \"Insert Table\" dialog box allows users to specify the desired number of rows and columns.",
+        "Table headings can be added by simply typing the desired text in the first row of the table.",
+        "b & c"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_148",
+      "text": "What is the purpose of the “Combine Documents” feature ?",
+      "options": [
+        "To merge two documents into one",
+        "To compare two documents",
+        "To track changes made to a document",
+        "To restrict editing"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_149",
+      "text": "A District Health Officer is preparing a report that includes medical images. Which file format is specifically designed for storing and sharing medical images?",
+      "options": [
+        ".jpg",
+        ".png",
+        ".dicom",
+        ".gif"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_150",
+      "text": "A Panchayat Secretary receives an email claiming they have won a lottery they never entered. The email asks them to provide their bank account details to claim the prize. What should the Secretary do?",
+      "options": [
+        "Reply to the email with their bank account details.",
+        "Ignore the email and delete it.",
+        "Forward the email to their friends and family to warn them about the scam.",
+        "Click on the link in the email to learn more about the lottery."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_151",
+      "text": "A District Magistrate is preparing a presentation and wants to add a SmartArt graphic to visually represent a process or hierarchy. Explain how to insert a SmartArt graphic in a Word document, including using the “SmartArt” option in the “Insert” tab and choosing from various SmartArt categories.",
+      "options": [
+        "SmartArt graphics are visual representations of information that can be used to communicate complex ideas.",
+        "Users can choose from a variety of SmartArt layouts, including lists, processes, cycles, and hierarchies.",
+        "SmartArt graphic cannot be modified or customized once they are inserted.",
+        "None of the above."
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_152",
+      "text": "A Panchayat Secretary wants to send a large presentation file to a group of colleagues via email. They are concerned about the file size and want to ensure it can be downloaded quickly and opened without any issues. Which of the following actions would be LEAST helpful in achieving this?",
+      "options": [
+        "Compressing the presentation file before sending it.",
+        "Dividing the presentation file into multiple smaller files and sending them separately.",
+        "Uploading the presentation file to a cloud storage service and sharing the link.",
+        "Using a subject line that clearly indicates the file type and size."
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_153",
+      "text": "A Block Education Officer is designing a worksheet for students and wants to group several shapes and text boxes together so they can be moved and resized as a single unit. Explain how to group object in a Word document, including selecting the objects and using the “Group” option in the “Shape Format” or “Drawing Tools Format” tab.",
+      "options": [
+        "Object cannot be grouped in Word documents.",
+        "Grouping objects allows users to trat them as a single unit, making it easier to move, resize, and format them together.",
+        "Grouped objects can be ungrouped later if needed.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_154",
+      "text": "How do you personalize a Mail Merge document with conditional statements ?",
+      "options": [
+        "Use the \"Rules\" button on the \"Mailings\" tab to set conditions for including or excluding specific content",
+        "Use the “If….Then…Else” statements in the main document",
+        "Use the “Filter” option in the data source",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_155",
+      "text": "A Block Education Officer is creating worksheet for students and wants to add a screenshot of a software interface to the document. Explain how to take a screenshot and insert it into a Word document, including using the “Screenshot” option in the “Insert” tab and selecting a window or region to capture.",
+      "options": [
+        "Screenshots cannot be inserted into Word documents.",
+        "The “Screenshot” option allows users to capture a screenshot of a specific window or region on their screen and insert it directly into the document.",
+        "Screenshots can be resized and formatted like any other picture in a Word document.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_156",
+      "text": "A Circle Officer needs to send multiple photographs of a damaged road to the Public Works Department. Which is the MOST efficient way to attach these photos?",
+      "options": [
+        "Attach each photo individually.",
+        "Combine all photos into a single PDF file.",
+        "Insert the photos directly into the email body.",
+        "Send separate emails for each photo."
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_157",
+      "text": "A District Education Officer wants to send a presentation to all schools principals in their district. Which file format is specifically designed for presentations?",
+      "options": [
+        ".docx (Microsoft Word)",
+        ".pptx (Microsoft PowerPoint)",
+        ".xlsx (Microsoft Excel)",
+        ".pdf (Portable Document Format)"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_158",
+      "text": "What is the purpose of the “Preview Results” button in Mail Merge ?",
+      "options": [
+        "To see how the merged documents will look with the actual data",
+        "To edit the data source",
+        "To print the merged documents",
+        "To send the merged documents as emails"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_159",
+      "text": "A Panchayat Secretary is creating a table to track project tasks. They want to add a diagonal line to a cell to visually seprated different types of information within the cell. Explain how to add a diagonal border to a cell in a Word table, including using the “Border” option in the “Table Tools Design” tab and selecting the “Diagonal Down Border” or “Diagonal Up Border” option.",
+      "options": [
+        "Diagonal borders cannot be added to cells in a Word table.",
+        "The “Borders” option allows users to add various border styles to cells, including diagonal borders.",
+        "Diagonal border can be customized with different line styles, thickness, and colors.",
+        "2 & 3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_160",
+      "text": "Which of the following font styles is generally considered the MOST accessible for emails?",
+      "options": [
+        "Times New Roman",
+        "Arial",
+        "Courier New",
+        "Comic Sans MS"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_161",
+      "text": "A District Magistrate is preparing a report that includes a table with data that needs to be analyzed and summarized. Explain how to use the “Table Tools” tab in MS Word to perform various table- related tasks, such as sorting data, inserting formulas, applying styles, and converting tables to text.",
+      "options": [
+        "The “Table Tools” tab appears only when a table is selected and provides access to various table- related commands.",
+        "The “Table Tools” tab has two sub-tabs: “Design” for formatting and “Layout” for structural changes.",
+        "The “Table Tools” tabis not available in MS Word.",
+        "1 & 2"
+      ],
+      "correctIndex": 3
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "entities": {
+    "Exam": {
+      "title": "Exam",
+      "description": "An objective multiple-choice test generated from a PDF or authored by an admin, shareable via direct URL.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Display title of the objective test",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject or category of the test",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional instructions shown to students before starting",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the exam creator",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Display name of the exam creator",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Time limit in minutes (1 to 360)"
+        },
+        "passingPercent": {
+          "type": "number",
+          "description": "Minimum percentage required to pass (0 to 100)"
+        },
+        "marksPerQuestion": {
+          "type": "number",
+          "description": "Marks awarded for each correct answer (1 to 100)"
+        },
+        "negativeMarking": {
+          "type": "number",
+          "description": "Marks deducted for each wrong answer (0 to 10)"
+        },
+        "shuffleQuestions": {
+          "type": "boolean",
+          "description": "Whether to randomize question order for each student"
+        },
+        "showResultBreakdown": {
+          "type": "boolean",
+          "description": "Whether to display question-by-question answers on the result screen"
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the exam direct link is currently accepting students"
+        },
+        "questionCount": {
+          "type": "number",
+          "description": "Total number of questions in the exam (1 to 300)"
+        },
+        "questions": {
+          "type": "array",
+          "description": "Bounded list (1 to 300) of multiple-choice questions with options and correctIndex"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when exam was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when exam was last updated"
+        }
+      },
+      "required": [
+        "title",
+        "subject",
+        "description",
+        "ownerId",
+        "ownerName",
+        "durationMinutes",
+        "passingPercent",
+        "marksPerQuestion",
+        "negativeMarking",
+        "shuffleQuestions",
+        "showResultBreakdown",
+        "isPublished",
+        "questionCount",
+        "questions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "An immutable student exam attempt and graded result stored under the parent exam.",
+      "type": "object",
+      "properties": {
+        "examId": {
+          "type": "string",
+          "description": "ID of the parent exam",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examTitle": {
+          "type": "string",
+          "description": "Title snapshot of the exam at submission time",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "examOwnerId": {
+          "type": "string",
+          "description": "UID of the parent exam owner for secure dashboard queries",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Full name entered by the student before starting",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentRollNo": {
+          "type": "string",
+          "description": "Optional roll number or batch ID entered by the student",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "totalQuestions": {
+          "type": "number",
+          "description": "Total number of questions in the exam"
+        },
+        "answeredCount": {
+          "type": "number",
+          "description": "Number of questions answered"
+        },
+        "correctCount": {
+          "type": "number",
+          "description": "Number of correct answers"
+        },
+        "wrongCount": {
+          "type": "number",
+          "description": "Number of incorrect answers"
+        },
+        "skippedCount": {
+          "type": "number",
+          "description": "Number of unanswered questions"
+        },
+        "score": {
+          "type": "number",
+          "description": "Final net score after applying marks and negative marking"
+        },
+        "maxScore": {
+          "type": "number",
+          "description": "Maximum possible score for the exam"
+        },
+        "percentage": {
+          "type": "number",
+          "description": "Score percentage (0 to 100)"
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "Whether student met or exceeded passingPercent"
+        },
+        "timeTakenSeconds": {
+          "type": "number",
+          "description": "Elapsed time in seconds"
+        },
+        "answers": {
+          "type": "array",
+          "description": "Bounded list of selected option indices (-1 for skipped) aligned with exam questions"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission"
+        }
+      },
+      "required": [
+        "examId",
+        "examTitle",
+        "examOwnerId",
+        "studentName",
+        "studentRollNo",
+        "totalQuestions",
+        "answeredCount",
+        "correctCount",
+        "wrongCount",
+        "skippedCount",
+        "score",
+        "maxScore",
+        "percentage",
+        "passed",
+        "timeTakenSeconds",
+        "answers",
+        "submittedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed allowlist record marking elevated admin UIDs.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 20
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Published and draft objective exams created by admins/teachers."
+    },
+    "/exams/{examId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Immutable student exam submissions linked to their parent exam."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin allowlist records."
+    }
+  }
+}
