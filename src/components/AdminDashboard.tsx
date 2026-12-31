@@ -2800,41 +2800,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                           <Pencil className="w-4 h-4" />
                                         </button>
 
-                                        {exam.id !== 'question-bank' &&
-                                          exam.id !== 'excel-and-word' &&
-                                          exam.id !== 'email-etiquette-part-1' &&
-                                          exam.id !== 'email-etiquette-part-2' &&
-                                          exam.id !== 'additional-question-part-1' &&
-                                          exam.id !== 'additional-question-part-2' &&
-                                          exam.id !== 'additional-question-part-3' &&
-                                          (isConfirmingDelete ? (
-                                            <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-md px-2 py-1">
-                                              <button
-                                                type="button"
-                                                onClick={() => handleDeleteExam(exam)}
-                                                className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
-                                              >
-                                                Delete
-                                              </button>
-                                              <span className="text-slate-300">|</span>
-                                              <button
-                                                type="button"
-                                                onClick={() => setConfirmDeleteExamId(null)}
-                                                className="text-xs text-slate-600 hover:underline cursor-pointer"
-                                              >
-                                                Cancel
-                                              </button>
-                                            </div>
-                                          ) : (
+                                        {isConfirmingDelete ? (
+                                          <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-md px-2 py-1">
                                             <button
                                               type="button"
-                                              onClick={() => setConfirmDeleteExamId(exam.id)}
-                                              title="Delete exam"
-                                              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                                              onClick={() => handleDeleteExam(exam)}
+                                              className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
                                             >
-                                              <Trash2 className="w-4 h-4" />
+                                              Delete
                                             </button>
-                                          ))}
+                                            <span className="text-slate-300">|</span>
+                                            <button
+                                              type="button"
+                                              onClick={() => setConfirmDeleteExamId(null)}
+                                              className="text-xs text-slate-600 hover:underline cursor-pointer"
+                                            >
+                                              Cancel
+                                            </button>
+                                          </div>
+                                        ) : (
+                                          <button
+                                            type="button"
+                                            onClick={() => setConfirmDeleteExamId(exam.id)}
+                                            title="Delete exam"
+                                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                                          >
+                                            <Trash2 className="w-4 h-4" />
+                                          </button>
+                                        )}
                                       </>
                                     )}
                                   </div>
@@ -3004,14 +2997,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 >
                                   <ExternalLink className="w-3.5 h-3.5" />
                                 </button>
-                                {canManage && isConfirmingDelete && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleDeleteExam(exam)}
-                                    className="px-2 py-1 text-xs font-semibold text-red-700 bg-red-50 rounded-md"
-                                  >
-                                    Confirm
-                                  </button>
+                                {canManage && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      disabled={loadingExamDetailId === exam.id}
+                                      onClick={() => handleOpenEditExam(exam, 'settings')}
+                                      title="Edit exam"
+                                      className="p-1.5 text-slate-600 bg-slate-100 rounded-md"
+                                    >
+                                      <Pencil className="w-3.5 h-3.5" />
+                                    </button>
+                                    {isConfirmingDelete ? (
+                                      <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-md px-2 py-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => handleDeleteExam(exam)}
+                                          className="text-xs font-semibold text-red-700"
+                                        >
+                                          Delete
+                                        </button>
+                                        <span className="text-slate-300">|</span>
+                                        <button
+                                          type="button"
+                                          onClick={() => setConfirmDeleteExamId(null)}
+                                          className="text-xs text-slate-600"
+                                        >
+                                          Cancel
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmDeleteExamId(exam.id)}
+                                        title="Delete exam"
+                                        className="p-1.5 text-slate-400 hover:text-red-600 bg-red-50/40 rounded-md"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    )}
+                                  </>
                                 )}
                               </div>
                             </div>
