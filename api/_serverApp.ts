@@ -1893,10 +1893,21 @@ export function createApiApp(): express.Express {
     };
   }
 
-  // Normalize stripped /api prefix if invoked behind a rewrite
+  // Restore original /api/... path when invoked via Vercel rewrite (/api/index?__route=$1)
   app.use((req, _res, next) => {
-    if (req.url && !req.url.startsWith('/api')) {
-      req.url = req.url.startsWith('/') ? `/api${req.url}` : `/api/${req.url}`;
+    const rawUrl = req.url || '/';
+    const qIdx = rawUrl.indexOf('?');
+    const pathname = qIdx >= 0 ? rawUrl.slice(0, qIdx) : rawUrl;
+    const search = qIdx >= 0 ? rawUrl.slice(qIdx + 1) : '';
+    const params = new URLSearchParams(search);
+    const routeParam = params.get('__route');
+    if (routeParam !== null) {
+      params.delete('__route');
+      const remainingQs = params.toString();
+      const normalizedRoute = routeParam.replace(/^\/+/, '');
+      req.url = `/api/${normalizedRoute}${remainingQs ? `?${remainingQs}` : ''}`;
+    } else if (!pathname.startsWith('/api')) {
+      req.url = pathname.startsWith('/') ? `/api${rawUrl}` : `/api/${rawUrl}`;
     }
     next();
   });
