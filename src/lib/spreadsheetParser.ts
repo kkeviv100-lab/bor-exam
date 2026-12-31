@@ -427,3 +427,54 @@ export async function downloadSampleExcelTemplate(): Promise<void> {
     ],
   }).toFile('examdesk-question-template.xlsx');
 }
+
+export async function exportExamQuestionsToXlsx(exam: {
+  id: string;
+  title: string;
+  subject: string;
+  questions: Array<{ text: string; options: string[]; correctIndex: number }>;
+}): Promise<void> {
+  const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const headerRow = [
+    { value: 'Module', fontWeight: 'bold' as const },
+    { value: 'Question', fontWeight: 'bold' as const },
+    { value: 'Option A', fontWeight: 'bold' as const },
+    { value: 'Option B', fontWeight: 'bold' as const },
+    { value: 'Option C', fontWeight: 'bold' as const },
+    { value: 'Option D', fontWeight: 'bold' as const },
+    { value: 'Correct Answer', fontWeight: 'bold' as const },
+  ];
+
+  const dataRows = exam.questions.map((q) => {
+    const opts = Array.isArray(q.options) ? q.options : [];
+    const correctLetter = letters[q.correctIndex] ?? 'A';
+    return [
+      { type: String, value: exam.subject || 'Computer Module' },
+      { type: String, value: q.text || '' },
+      { type: String, value: opts[0] || '' },
+      { type: String, value: opts[1] || '' },
+      { type: String, value: opts[2] || '' },
+      { type: String, value: opts[3] || '' },
+      { type: String, value: correctLetter },
+    ];
+  });
+
+  const safeName = (exam.id || exam.title || 'exam')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+
+  await writeXlsxFile([headerRow, ...dataRows], {
+    sheet: 'Questions',
+    columns: [
+      { width: 26 },
+      { width: 52 },
+      { width: 22 },
+      { width: 22 },
+      { width: 22 },
+      { width: 22 },
+      { width: 16 },
+    ],
+  }).toFile(`${safeName || 'exam'}-questions.xlsx`);
+}

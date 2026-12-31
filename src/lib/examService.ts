@@ -333,6 +333,11 @@ export async function importSpreadsheetFile(file: File): Promise<SpreadsheetImpo
   return parseSpreadsheetInBrowser(file);
 }
 
+export async function exportExamQuestionsFile(exam: ExamDoc): Promise<void> {
+  const { exportExamQuestionsToXlsx } = await import('./spreadsheetParser');
+  await exportExamQuestionsToXlsx(exam);
+}
+
 export class AdminUnauthorizedError extends Error {
   constructor(message = 'Admin session expired. Please sign in again.') {
     super(message);

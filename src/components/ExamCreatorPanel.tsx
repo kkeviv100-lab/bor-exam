@@ -13,6 +13,7 @@ import {
   Loader2,
   Plus,
   Search,
+  Shuffle,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -24,10 +25,16 @@ import {
   MCQQuestion,
   PdfExtractionResult,
 } from '../types';
-import { getShareableExamUrl, importSpreadsheetFile, safeParseJson } from '../lib/examService';
+import {
+  exportExamQuestionsFile,
+  getShareableExamUrl,
+  importSpreadsheetFile,
+  safeParseJson,
+} from '../lib/examService';
 
 interface ExamCreatorPanelProps {
   editingExam: ExamDoc | null;
+  focusSection?: 'settings' | 'questions';
   lanBaseUrl?: string | null;
   existingModules?: string[];
   onSave: (draft: ExamDraft, existingExamId?: string) => Promise<ExamDoc>;
@@ -40,6 +47,7 @@ const PAGE_SIZE = 20;
 
 export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
   editingExam,
+  focusSection = 'settings',
   lanBaseUrl,
   existingModules = [],
   onSave,
@@ -48,6 +56,7 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
 }) => {
   const pdfInputRef = useRef<HTMLInputElement | null>(null);
   const excelInputRef = useRef<HTMLInputElement | null>(null);
+  const questionBankRef = useRef<HTMLElement | null>(null);
 
   const [sourceTab, setSourceTab] = useState<'pdf' | 'excel'>('pdf');
 
@@ -105,6 +114,14 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
         // ignore
       });
   }, []);
+
+  useEffect(() => {
+    if (focusSection === 'questions' && questionBankRef.current) {
+      window.setTimeout(() => {
+        questionBankRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+  }, [focusSection, editingExam?.id]);
 
   const suggestDuration = (questionCount: number) =>
     Math.min(90, Math.max(10, Math.round(questionCount * 0.6)));
@@ -347,6 +364,43 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
 
   const removeQuestion = (index: number) => {
     setQuestions((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const shuffleQuestionsBank = () => {
+    if (questions.length < 2) return;
+    setQuestions((prev) => {
+      const next = [...prev];
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return next;
+    });
+    setCurrentPage(1);
+  };
+
+  const handleDownloadBank = async () => {
+    if (questions.length === 0) return;
+    await exportExamQuestionsFile({
+      id: editingExam?.id ?? 'draft-exam',
+      title: title.trim() || 'exam',
+      category: category.trim() || 'Computer',
+      subject: subject.trim() || 'Computer Module',
+      description,
+      ownerId: editingExam?.ownerId ?? 'local_host',
+      ownerName: editingExam?.ownerName ?? 'Local Admin',
+      durationMinutes: Number(durationMinutes) || 30,
+      passingPercent: Number(passingPercent) || 40,
+      marksPerQuestion: Number(marksPerQuestion) || 1,
+      negativeMarking: Number(negativeMarking) || 0,
+      shuffleQuestions,
+      showResultBreakdown,
+      isPublished,
+      questionCount: questions.length,
+      questions,
+      createdAtMs: editingExam?.createdAtMs ?? Date.now(),
+      updatedAtMs: Date.now(),
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -1042,19 +1096,23 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
       </section>
 
       {/* Section 3: Question Bank Review & Editor */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+      <section
+        id="question-bank-editor"
+        ref={questionBankRef}
+        className="bg-white border border-slate-200 rounded-xl p-6"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
               3. Question Bank ({questions.length})
               {activeLoadedModule ? ` · ${activeLoadedModule}` : ''}
             </h2>
             <p className="text-sm text-slate-600 mt-0.5">
-              Select the radio circle next to the correct option for each question.
+              Add, remove, shuffle, or download questions below, then click Save / Update Exam.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {questions.length > 0 && (
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1066,14 +1124,36 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg w-48 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                  className="pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg w-44 sm:w-48 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
                 />
               </div>
+            )}
+            {questions.length > 1 && (
+              <button
+                type="button"
+                onClick={shuffleQuestionsBank}
+                title="Randomize question order now"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Shuffle className="w-3.5 h-3.5" />
+                Randomize Order
+              </button>
+            )}
+            {questions.length > 0 && (
+              <button
+                type="button"
+                onClick={handleDownloadBank}
+                title="Download questions as Excel (.xlsx)"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#064E4B] bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Download Excel
+              </button>
             )}
             <button
               type="button"
               onClick={addQuestion}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4" />
               Add Question
