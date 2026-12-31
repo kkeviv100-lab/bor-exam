@@ -315,12 +315,12 @@ export async function listPublicLocalExams(): Promise<PublicExamSummary[]> {
     const res = await fetch('/api/local/public-exams');
     if (res.ok) {
       const data = await res.json();
-      if (Array.isArray(data?.exams) && data.exams.length > 0) {
+      if (Array.isArray(data?.exams)) {
         return data.exams as PublicExamSummary[];
       }
     }
   } catch {
-    // fallback below
+    // fallback below only when server is unreachable
   }
   return BUNDLED_EXAM_FALLBACKS.map(({ loadJson: _load, ...summary }) => ({
     ...summary,
@@ -887,7 +887,7 @@ export async function getExamById(examId: string): Promise<ExamDoc | null> {
     if (res.ok) {
       return (await res.json()) as ExamDoc;
     }
-    if (res.status === 403) {
+    if (res.status === 403 || res.status === 404) {
       return null;
     }
   } catch {

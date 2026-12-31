@@ -108,6 +108,18 @@ interface AppConfigDoc {
   updatedAtMs: number;
 }
 
+interface MongoQuestionDoc {
+  id: string;
+  examId: string;
+  examTitle: string;
+  category: string;
+  subject: string;
+  order: number;
+  text: string;
+  options: string[];
+  correctIndex: number;
+}
+
 declare global {
   // eslint-disable-next-line no-var
   var __examdeskMongoClientPromise: Promise<MongoClient> | undefined;
@@ -163,6 +175,7 @@ export async function getMongoDb(): Promise<Db> {
 
 function collections(db: Db): {
   exams: Collection<MongoExamRecord & Document>;
+  questions: Collection<MongoQuestionDoc & Document>;
   trainees: Collection<TraineeDoc & Document>;
   sessions: Collection<MongoSessionRecord & Document>;
   submissions: Collection<MongoSubmissionRecord & Document>;
@@ -170,6 +183,7 @@ function collections(db: Db): {
 } {
   return {
     exams: db.collection('exams'),
+    questions: db.collection('questions'),
     trainees: db.collection('trainees'),
     sessions: db.collection('sessions'),
     submissions: db.collection('submissions'),
@@ -192,6 +206,9 @@ export async function ensureMongoReady(getSeedPayload: () => MongoSeedPayload): 
       await Promise.all([
         cols.exams.createIndex({ id: 1 }, { unique: true }),
         cols.exams.createIndex({ isPublished: 1, createdAtMs: -1 }),
+        cols.questions.createIndex({ examId: 1, id: 1 }, { unique: true }),
+        cols.questions.createIndex({ examId: 1, order: 1 }),
+        cols.questions.createIndex({ category: 1 }),
         cols.trainees.createIndex({ id: 1 }, { unique: true }),
         cols.trainees.createIndex({ emailLower: 1 }),
         cols.trainees.createIndex({ mobile: 1 }),
@@ -229,6 +246,31 @@ export async function ensureMongoReady(getSeedPayload: () => MongoSeedPayload): 
           { $or: [{ category: { $exists: false } }, { category: '' }] },
           { $set: { category: 'Computer' } }
         );
+
+        const questionOps = seed.exams.flatMap((exam) =>
+          exam.questions.map((q, idx) => ({
+            updateOne: {
+              filter: { examId: exam.id, id: q.id },
+              update: {
+                $setOnInsert: {
+                  id: q.id,
+                  examId: exam.id,
+                  examTitle: exam.title,
+                  category: exam.category || 'Computer',
+                  subject: exam.subject || 'General Module',
+                  order: idx + 1,
+                  text: q.text,
+                  options: [...q.options],
+                  correctIndex: q.correctIndex,
+                },
+              },
+              upsert: true,
+            },
+          }))
+        );
+        if (questionOps.length > 0) {
+          await cols.questions.bulkWrite(questionOps, { ordered: false });
+        }
       }
 
       if (seed.trainees.length > 0) {
@@ -382,11 +424,30 @@ export async function mongoFindExamById(examId: string): Promise<MongoExamRecord
 
 export async function mongoUpsertExam(exam: MongoExamRecord): Promise<void> {
   const db = await getMongoDb();
-  await collections(db).exams.replaceOne(
+  const cols = collections(db);
+  const normalizedCategory = exam.category || 'Computer';
+  await cols.exams.replaceOne(
     { id: exam.id },
-    { ...exam, questions: exam.questions.map((q) => ({ ...q })) },
+    { ...exam, category: normalizedCategory, questions: exam.questions.map((q) => ({ ...q })) },
     { upsert: true }
   );
+  await cols.questions.deleteMany({ examId: exam.id });
+  if (exam.questions.length > 0) {
+    await cols.questions.insertMany(
+      exam.questions.map((q, idx) => ({
+        id: q.id,
+        examId: exam.id,
+        examTitle: exam.title,
+        category: normalizedCategory,
+        subject: exam.subject || 'General Module',
+        order: idx + 1,
+        text: q.text,
+        options: [...q.options],
+        correctIndex: q.correctIndex,
+      })),
+      { ordered: false }
+    );
+  }
 }
 
 export async function mongoDeleteExamAndSessions(examId: string): Promise<void> {
@@ -394,6 +455,7 @@ export async function mongoDeleteExamAndSessions(examId: string): Promise<void> 
   const cols = collections(db);
   await Promise.all([
     cols.exams.deleteOne({ id: examId }),
+    cols.questions.deleteMany({ examId }),
     cols.sessions.deleteMany({ examId }),
   ]);
 }
@@ -404,6 +466,7 @@ export async function mongoBulkDeleteExamsAndSessions(examIds: string[]): Promis
   const cols = collections(db);
   const [examRes] = await Promise.all([
     cols.exams.deleteMany({ id: { $in: examIds } }),
+    cols.questions.deleteMany({ examId: { $in: examIds } }),
     cols.sessions.deleteMany({ examId: { $in: examIds } }),
   ]);
   return examRes.deletedCount;
