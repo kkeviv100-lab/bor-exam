@@ -179,6 +179,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [directCodeInput, setDirectCodeInput] = useState('');
 
   // Exam list filters & UI states
+  const [selectedCategoryView, setSelectedCategoryView] = useState<string | null>(null);
+  const [examSortKey, setExamSortKey] = useState<
+    'createdAt' | 'title' | 'questions' | 'timer' | 'status'
+  >('createdAt');
+  const [examSortDir, setExamSortDir] = useState<'asc' | 'desc'>('desc');
   const [examSearch, setExamSearch] = useState('');
   const [examCategoryFilter, setExamCategoryFilter] = useState<string>('all');
   const [examModuleFilter, setExamModuleFilter] = useState<string>('all');
@@ -1034,13 +1039,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, [publicExams, publicCategoryFilter, publicModuleFilter, publicSearch]);
 
   const filteredExams = useMemo(() => {
-    return exams.filter((ex) => {
+    const list = exams.filter((ex) => {
       if (examStatusFilter === 'published' && !ex.isPublished) return false;
       if (examStatusFilter === 'paused' && ex.isPublished) return false;
-      if (
-        examCategoryFilter !== 'all' &&
-        (ex.category || 'Computer').trim() !== examCategoryFilter
-      ) {
+      const activeCat =
+        selectedCategoryView && selectedCategoryView !== '__ALL__'
+          ? selectedCategoryView
+          : examCategoryFilter;
+      if (activeCat !== 'all' && (ex.category || 'Computer').trim() !== activeCat) {
         return false;
       }
       if (
@@ -1058,7 +1064,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         ex.id.toLowerCase().includes(needle)
       );
     });
-  }, [exams, examSearch, examCategoryFilter, examModuleFilter, examStatusFilter]);
+
+    const sorted = [...list];
+    sorted.sort((a, b) => {
+      let cmp = 0;
+      if (examSortKey === 'title') {
+        cmp = a.title.localeCompare(b.title);
+      } else if (examSortKey === 'questions') {
+        cmp = a.questionCount - b.questionCount;
+      } else if (examSortKey === 'timer') {
+        cmp = a.durationMinutes - b.durationMinutes;
+      } else if (examSortKey === 'status') {
+        cmp = Number(a.isPublished) - Number(b.isPublished);
+      } else {
+        cmp = a.createdAtMs - b.createdAtMs;
+      }
+      return examSortDir === 'asc' ? cmp : -cmp;
+    });
+    return sorted;
+  }, [
+    exams,
+    selectedCategoryView,
+    examSearch,
+    examCategoryFilter,
+    examModuleFilter,
+    examStatusFilter,
+    examSortKey,
+    examSortDir,
+  ]);
+
+  const toggleExamSort = (key: 'createdAt' | 'title' | 'questions' | 'timer' | 'status') => {
+    if (examSortKey === key) {
+      setExamSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setExamSortKey(key);
+      setExamSortDir(key === 'title' ? 'asc' : 'desc');
+    }
+  };
 
   const sessionCountByExam = useMemo(() => {
     const map = new Map<string, number>();
@@ -2023,7 +2065,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <button
                   type="button"
-                  onClick={() => setExamStatusFilter('all')}
+                  onClick={() => {
+                    setExamStatusFilter('all');
+                    setSelectedCategoryView('__ALL__');
+                    setExamCategoryFilter('all');
+                  }}
                   className="text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 sm:p-5 transition-colors cursor-pointer"
                 >
                   <div className="text-xs font-medium text-slate-500">Total Exams</div>
@@ -2074,7 +2120,152 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+              {selectedCategoryView === null ? (
+                <div className="space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-lg font-bold text-slate-900">
+                        Exam Categories ({availableCategories.length})
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                        Click a category card below to open its interactive Exam Table (Timer, Randomize, Add/Remove Questions, Download Excel, Active/Deactive).
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategoryView('__ALL__');
+                        setExamCategoryFilter('all');
+                        setExamModuleFilter('all');
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#064E4B] bg-white border border-slate-300 hover:border-[#064E4B] hover:bg-teal-50/50 rounded-lg transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
+                    >
+                      View All Exams Table ({exams.length})
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {loadingData && exams.length === 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {[1, 2].map((n) => (
+                        <div key={n} className="h-44 bg-white border border-slate-200 rounded-2xl animate-pulse" />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                      {availableCategories.map((cat) => {
+                        const catExams = exams.filter(
+                          (e) => (e.category || 'Computer').trim() === cat
+                        );
+                        const activeCount = catExams.filter((e) => e.isPublished).length;
+                        const pausedCount = catExams.length - activeCount;
+                        const totalQs = catExams.reduce(
+                          (sum, e) => sum + (e.questionCount || 0),
+                          0
+                        );
+                        const totalAttempts = catExams.reduce(
+                          (sum, e) => sum + (submissionCountByExam.get(e.id) ?? 0),
+                          0
+                        );
+
+                        return (
+                          <button
+                            key={cat}
+                            type="button"
+                            onClick={() => {
+                              setSelectedCategoryView(cat);
+                              setExamCategoryFilter(cat);
+                              setExamModuleFilter('all');
+                              setSelectedExamIds(new Set());
+                              setConfirmBulkDeleteExams(false);
+                            }}
+                            className="text-left bg-white border border-slate-200 hover:border-[#064E4B] hover:shadow-md rounded-2xl p-5 sm:p-6 transition-all cursor-pointer flex flex-col justify-between gap-4 group"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-4">
+                                <div className="w-11 h-11 rounded-xl bg-teal-50 border border-teal-200 text-[#064E4B] flex items-center justify-center group-hover:bg-[#064E4B] group-hover:text-white transition-colors">
+                                  <Layers className="w-5 h-5" />
+                                </div>
+                                <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    {activeCount} Active
+                                  </span>
+                                  {pausedCount > 0 && (
+                                    <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                                      {pausedCount} Deactive
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <h3 className="text-xl font-bold text-slate-900">{cat}</h3>
+                              <p className="text-xs text-slate-500 mt-1">
+                                Manage all {cat} objective exam modules, timers, shuffle settings, and question banks.
+                              </p>
+                            </div>
+
+                            <div className="space-y-3 pt-3 border-t border-slate-100">
+                              <div className="grid grid-cols-3 gap-2 text-center">
+                                <div className="bg-slate-50 rounded-lg py-2 px-1">
+                                  <div className="text-sm font-bold font-mono tabular-nums text-slate-900">
+                                    {catExams.length}
+                                  </div>
+                                  <div className="text-[10px] text-slate-500">Exams</div>
+                                </div>
+                                <div className="bg-slate-50 rounded-lg py-2 px-1">
+                                  <div className="text-sm font-bold font-mono tabular-nums text-slate-900">
+                                    {totalQs}
+                                  </div>
+                                  <div className="text-[10px] text-slate-500">Questions</div>
+                                </div>
+                                <div className="bg-slate-50 rounded-lg py-2 px-1">
+                                  <div className="text-sm font-bold font-mono tabular-nums text-slate-900">
+                                    {totalAttempts}
+                                  </div>
+                                  <div className="text-[10px] text-slate-500">Attempts</div>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center justify-between text-xs font-semibold text-[#064E4B]">
+                                <span>Open {cat} Exam Table</span>
+                                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : (
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+                <div className="px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategoryView(null);
+                        setExamCategoryFilter('all');
+                        setExamModuleFilter('all');
+                        setSelectedExamIds(new Set());
+                        setConfirmBulkDeleteExams(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      All Categories
+                    </button>
+                    <div>
+                      <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                        {selectedCategoryView === '__ALL__'
+                          ? 'All Categories'
+                          : selectedCategoryView}{' '}
+                        · Exam Table ({filteredExams.length})
+                      </h2>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
                     <div className="relative flex-1 max-w-sm">
@@ -2088,23 +2279,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       />
                     </div>
 
-                    <select
-                      value={examCategoryFilter}
-                      onChange={(e) => setExamCategoryFilter(e.target.value)}
-                      className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
-                    >
-                      <option value="all">All Categories ({exams.length})</option>
-                      {availableCategories.map((cat) => {
-                        const count = exams.filter(
-                          (e) => (e.category || 'Computer').trim() === cat
-                        ).length;
-                        return (
-                          <option key={cat} value={cat}>
-                            {cat} ({count})
-                          </option>
-                        );
-                      })}
-                    </select>
+                    {selectedCategoryView === '__ALL__' && (
+                      <select
+                        value={examCategoryFilter}
+                        onChange={(e) => setExamCategoryFilter(e.target.value)}
+                        className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                      >
+                        <option value="all">All Categories ({exams.length})</option>
+                        {availableCategories.map((cat) => {
+                          const count = exams.filter(
+                            (e) => (e.category || 'Computer').trim() === cat
+                          ).length;
+                          return (
+                            <option key={cat} value={cat}>
+                              {cat} ({count})
+                            </option>
+                          );
+                        })}
+                      </select>
+                    )}
 
                     {availableModules.length > 0 && (
                       <select
@@ -2112,17 +2305,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         onChange={(e) => setExamModuleFilter(e.target.value)}
                         className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
                       >
-                        <option value="all">All Question Modules ({exams.length})</option>
-                        {availableModules.map((mod) => {
-                          const count = exams.filter(
-                            (e) => (e.subject || 'General Module').trim() === mod
-                          ).length;
-                          return (
-                            <option key={mod} value={mod}>
-                              {mod} ({count})
-                            </option>
-                          );
-                        })}
+                        <option value="all">All Modules</option>
+                        {availableModules.map((mod) => (
+                          <option key={mod} value={mod}>
+                            {mod}
+                          </option>
+                        ))}
                       </select>
                     )}
                   </div>
@@ -2297,301 +2485,543 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     )}
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse min-w-[980px]">
-                      <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                          <th className="py-3 pl-4 pr-2 w-10">
-                            <span className="sr-only">Select</span>
-                          </th>
-                          <th className="py-3 px-3">Exam &amp; Module</th>
-                          <th className="py-3 px-3">Questions (Add / Remove)</th>
-                          <th className="py-3 px-3">Timer (Min)</th>
-                          <th className="py-3 px-3">Randomize</th>
-                          <th className="py-3 px-3">Status</th>
-                          <th className="py-3 px-4 text-right">Download &amp; Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 text-sm">
-                        {filteredExams.map((exam) => {
-                          const attempts = submissionCountByExam.get(exam.id) ?? 0;
-                          const isConfirmingDelete = confirmDeleteExamId === exam.id;
-                          const canManage =
-                            exam.ownerId === 'local_host' ? Boolean(localToken) : Boolean(user);
-                          const draftVal = durationDrafts[exam.id] ?? String(exam.durationMinutes);
-                          const timerDirty =
-                            durationDrafts[exam.id] !== undefined &&
-                            Number(durationDrafts[exam.id]) !== exam.durationMinutes;
+                  <>
+                    {/* Desktop Interactive Sortable Table */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-slate-200 bg-slate-100/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                            <th className="py-3 pl-4 pr-2 w-10">
+                              <span className="sr-only">Select</span>
+                            </th>
+                            <th className="py-3 px-3">
+                              <button
+                                type="button"
+                                onClick={() => toggleExamSort('title')}
+                                className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer uppercase"
+                              >
+                                Exam &amp; Module
+                                <span>
+                                  {examSortKey === 'title'
+                                    ? examSortDir === 'asc'
+                                      ? '↑'
+                                      : '↓'
+                                    : '↕'}
+                                </span>
+                              </button>
+                            </th>
+                            <th className="py-3 px-3">
+                              <button
+                                type="button"
+                                onClick={() => toggleExamSort('questions')}
+                                className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer uppercase"
+                              >
+                                Questions
+                                <span>
+                                  {examSortKey === 'questions'
+                                    ? examSortDir === 'asc'
+                                      ? '↑'
+                                      : '↓'
+                                    : '↕'}
+                                </span>
+                              </button>
+                            </th>
+                            <th className="py-3 px-3">
+                              <button
+                                type="button"
+                                onClick={() => toggleExamSort('timer')}
+                                className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer uppercase"
+                              >
+                                Timer (Min)
+                                <span>
+                                  {examSortKey === 'timer'
+                                    ? examSortDir === 'asc'
+                                      ? '↑'
+                                      : '↓'
+                                    : '↕'}
+                                </span>
+                              </button>
+                            </th>
+                            <th className="py-3 px-3">Randomize</th>
+                            <th className="py-3 px-3">
+                              <button
+                                type="button"
+                                onClick={() => toggleExamSort('status')}
+                                className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer uppercase"
+                              >
+                                Status
+                                <span>
+                                  {examSortKey === 'status'
+                                    ? examSortDir === 'asc'
+                                      ? '↑'
+                                      : '↓'
+                                    : '↕'}
+                                </span>
+                              </button>
+                            </th>
+                            <th className="py-3 px-4 text-right">Download &amp; Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200 text-sm">
+                          {filteredExams.map((exam, idx) => {
+                            const attempts = submissionCountByExam.get(exam.id) ?? 0;
+                            const isConfirmingDelete = confirmDeleteExamId === exam.id;
+                            const canManage =
+                              exam.ownerId === 'local_host' ? Boolean(localToken) : Boolean(user);
+                            const draftVal = durationDrafts[exam.id] ?? String(exam.durationMinutes);
+                            const timerDirty =
+                              durationDrafts[exam.id] !== undefined &&
+                              Number(durationDrafts[exam.id]) !== exam.durationMinutes;
 
-                          return (
-                            <tr
-                              key={exam.id}
-                              className={`hover:bg-slate-50/70 transition-colors ${
-                                selectedExamIds.has(exam.id) ? 'bg-teal-50/40' : ''
-                              }`}
-                            >
-                              <td className="py-3.5 pl-4 pr-2 align-top">
-                                {canManage && (
-                                  <input
-                                    type="checkbox"
-                                    checked={selectedExamIds.has(exam.id)}
-                                    onChange={(e) => {
-                                      setConfirmBulkDeleteExams(false);
-                                      setSelectedExamIds((prev) => {
-                                        const next = new Set(prev);
-                                        if (e.target.checked) next.add(exam.id);
-                                        else next.delete(exam.id);
-                                        return next;
-                                      });
-                                    }}
-                                    aria-label={`Select ${exam.title}`}
-                                    className="mt-1 w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B] cursor-pointer"
-                                  />
-                                )}
-                              </td>
+                            return (
+                              <tr
+                                key={exam.id}
+                                className={`transition-colors hover:bg-teal-50/40 ${
+                                  selectedExamIds.has(exam.id)
+                                    ? 'bg-teal-50/60'
+                                    : idx % 2 === 1
+                                    ? 'bg-slate-50/40'
+                                    : 'bg-white'
+                                }`}
+                              >
+                                <td className="py-3.5 pl-4 pr-2 align-middle">
+                                  {canManage && (
+                                    <input
+                                      type="checkbox"
+                                      checked={selectedExamIds.has(exam.id)}
+                                      onChange={(e) => {
+                                        setConfirmBulkDeleteExams(false);
+                                        setSelectedExamIds((prev) => {
+                                          const next = new Set(prev);
+                                          if (e.target.checked) next.add(exam.id);
+                                          else next.delete(exam.id);
+                                          return next;
+                                        });
+                                      }}
+                                      aria-label={`Select ${exam.title}`}
+                                      className="w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B] cursor-pointer"
+                                    />
+                                  )}
+                                </td>
 
-                              <td className="py-3.5 px-3 max-w-[340px] align-top">
-                                <div className="font-semibold text-slate-900 leading-snug">
+                                <td className="py-3.5 px-3 max-w-[320px] align-middle">
+                                  <div className="font-semibold text-slate-900 leading-snug">
+                                    {exam.title}
+                                  </div>
+                                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+                                    <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wide">
+                                      {exam.category || 'Computer'}
+                                    </span>
+                                    <span className="truncate max-w-[180px]">
+                                      {exam.subject || 'General'}
+                                    </span>
+                                    <span aria-hidden="true">·</span>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setResultsExamFilter(exam.id);
+                                        setActiveTab('results');
+                                      }}
+                                      className="text-[#064E4B] font-semibold hover:underline cursor-pointer"
+                                    >
+                                      {attempts} result{attempts === 1 ? '' : 's'}
+                                    </button>
+                                  </div>
+                                  <div className="mt-0.5 text-[11px] font-mono text-slate-400">
+                                    {exam.id}
+                                  </div>
+                                </td>
+
+                                <td className="py-3.5 px-3 whitespace-nowrap align-middle">
+                                  <div className="flex flex-col items-start gap-1.5">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-xs font-mono font-semibold tabular-nums">
+                                      {exam.questionCount} Qs
+                                    </span>
+                                    {canManage && (
+                                      <button
+                                        type="button"
+                                        disabled={loadingExamDetailId === exam.id}
+                                        onClick={() => handleOpenEditExam(exam, 'questions')}
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#064E4B] bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                                      >
+                                        <Plus className="w-3 h-3" />
+                                        {loadingExamDetailId === exam.id ? '...' : 'Add / Remove Qs'}
+                                      </button>
+                                    )}
+                                  </div>
+                                </td>
+
+                                <td className="py-3.5 px-3 whitespace-nowrap align-middle">
+                                  {canManage ? (
+                                    <div className="inline-flex items-center gap-1">
+                                      <input
+                                        type="number"
+                                        min={1}
+                                        max={360}
+                                        aria-label={`Timer minutes for ${exam.title}`}
+                                        value={draftVal}
+                                        onChange={(e) =>
+                                          setDurationDrafts((prev) => ({
+                                            ...prev,
+                                            [exam.id]: e.target.value,
+                                          }))
+                                        }
+                                        onKeyDown={(e) => {
+                                          if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            handleSaveExamDuration(exam);
+                                          }
+                                        }}
+                                        className="w-16 px-2 py-1 text-xs font-mono tabular-nums border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                                      />
+                                      <button
+                                        type="button"
+                                        disabled={savingTimerId === exam.id || !timerDirty}
+                                        onClick={() => handleSaveExamDuration(exam)}
+                                        className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer disabled:opacity-40 ${
+                                          timerDirty
+                                            ? 'bg-[#064E4B] text-white hover:bg-[#053D3A]'
+                                            : 'bg-slate-100 text-slate-600'
+                                        }`}
+                                      >
+                                        {savingTimerId === exam.id ? '...' : 'Set'}
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <span className="text-xs font-mono text-slate-700 tabular-nums">
+                                      {exam.durationMinutes} min
+                                    </span>
+                                  )}
+                                </td>
+
+                                <td className="py-3.5 px-3 whitespace-nowrap align-middle">
+                                  <button
+                                    type="button"
+                                    disabled={!canManage || togglingShuffleId === exam.id}
+                                    onClick={() => handleToggleShuffle(exam)}
+                                    title="Toggle question order randomization per student"
+                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border transition-colors cursor-pointer disabled:opacity-50 ${
+                                      exam.shuffleQuestions
+                                        ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                    }`}
+                                  >
+                                    <Shuffle className="w-3.5 h-3.5" />
+                                    {togglingShuffleId === exam.id
+                                      ? '...'
+                                      : exam.shuffleQuestions
+                                      ? 'Random ON'
+                                      : 'Fixed Order'}
+                                  </button>
+                                </td>
+
+                                <td className="py-3.5 px-3 whitespace-nowrap align-middle">
+                                  {canManage ? (
+                                    <button
+                                      type="button"
+                                      disabled={togglingExamId === exam.id}
+                                      onClick={() => handleTogglePublish(exam)}
+                                      title={
+                                        exam.isPublished
+                                          ? 'Click to Deactivate exam'
+                                          : 'Click to Activate exam'
+                                      }
+                                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border transition-colors cursor-pointer disabled:opacity-50 ${
+                                        exam.isPublished
+                                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                          : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                                      }`}
+                                    >
+                                      <Power className="w-3.5 h-3.5" />
+                                      {togglingExamId === exam.id
+                                        ? '...'
+                                        : exam.isPublished
+                                        ? 'Active'
+                                        : 'Deactive'}
+                                    </button>
+                                  ) : (
+                                    <span
+                                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
+                                        exam.isPublished
+                                          ? 'bg-emerald-50 text-emerald-700'
+                                          : 'bg-amber-50 text-amber-800'
+                                      }`}
+                                    >
+                                      {exam.isPublished ? 'Active' : 'Deactive'}
+                                    </span>
+                                  )}
+                                </td>
+
+                                <td className="py-3.5 px-4 whitespace-nowrap text-right align-middle">
+                                  <div className="inline-flex items-center justify-end gap-1.5">
+                                    <button
+                                      type="button"
+                                      disabled={downloadingExamId === exam.id}
+                                      onClick={() => handleDownloadExamQuestions(exam)}
+                                      title="Download questions as Excel (.xlsx)"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                                    >
+                                      <Download className="w-3.5 h-3.5" />
+                                      {downloadingExamId === exam.id ? '...' : 'Excel'}
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => copyUrl(exam.id)}
+                                      title="Copy exam link"
+                                      className="p-1.5 text-[#064E4B] bg-teal-50 hover:bg-teal-100 rounded-md transition-colors cursor-pointer"
+                                    >
+                                      {copiedId === exam.id ? (
+                                        <Check className="w-4 h-4" />
+                                      ) : (
+                                        <Copy className="w-4 h-4" />
+                                      )}
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => onOpenExam(exam.id)}
+                                      title="Open test"
+                                      className="p-1.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer"
+                                    >
+                                      <ExternalLink className="w-3.5 h-3.5" />
+                                    </button>
+
+                                    {canManage && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          disabled={loadingExamDetailId === exam.id}
+                                          onClick={() => handleOpenEditExam(exam, 'settings')}
+                                          title="Edit exam settings & questions"
+                                          className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-50 rounded-md transition-colors cursor-pointer"
+                                        >
+                                          <Pencil className="w-4 h-4" />
+                                        </button>
+
+                                        {exam.id !== 'question-bank' &&
+                                          exam.id !== 'excel-and-word' &&
+                                          exam.id !== 'email-etiquette-part-1' &&
+                                          exam.id !== 'email-etiquette-part-2' &&
+                                          exam.id !== 'additional-question-part-1' &&
+                                          exam.id !== 'additional-question-part-2' &&
+                                          exam.id !== 'additional-question-part-3' &&
+                                          (isConfirmingDelete ? (
+                                            <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-md px-2 py-1">
+                                              <button
+                                                type="button"
+                                                onClick={() => handleDeleteExam(exam)}
+                                                className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
+                                              >
+                                                Delete
+                                              </button>
+                                              <span className="text-slate-300">|</span>
+                                              <button
+                                                type="button"
+                                                onClick={() => setConfirmDeleteExamId(null)}
+                                                className="text-xs text-slate-600 hover:underline cursor-pointer"
+                                              >
+                                                Cancel
+                                              </button>
+                                            </div>
+                                          ) : (
+                                            <button
+                                              type="button"
+                                              onClick={() => setConfirmDeleteExamId(exam.id)}
+                                              title="Delete exam"
+                                              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
+                                            >
+                                              <Trash2 className="w-4 h-4" />
+                                            </button>
+                                          ))}
+                                      </>
+                                    )}
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile / Small-Screen Responsive Exam Cards */}
+                    <div className="md:hidden divide-y divide-slate-200">
+                      {filteredExams.map((exam) => {
+                        const attempts = submissionCountByExam.get(exam.id) ?? 0;
+                        const isConfirmingDelete = confirmDeleteExamId === exam.id;
+                        const canManage =
+                          exam.ownerId === 'local_host' ? Boolean(localToken) : Boolean(user);
+                        const draftVal = durationDrafts[exam.id] ?? String(exam.durationMinutes);
+                        const timerDirty =
+                          durationDrafts[exam.id] !== undefined &&
+                          Number(durationDrafts[exam.id]) !== exam.durationMinutes;
+
+                        return (
+                          <div
+                            key={exam.id}
+                            className={`p-4 space-y-3 ${
+                              selectedExamIds.has(exam.id) ? 'bg-teal-50/40' : 'bg-white'
+                            }`}
+                          >
+                            <div className="flex items-start gap-2.5">
+                              {canManage && (
+                                <input
+                                  type="checkbox"
+                                  checked={selectedExamIds.has(exam.id)}
+                                  onChange={(e) => {
+                                    setConfirmBulkDeleteExams(false);
+                                    setSelectedExamIds((prev) => {
+                                      const next = new Set(prev);
+                                      if (e.target.checked) next.add(exam.id);
+                                      else next.delete(exam.id);
+                                      return next;
+                                    });
+                                  }}
+                                  className="mt-1 w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B]"
+                                />
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <div className="text-sm font-bold text-slate-900 leading-snug">
                                   {exam.title}
                                 </div>
-                                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                                  <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wide">
+                                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                                  <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase">
                                     {exam.category || 'Computer'}
                                   </span>
-                                  <span className="truncate max-w-[200px]">
-                                    {exam.subject || 'General'}
-                                  </span>
-                                  <span aria-hidden="true">·</span>
+                                  <span>{exam.questionCount} Qs</span>
+                                  <span>·</span>
                                   <button
                                     type="button"
                                     onClick={() => {
                                       setResultsExamFilter(exam.id);
                                       setActiveTab('results');
                                     }}
-                                    className="text-[#064E4B] font-semibold hover:underline cursor-pointer"
+                                    className="text-[#064E4B] font-semibold"
                                   >
-                                    {attempts} result{attempts === 1 ? '' : 's'}
+                                    {attempts} results
                                   </button>
                                 </div>
-                                <div className="mt-1 text-[11px] font-mono text-slate-400">
-                                  {exam.id}
-                                </div>
-                              </td>
+                              </div>
+                            </div>
 
-                              <td className="py-3.5 px-3 whitespace-nowrap align-top">
-                                <div className="flex flex-col items-start gap-1.5">
-                                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-xs font-mono font-semibold tabular-nums">
-                                    {exam.questionCount} Qs
-                                  </span>
-                                  {canManage && (
-                                    <button
-                                      type="button"
-                                      disabled={loadingExamDetailId === exam.id}
-                                      onClick={() => handleOpenEditExam(exam, 'questions')}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#064E4B] bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-md transition-colors cursor-pointer disabled:opacity-50"
-                                    >
-                                      <Plus className="w-3 h-3" />
-                                      {loadingExamDetailId === exam.id ? 'Loading...' : 'Add / Remove Qs'}
-                                    </button>
-                                  )}
-                                </div>
-                              </td>
-
-                              <td className="py-3.5 px-3 whitespace-nowrap align-top">
-                                {canManage ? (
-                                  <div className="inline-flex items-center gap-1">
-                                    <input
-                                      type="number"
-                                      min={1}
-                                      max={360}
-                                      aria-label={`Timer minutes for ${exam.title}`}
-                                      value={draftVal}
-                                      onChange={(e) =>
-                                        setDurationDrafts((prev) => ({
-                                          ...prev,
-                                          [exam.id]: e.target.value,
-                                        }))
-                                      }
-                                      onKeyDown={(e) => {
-                                        if (e.key === 'Enter') {
-                                          e.preventDefault();
-                                          handleSaveExamDuration(exam);
-                                        }
-                                      }}
-                                      className="w-16 px-2 py-1 text-xs font-mono tabular-nums border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
-                                    />
-                                    <button
-                                      type="button"
-                                      disabled={savingTimerId === exam.id || !timerDirty}
-                                      onClick={() => handleSaveExamDuration(exam)}
-                                      className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer disabled:opacity-40 ${
-                                        timerDirty
-                                          ? 'bg-[#064E4B] text-white hover:bg-[#053D3A]'
-                                          : 'bg-slate-100 text-slate-600'
-                                      }`}
-                                    >
-                                      {savingTimerId === exam.id ? '...' : 'Set'}
-                                    </button>
-                                  </div>
-                                ) : (
-                                  <span className="text-xs font-mono text-slate-700 tabular-nums">
-                                    {exam.durationMinutes} min
-                                  </span>
-                                )}
-                              </td>
-
-                              <td className="py-3.5 px-3 whitespace-nowrap align-top">
+                            {canManage && (
+                              <div className="grid grid-cols-2 gap-2 text-xs">
                                 <button
                                   type="button"
-                                  disabled={!canManage || togglingShuffleId === exam.id}
+                                  disabled={loadingExamDetailId === exam.id}
+                                  onClick={() => handleOpenEditExam(exam, 'questions')}
+                                  className="inline-flex items-center justify-center gap-1 px-2.5 py-2 font-semibold text-[#064E4B] bg-teal-50 border border-teal-200 rounded-lg"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                  Add / Remove Qs
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={togglingShuffleId === exam.id}
                                   onClick={() => handleToggleShuffle(exam)}
-                                  title="Toggle question order randomization per student"
-                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border transition-colors cursor-pointer disabled:opacity-50 ${
+                                  className={`inline-flex items-center justify-center gap-1 px-2.5 py-2 font-semibold rounded-lg border ${
                                     exam.shuffleQuestions
-                                      ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
-                                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                                      ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                      : 'bg-slate-50 text-slate-700 border-slate-200'
                                   }`}
                                 >
                                   <Shuffle className="w-3.5 h-3.5" />
-                                  {togglingShuffleId === exam.id
-                                    ? '...'
-                                    : exam.shuffleQuestions
-                                    ? 'Random ON'
-                                    : 'Fixed Order'}
+                                  {exam.shuffleQuestions ? 'Random ON' : 'Fixed Order'}
                                 </button>
-                              </td>
+                              </div>
+                            )}
 
-                              <td className="py-3.5 px-3 whitespace-nowrap align-top">
-                                {canManage ? (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                              {canManage && (
+                                <div className="inline-flex items-center gap-1">
+                                  <span className="text-[11px] text-slate-500">Timer:</span>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={360}
+                                    value={draftVal}
+                                    onChange={(e) =>
+                                      setDurationDrafts((prev) => ({
+                                        ...prev,
+                                        [exam.id]: e.target.value,
+                                      }))
+                                    }
+                                    className="w-14 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md"
+                                  />
+                                  <button
+                                    type="button"
+                                    disabled={savingTimerId === exam.id || !timerDirty}
+                                    onClick={() => handleSaveExamDuration(exam)}
+                                    className={`px-2 py-1 text-xs font-semibold rounded-md disabled:opacity-40 ${
+                                      timerDirty
+                                        ? 'bg-[#064E4B] text-white'
+                                        : 'bg-slate-100 text-slate-600'
+                                    }`}
+                                  >
+                                    Set
+                                  </button>
+                                </div>
+                              )}
+
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {canManage && (
                                   <button
                                     type="button"
                                     disabled={togglingExamId === exam.id}
                                     onClick={() => handleTogglePublish(exam)}
-                                    title={
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md border ${
                                       exam.isPublished
-                                        ? 'Click to Deactivate exam'
-                                        : 'Click to Activate exam'
-                                    }
-                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md border transition-colors cursor-pointer disabled:opacity-50 ${
-                                      exam.isPublished
-                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                                        : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                        : 'bg-amber-50 text-amber-800 border-amber-200'
                                     }`}
                                   >
-                                    <Power className="w-3.5 h-3.5" />
-                                    {togglingExamId === exam.id
-                                      ? '...'
-                                      : exam.isPublished
-                                      ? 'Active'
-                                      : 'Deactive'}
-                                  </button>
-                                ) : (
-                                  <span
-                                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${
-                                      exam.isPublished
-                                        ? 'bg-emerald-50 text-emerald-700'
-                                        : 'bg-amber-50 text-amber-800'
-                                    }`}
-                                  >
+                                    <Power className="w-3 h-3" />
                                     {exam.isPublished ? 'Active' : 'Deactive'}
-                                  </span>
+                                  </button>
                                 )}
-                              </td>
-
-                              <td className="py-3.5 px-4 whitespace-nowrap text-right align-top">
-                                <div className="inline-flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={downloadingExamId === exam.id}
+                                  onClick={() => handleDownloadExamQuestions(exam)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-md"
+                                >
+                                  <Download className="w-3.5 h-3.5" />
+                                  Excel
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => copyUrl(exam.id)}
+                                  className="p-1.5 text-[#064E4B] bg-teal-50 rounded-md"
+                                >
+                                  {copiedId === exam.id ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenExam(exam.id)}
+                                  className="p-1.5 text-slate-600 bg-white border border-slate-300 rounded-md"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                </button>
+                                {canManage && isConfirmingDelete && (
                                   <button
                                     type="button"
-                                    disabled={downloadingExamId === exam.id}
-                                    onClick={() => handleDownloadExamQuestions(exam)}
-                                    title="Download questions as Excel (.xlsx)"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                                    onClick={() => handleDeleteExam(exam)}
+                                    className="px-2 py-1 text-xs font-semibold text-red-700 bg-red-50 rounded-md"
                                   >
-                                    <Download className="w-3.5 h-3.5" />
-                                    {downloadingExamId === exam.id ? '...' : 'Excel'}
+                                    Confirm
                                   </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => copyUrl(exam.id)}
-                                    title="Copy exam link"
-                                    className="p-1.5 text-[#064E4B] bg-teal-50 hover:bg-teal-100 rounded-md transition-colors cursor-pointer"
-                                  >
-                                    {copiedId === exam.id ? (
-                                      <Check className="w-4 h-4" />
-                                    ) : (
-                                      <Copy className="w-4 h-4" />
-                                    )}
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => onOpenExam(exam.id)}
-                                    title="Open test"
-                                    className="p-1.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer"
-                                  >
-                                    <ExternalLink className="w-3.5 h-3.5" />
-                                  </button>
-
-                                  {canManage && (
-                                    <>
-                                      <button
-                                        type="button"
-                                        disabled={loadingExamDetailId === exam.id}
-                                        onClick={() => handleOpenEditExam(exam, 'settings')}
-                                        title="Edit exam settings & questions"
-                                        className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-50 rounded-md transition-colors cursor-pointer"
-                                      >
-                                        <Pencil className="w-4 h-4" />
-                                      </button>
-
-                                      {exam.id !== 'question-bank' &&
-                                        exam.id !== 'excel-and-word' &&
-                                        exam.id !== 'email-etiquette-part-1' &&
-                                        exam.id !== 'email-etiquette-part-2' &&
-                                        exam.id !== 'additional-question-part-1' &&
-                                        exam.id !== 'additional-question-part-2' &&
-                                        exam.id !== 'additional-question-part-3' &&
-                                        (isConfirmingDelete ? (
-                                          <div className="inline-flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-md px-2 py-1">
-                                            <button
-                                              type="button"
-                                              onClick={() => handleDeleteExam(exam)}
-                                              className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
-                                            >
-                                              Delete
-                                            </button>
-                                            <span className="text-slate-300">|</span>
-                                            <button
-                                              type="button"
-                                              onClick={() => setConfirmDeleteExamId(null)}
-                                              className="text-xs text-slate-600 hover:underline cursor-pointer"
-                                            >
-                                              Cancel
-                                            </button>
-                                          </div>
-                                        ) : (
-                                          <button
-                                            type="button"
-                                            onClick={() => setConfirmDeleteExamId(exam.id)}
-                                            title="Delete exam"
-                                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
-                                          >
-                                            <Trash2 className="w-4 h-4" />
-                                          </button>
-                                        ))}
-                                    </>
-                                  )}
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </div>
+              )}
             </div>
           )}
 
