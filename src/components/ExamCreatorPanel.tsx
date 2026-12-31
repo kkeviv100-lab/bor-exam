@@ -1013,7 +1013,7 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
               onChange={(e) => setIsPublished(e.target.checked)}
               className="w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B]"
             />
-            <span>Publish direct exam link immediately</span>
+            <span>Active Exam (visible to students immediately)</span>
           </label>
         </div>
       </section>

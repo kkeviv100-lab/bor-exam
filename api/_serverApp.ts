@@ -14,6 +14,7 @@ import {
   mongoBulkDeleteExamsAndSessions,
   mongoBulkDeleteSessions,
   mongoBulkDeleteSubmissions,
+  mongoBulkUpdateExamsPublished,
   mongoCountTrainees,
   mongoDeleteExamAndSessions,
   mongoDeleteSessionByKey,
@@ -452,6 +453,7 @@ interface LocalExamSessionRecord {
 }
 
 interface AdminAuthFile {
+  adminId?: string;
   salt: string;
   hash: string;
   claimedAtMs: number;
@@ -485,6 +487,10 @@ function safeEqualStrings(a: string, b: string): boolean {
   const bufB = Buffer.from(b);
   if (bufA.length !== bufB.length) return false;
   return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function getEnvAdminId(): string {
+  return (process.env.ADMIN_ID ?? '').trim() || 'admin';
 }
 
 function getEnvPasscode(): string {
@@ -1943,7 +1949,7 @@ export function createApiApp(): express.Express {
     });
   });
 
-  // --- Admin Auth (scrypt hashed passcode + stateless HMAC Bearer token) ---
+  // --- Admin Auth (Admin ID + scrypt hashed passcode + stateless HMAC Bearer token) ---
   app.get('/api/admin/status', async (_req, res) => {
     const envCode = getEnvPasscode();
     const claimed = await readAdminAuthFile();
@@ -1959,12 +1965,18 @@ export function createApiApp(): express.Express {
     const envCode = getEnvPasscode();
     if (envCode) {
       return res.status(409).json({
-        error: 'Admin passcode is already configured via environment variables.',
+        error: 'Admin credentials are already configured via environment variables.',
       });
     }
     if (await readAdminAuthFile()) {
       return res.status(409).json({
-        error: 'Admin passcode has already been set. Please sign in with your passcode.',
+        error: 'Admin ID & passcode have already been set. Please sign in.',
+      });
+    }
+    const adminId = String(req.body?.adminId ?? 'admin').trim().slice(0, 64);
+    if (!/^[a-zA-Z0-9_@.-]{2,64}$/.test(adminId)) {
+      return res.status(400).json({
+        error: 'Admin ID must be 2 to 64 characters (letters, numbers, _, ., @, -).',
       });
     }
     const passcode = String(req.body?.passcode ?? '').trim();
@@ -1975,7 +1987,7 @@ export function createApiApp(): express.Express {
     }
     const salt = crypto.randomBytes(16).toString('hex');
     const hash = hashPasscode(passcode, salt);
-    const authPayload: AdminAuthFile = { salt, hash, claimedAtMs: Date.now() };
+    const authPayload: AdminAuthFile = { adminId, salt, hash, claimedAtMs: Date.now() };
     adminAuthCache = authPayload;
     if (isMongoEnabled()) {
       await ensureStoreInitialized();
@@ -1984,35 +1996,47 @@ export function createApiApp(): express.Express {
       await writeRuntimeJson(ADMIN_AUTH_FILENAME, authPayload, true);
     }
     const token = issueAdminToken(hash);
-    return res.status(201).json({ token });
+    return res.status(201).json({ token, adminId });
   });
 
   app.post('/api/admin/login', async (req, res) => {
+    const adminId = String(req.body?.adminId ?? '').trim();
     const passcode = String(req.body?.passcode ?? '').trim();
+    if (!adminId) {
+      return res.status(400).json({ error: 'Please enter your Admin ID.' });
+    }
     if (!passcode) {
-      return res.status(400).json({ error: 'Please enter your admin passcode.' });
+      return res.status(400).json({ error: 'Please enter your Admin Passcode.' });
     }
     const envCode = getEnvPasscode();
     if (envCode) {
-      if (!safeEqualStrings(passcode, envCode)) {
-        return res.status(401).json({ error: 'Incorrect admin passcode.' });
+      const expectedId = getEnvAdminId();
+      if (
+        !safeEqualStrings(adminId.toLowerCase(), expectedId.toLowerCase()) ||
+        !safeEqualStrings(passcode, envCode)
+      ) {
+        return res.status(401).json({ error: 'Incorrect Admin ID or Passcode.' });
       }
-      return res.json({ token: issueAdminToken() });
+      return res.json({ token: issueAdminToken(), adminId: expectedId });
     }
 
     const stored = await readAdminAuthFile();
     if (!stored) {
       return res.status(409).json({
         error: IS_VERCEL
-          ? 'Admin passcode not configured on Vercel. Set ADMIN_PASSCODE in Vercel Environment Variables or refresh and set a passcode.'
-          : 'Admin passcode not set yet. Please set one first.',
+          ? 'Admin passcode not configured on Vercel. Set ADMIN_PASSCODE (and optional ADMIN_ID) in Vercel Environment Variables or refresh and set credentials.'
+          : 'Admin ID & passcode not set yet. Please create them first.',
       });
     }
+    const storedId = (stored.adminId ?? 'admin').trim() || 'admin';
     const candidateHash = hashPasscode(passcode, stored.salt);
-    if (!safeEqualStrings(candidateHash, stored.hash)) {
-      return res.status(401).json({ error: 'Incorrect admin passcode.' });
+    if (
+      !safeEqualStrings(adminId.toLowerCase(), storedId.toLowerCase()) ||
+      !safeEqualStrings(candidateHash, stored.hash)
+    ) {
+      return res.status(401).json({ error: 'Incorrect Admin ID or Passcode.' });
     }
-    return res.json({ token: issueAdminToken(stored.hash) });
+    return res.json({ token: issueAdminToken(stored.hash), adminId: storedId });
   });
 
   app.post('/api/admin/logout', (req, res) => {
@@ -2397,6 +2421,38 @@ export function createApiApp(): express.Express {
     await writeLocalSessions(activeSessions);
     invalidateExamCaches();
     return res.json({ deletedCount: idSet.size });
+  });
+
+  app.post('/api/local/exams/bulk-status', requireAdminAuth, async (req, res) => {
+    const rawIds: unknown[] = Array.isArray(req.body?.examIds) ? req.body.examIds : [];
+    const idSet = new Set(
+      rawIds.filter((id: unknown): id is string => typeof id === 'string' && ID_REGEX.test(id))
+    );
+    if (idSet.size === 0 || typeof req.body?.isPublished !== 'boolean') {
+      return res.status(400).json({ error: 'Provide valid exam IDs and active status.' });
+    }
+    const isPublished = req.body.isPublished;
+    if (isMongoEnabled()) {
+      await ensureStoreInitialized();
+      const updatedCount = await mongoBulkUpdateExamsPublished(Array.from(idSet), isPublished);
+      invalidateExamCaches();
+      return res.json({ updatedCount, isPublished });
+    }
+    const now = Date.now();
+    const custom = await readCustomLocalExams();
+    const byId = new Map<string, LocalExamRecord>();
+    for (const c of custom) byId.set(c.id, c);
+    let updatedCount = 0;
+    for (const examId of idSet) {
+      const existing = byId.get(examId) ?? (await findLocalExamById(examId));
+      if (existing) {
+        byId.set(examId, { ...existing, isPublished, updatedAtMs: now });
+        updatedCount++;
+      }
+    }
+    await writeCustomLocalExams(Array.from(byId.values()));
+    invalidateExamCaches();
+    return res.json({ updatedCount, isPublished });
   });
 
   app.get('/api/local/sessions', requireAdminAuth, async (_req, res) => {

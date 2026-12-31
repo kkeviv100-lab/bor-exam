@@ -83,6 +83,7 @@ export interface MongoTraineeRecord {
 }
 
 export interface MongoAdminAuthRecord {
+  adminId?: string;
   salt: string;
   hash: string;
   claimedAtMs: number;
@@ -392,6 +393,19 @@ export async function mongoBulkDeleteExamsAndSessions(examIds: string[]): Promis
     cols.sessions.deleteMany({ examId: { $in: examIds } }),
   ]);
   return examRes.deletedCount;
+}
+
+export async function mongoBulkUpdateExamsPublished(
+  examIds: string[],
+  isPublished: boolean
+): Promise<number> {
+  if (examIds.length === 0) return 0;
+  const db = await getMongoDb();
+  const res = await collections(db).exams.updateMany(
+    { id: { $in: examIds } },
+    { $set: { isPublished, updatedAtMs: Date.now() } }
+  );
+  return res.modifiedCount;
 }
 
 // --- Sessions ---

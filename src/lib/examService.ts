@@ -338,6 +338,7 @@ export class AdminUnauthorizedError extends Error {
 export async function getLocalAdminStatus(): Promise<{
   configured: boolean;
   envOverride: boolean;
+  adminId?: string;
   isServerless?: boolean;
   persistentStore?: boolean;
 }> {
@@ -346,31 +347,44 @@ export async function getLocalAdminStatus(): Promise<{
   return safeParseJson<{
     configured: boolean;
     envOverride: boolean;
+    adminId?: string;
     isServerless?: boolean;
     persistentStore?: boolean;
   }>(res);
 }
 
-export async function claimLocalAdminPasscode(passcode: string): Promise<string> {
+export async function claimLocalAdminPasscode(
+  adminId: string,
+  passcode: string
+): Promise<{ token: string; adminId: string }> {
   const res = await fetch('/api/admin/claim', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ passcode }),
+    body: JSON.stringify({ adminId, passcode }),
   });
-  const data = await safeParseJson<{ token?: string; error?: string }>(res);
-  if (!res.ok) throw new Error(data?.error || 'Could not set admin passcode.');
-  return String(data.token ?? '');
+  const data = await safeParseJson<{ token?: string; adminId?: string; error?: string }>(res);
+  if (!res.ok) throw new Error(data?.error || 'Could not create Admin ID & Passcode.');
+  return {
+    token: String(data.token ?? ''),
+    adminId: String(data.adminId ?? adminId),
+  };
 }
 
-export async function loginLocalAdminPasscode(passcode: string): Promise<string> {
+export async function loginLocalAdminPasscode(
+  adminId: string,
+  passcode: string
+): Promise<{ token: string; adminId: string }> {
   const res = await fetch('/api/admin/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ passcode }),
+    body: JSON.stringify({ adminId, passcode }),
   });
-  const data = await safeParseJson<{ token?: string; error?: string }>(res);
-  if (!res.ok) throw new Error(data?.error || 'Incorrect passcode.');
-  return String(data.token ?? '');
+  const data = await safeParseJson<{ token?: string; adminId?: string; error?: string }>(res);
+  if (!res.ok) throw new Error(data?.error || 'Incorrect Admin ID or Passcode.');
+  return {
+    token: String(data.token ?? ''),
+    adminId: String(data.adminId ?? adminId),
+  };
 }
 
 export async function logoutLocalAdmin(token: string): Promise<void> {
@@ -467,6 +481,23 @@ export async function bulkDeleteLocalExams(examIds: string[], token: string): Pr
   if (!res.ok) {
     const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
     throw new Error(data?.error || 'Failed to delete selected exams.');
+  }
+}
+
+export async function bulkSetLocalExamsPublished(
+  examIds: string[],
+  isPublished: boolean,
+  token: string
+): Promise<void> {
+  const res = await fetch('/api/local/exams/bulk-status', {
+    method: 'POST',
+    headers: bearerHeaders(token),
+    body: JSON.stringify({ examIds, isPublished }),
+  });
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to update selected exam status.');
   }
 }
 

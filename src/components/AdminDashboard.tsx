@@ -11,6 +11,8 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
   FilePlus2,
   FileText,
   KeyRound,
@@ -20,9 +22,11 @@ import {
   PauseCircle,
   Pencil,
   PlayCircle,
+  Power,
   RefreshCw,
   Search,
   Send,
+  ShieldCheck,
   Trash2,
   UserPlus,
   Users,
@@ -36,6 +40,7 @@ import {
   bulkDeleteLocalExams,
   bulkDeleteLocalSessions,
   bulkDeleteLocalSubmissions,
+  bulkSetLocalExamsPublished,
   claimLocalAdminPasscode,
   createExam,
   createLocalExam,
@@ -121,8 +126,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [serverlessNoEnvPasscode, setServerlessNoEnvPasscode] = useState(false);
   const [serverlessNoPersistentStore, setServerlessNoPersistentStore] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [adminIdInput, setAdminIdInput] = useState('admin');
+  const [loggedInAdminId, setLoggedInAdminId] = useState<string>(() => {
+    try {
+      return window.sessionStorage.getItem('examdesk_admin_id') || 'admin';
+    } catch {
+      return 'admin';
+    }
+  });
   const [passcodeInput, setPasscodeInput] = useState('');
   const [confirmPasscodeInput, setConfirmPasscodeInput] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
   const [passcodeBusy, setPasscodeBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingInGoogle, setSigningInGoogle] = useState(false);
@@ -134,6 +148,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [exams, setExams] = useState<ExamDoc[]>([]);
   const [publicExams, setPublicExams] = useState<PublicExamSummary[]>([]);
   const [publicModuleFilter, setPublicModuleFilter] = useState<string>('all');
+  const [publicSearch, setPublicSearch] = useState('');
+  const [togglingExamId, setTogglingExamId] = useState<string | null>(null);
   const [sessions, setSessions] = useState<ExamSessionDoc[]>([]);
   const [submissions, setSubmissions] = useState<SubmissionDoc[]>([]);
   const [trainees, setTrainees] = useState<TraineeRecord[]>([]);
@@ -208,6 +224,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const clearExpiredLocalSession = useCallback((message?: string) => {
     try {
       window.sessionStorage.removeItem('examdesk_admin_token');
+      window.sessionStorage.removeItem('examdesk_admin_id');
     } catch {
       // ignore storage errors
     }
@@ -374,29 +391,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     e.preventDefault();
     setAuthError(null);
 
-    const trimmed = passcodeInput.trim();
-    if (trimmed.length < 4) {
+    const trimmedId = adminIdInput.trim();
+    if (trimmedId.length < 2) {
+      setAuthError('Please enter your Admin ID (at least 2 characters).');
+      return;
+    }
+
+    const trimmedPass = passcodeInput.trim();
+    if (trimmedPass.length < 4) {
       setAuthError('Please enter a passcode of at least 4 characters.');
       return;
     }
 
-    if (localAdminConfigured === false && trimmed !== confirmPasscodeInput.trim()) {
+    if (localAdminConfigured === false && trimmedPass !== confirmPasscodeInput.trim()) {
       setAuthError('Passcodes do not match.');
       return;
     }
 
     setPasscodeBusy(true);
     try {
-      const token =
+      const result =
         localAdminConfigured === false
-          ? await claimLocalAdminPasscode(trimmed)
-          : await loginLocalAdminPasscode(trimmed);
+          ? await claimLocalAdminPasscode(trimmedId, trimmedPass)
+          : await loginLocalAdminPasscode(trimmedId, trimmedPass);
       try {
-        window.sessionStorage.setItem('examdesk_admin_token', token);
+        window.sessionStorage.setItem('examdesk_admin_token', result.token);
+        window.sessionStorage.setItem('examdesk_admin_id', result.adminId);
       } catch {
         // ignore storage errors
       }
-      setLocalToken(token);
+      setLocalToken(result.token);
+      setLoggedInAdminId(result.adminId);
       setLocalAdminConfigured(true);
       setActionError(null);
       setPasscodeInput('');
@@ -427,6 +452,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       await logoutLocalAdmin(localToken);
       try {
         window.sessionStorage.removeItem('examdesk_admin_token');
+        window.sessionStorage.removeItem('examdesk_admin_id');
       } catch {
         // ignore storage errors
       }
@@ -522,6 +548,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleTogglePublish = async (exam: ExamDoc) => {
     const next = !exam.isPublished;
     setActionError(null);
+    setTogglingExamId(exam.id);
     try {
       if (exam.ownerId === 'local_host' && localToken) {
         await updateLocalExam(exam.id, { isPublished: next }, localToken);
@@ -532,7 +559,51 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         prev.map((e) => (e.id === exam.id ? { ...e, isPublished: next } : e))
       );
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to update exam status.');
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(err instanceof Error ? err.message : 'Unable to update exam status.');
+      }
+    } finally {
+      setTogglingExamId(null);
+    }
+  };
+
+  const handleBulkSetExamsPublished = async (isPublished: boolean) => {
+    const targets = exams.filter((ex) => {
+      if (!selectedExamIds.has(ex.id)) return false;
+      return ex.ownerId === 'local_host' ? Boolean(localToken) : Boolean(user);
+    });
+    if (targets.length === 0) return;
+
+    setActionError(null);
+    setBulkBusyExams(true);
+    try {
+      const localIds = targets.filter((e) => e.ownerId === 'local_host').map((e) => e.id);
+      const cloudIds = targets.filter((e) => e.ownerId !== 'local_host').map((e) => e.id);
+
+      if (localIds.length > 0 && localToken) {
+        await bulkSetLocalExamsPublished(localIds, isPublished, localToken);
+      }
+      if (cloudIds.length > 0) {
+        await Promise.all(cloudIds.map((id) => toggleExamPublished(id, isPublished)));
+      }
+      const targetSet = new Set(targets.map((e) => e.id));
+      setExams((prev) =>
+        prev.map((e) => (targetSet.has(e.id) ? { ...e, isPublished } : e))
+      );
+      setSelectedExamIds(new Set());
+      setConfirmBulkDeleteExams(false);
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(
+          err instanceof Error ? err.message : 'Failed to update selected exam status.'
+        );
+      }
+    } finally {
+      setBulkBusyExams(false);
     }
   };
 
@@ -771,11 +842,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, [publicExams]);
 
   const filteredPublicExams = useMemo(() => {
-    if (publicModuleFilter === 'all') return publicExams;
-    return publicExams.filter(
-      (ex) => (ex.subject || 'General Module').trim() === publicModuleFilter
-    );
-  }, [publicExams, publicModuleFilter]);
+    const q = publicSearch.trim().toLowerCase();
+    return publicExams.filter((ex) => {
+      if (
+        publicModuleFilter !== 'all' &&
+        (ex.subject || 'General Module').trim() !== publicModuleFilter
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        ex.title.toLowerCase().includes(q) ||
+        (ex.subject || '').toLowerCase().includes(q) ||
+        ex.id.toLowerCase().includes(q)
+      );
+    });
+  }, [publicExams, publicModuleFilter, publicSearch]);
 
   const filteredExams = useMemo(() => {
     return exams.filter((ex) => {
@@ -918,58 +1000,87 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const featuredExamId = publicExams[0]?.id ?? 'question-bank';
 
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col">
-        <header className="bg-[#064E4B] text-white px-6 py-4">
-          <div className="max-w-6xl mx-auto flex items-center justify-between gap-8">
-            <span className="text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0">
-              ExamDesk CBT
-            </span>
+      <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 flex flex-col">
+        <header className="bg-[#064E4B] text-white sticky top-0 z-30 shadow-xs">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4 text-white" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap block leading-none">
+                  ExamDesk CBT
+                </span>
+                <span className="text-[11px] text-teal-100/90 hidden sm:block mt-0.5">
+                  Objective Assessment &amp; Admin Control
+                </span>
+              </div>
+            </div>
+
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-teal-100">
               <a href="#student-entry" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
                 Module Exams
               </a>
+              <button
+                type="button"
+                onClick={onOpenTraineePortal}
+                className="hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Trainee Portal
+              </button>
               <a href="#admin-login" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
-                Admin Dashboard
+                Admin Login
               </a>
             </nav>
-            <button
-              type="button"
-              onClick={() => onOpenExam(featuredExamId)}
-              className="px-4 py-2 text-xs font-semibold text-[#064E4B] bg-white hover:bg-teal-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Start CBT Exam
-            </button>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onOpenTraineePortal}
+                className="hidden sm:inline-flex md:hidden items-center px-3 py-2 text-xs font-medium text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Trainee Login
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenExam(featuredExamId)}
+                className="px-3.5 sm:px-4 py-2 text-xs font-semibold text-[#064E4B] bg-white hover:bg-teal-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Start CBT Exam
+              </button>
+            </div>
           </div>
         </header>
 
-        <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-10 lg:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {/* Left: Module-wise Direct Student Exams (Zero Login, Zero Gmail) */}
             <div
               id="student-entry"
-              className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col"
+              className="lg:col-span-7 min-w-0 w-full bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-xs flex flex-col"
             >
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#064E4B]">
-                    <Wifi className="w-3.5 h-3.5" />
+                    <Wifi className="w-3.5 h-3.5 shrink-0" />
                     <span>Same Wi-Fi / LAN · No Gmail Required</span>
                   </div>
-                  <span className="text-xs font-mono text-slate-500 tabular-nums">
-                    {publicExams.length} module exam{publicExams.length === 1 ? '' : 's'} live
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    {publicExams.length} Active Exam{publicExams.length === 1 ? '' : 's'}
                   </span>
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight">
+                <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight">
                   Question Module CBT Exams
                 </h1>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  Select a Question Module below (or open its direct URL on any device on the same Wi-Fi), enter your name, and start the timed exam immediately.
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Select an active Question Module below (or open its direct URL on any device), enter your details, and begin the timed exam immediately.
                 </p>
 
                 {/* Dedicated Trainee Portal Banner (/trainee) */}
-                <div className="mt-4 bg-teal-50/80 border border-teal-200 rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="min-w-0">
+                <div className="mt-4 bg-teal-50/80 border border-teal-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-xs font-bold text-[#064E4B]">
                       <Users className="w-3.5 h-3.5 shrink-0" />
                       <span>Registered Trainee Login Portal (Email / Mobile No)</span>
@@ -978,11 +1089,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {traineePortalUrl}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 flex-wrap">
                     <button
                       type="button"
                       onClick={copyTraineePortalUrl}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                     >
                       {copiedTraineeUrl ? (
                         <>
@@ -999,7 +1110,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <button
                       type="button"
                       onClick={onOpenTraineePortal}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                     >
                       Trainee Login
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -1007,104 +1118,107 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
-                {/* Module filter buttons when multiple modules exist */}
-                {publicModules.length > 1 && (
-                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setPublicModuleFilter('all')}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
-                        publicModuleFilter === 'all'
-                          ? 'bg-[#064E4B] text-white border-[#064E4B]'
-                          : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                      }`}
-                    >
-                      All Modules ({publicExams.length})
-                    </button>
-                    {publicModules.map((mod) => (
-                      <button
-                        key={mod}
-                        type="button"
-                        onClick={() => setPublicModuleFilter(mod)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
-                          publicModuleFilter === mod
-                            ? 'bg-[#064E4B] text-white border-[#064E4B]'
-                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-                        }`}
-                      >
-                        {mod}
-                      </button>
-                    ))}
+                {/* Compact Search + Module Filter */}
+                <div className="mt-4 flex flex-col sm:flex-row gap-2.5">
+                  <div className="relative flex-1 min-w-0">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Search module or exam..."
+                      value={publicSearch}
+                      onChange={(e) => setPublicSearch(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
                   </div>
-                )}
+                  {publicModules.length > 1 && (
+                    <select
+                      value={publicModuleFilter}
+                      onChange={(e) => setPublicModuleFilter(e.target.value)}
+                      className="sm:w-64 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    >
+                      <option value="all">All Modules ({publicExams.length})</option>
+                      {publicModules.map((mod) => (
+                        <option key={mod} value={mod}>
+                          {mod}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
 
                 {/* Separate Exam Cards per Question Module */}
-                <div className="mt-5 space-y-3 max-h-[430px] overflow-y-auto pr-1">
-                  {filteredPublicExams.map((exam) => {
-                    const shareUrl = getShareableExamUrl(exam.id, primaryLanBase);
-                    return (
-                      <div
-                        key={exam.id}
-                        className="bg-slate-50 border border-slate-200 rounded-lg p-4 hover:border-teal-300 transition-colors"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#064E4B] mb-1">
-                              <Layers className="w-3 h-3 shrink-0" />
-                              <span className="truncate">{exam.subject || 'General Module'}</span>
+                <div className="mt-4 space-y-3 max-h-[460px] overflow-y-auto pr-1">
+                  {filteredPublicExams.length === 0 ? (
+                    <div className="p-8 text-center text-xs sm:text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl">
+                      No active exams match your filter.
+                    </div>
+                  ) : (
+                    filteredPublicExams.map((exam) => {
+                      const shareUrl = getShareableExamUrl(exam.id, primaryLanBase);
+                      return (
+                        <div
+                          key={exam.id}
+                          className="bg-slate-50/80 border border-slate-200 rounded-xl p-4 hover:border-teal-300 hover:bg-white transition-all min-w-0"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
+                              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#064E4B] mb-1 max-w-full">
+                                <Layers className="w-3 h-3 shrink-0" />
+                                <span className="truncate">{exam.subject || 'General Module'}</span>
+                              </div>
+                              <h2 className="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">
+                                {exam.title}
+                              </h2>
+                              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
+                                <span>{exam.questionCount} MCQs</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{exam.durationMinutes} min timer</span>
+                                <span aria-hidden="true">·</span>
+                                <span>Pass {exam.passingPercent}%</span>
+                              </div>
                             </div>
-                            <h2 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
-                              {exam.title}
-                            </h2>
-                            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
-                              <span>{exam.questionCount} MCQs</span>
-                              <span aria-hidden="true">·</span>
-                              <span>{exam.durationMinutes} min timer</span>
-                              <span aria-hidden="true">·</span>
-                              <span>Pass {exam.passingPercent}%</span>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => copyUrl(exam.id)}
+                                title={`Copy ${shareUrl}`}
+                                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                              >
+                                {copiedId === exam.id ? (
+                                  <>
+                                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                    Copied
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="w-3.5 h-3.5" />
+                                    Copy URL
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onOpenExam(exam.id)}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                              >
+                                Start Exam
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => copyUrl(exam.id)}
-                              title={`Copy ${shareUrl}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                            >
-                              {copiedId === exam.id ? (
-                                <>
-                                  <Check className="w-3.5 h-3.5 text-emerald-700" />
-                                  Copied
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="w-3.5 h-3.5" />
-                                  Copy URL
-                                </>
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onOpenExam(exam.id)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                            >
-                              Start Exam
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
+                          <div className="mt-2.5 w-full overflow-hidden text-[11px] font-mono text-slate-500 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 truncate">
+                            {shareUrl}
                           </div>
                         </div>
-
-                        <div className="mt-2.5 text-[11px] font-mono text-slate-500 bg-white border border-slate-200 rounded px-2.5 py-1.5 truncate">
-                          {shareUrl}
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
               </div>
 
-              <form onSubmit={handleJumpToExam} className="mt-6 pt-5 border-t border-slate-200">
+              <form onSubmit={handleJumpToExam} className="mt-5 pt-5 border-t border-slate-200">
                 <label className="block text-xs font-medium text-slate-700 mb-2">
                   Open by Direct Exam ID or URL
                 </label>
@@ -1114,7 +1228,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     placeholder="e.g. ex_a1b2c3d4 or full exam URL"
                     value={directCodeInput}
                     onChange={(e) => setDirectCodeInput(e.target.value)}
-                    className="flex-1 px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    className="min-w-0 flex-1 px-3 py-2 text-xs sm:text-sm font-mono border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
                   />
                   <button
                     type="submit"
@@ -1126,60 +1240,97 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </form>
             </div>
 
-            {/* Right: No-Gmail Local Admin Passcode Access */}
+            {/* Right: Admin ID + Passcode Login */}
             <div
               id="admin-login"
-              className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-8 flex flex-col justify-between"
+              className="lg:col-span-5 min-w-0 w-full lg:sticky lg:top-20 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-xs flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center gap-2 text-[#064E4B] text-xs font-semibold mb-2">
-                  <KeyRound className="w-4 h-4" />
-                  <span>Admin Dashboard · No Gmail Needed</span>
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50 text-[#064E4B] text-xs font-semibold mb-3">
+                  <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                  <span>Admin Control Panel</span>
                 </div>
                 <h2 className="text-xl font-bold text-slate-900">
                   {localAdminConfigured === false
-                    ? 'Set Your Local Admin Passcode'
+                    ? 'Create Admin ID & Passcode'
                     : 'Admin Dashboard Login'}
                 </h2>
-                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
                   {localAdminConfigured === false
-                    ? 'Create a passcode once to upload PDFs, generate new direct exam URLs, and view all student results on your local network.'
-                    : 'Enter your Admin Passcode to upload PDFs, manage exams, and export student scores.'}
+                    ? 'Set your Admin ID and Passcode once to create exams, activate/deactivate tests, and export results.'
+                    : 'Sign in with your Admin ID and Passcode to manage exams, activate/deactivate tests, and monitor results.'}
                 </p>
 
                 {serverlessNoEnvPasscode && (
                   <p className="mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
-                    Vercel hosting detected without <code className="font-mono font-semibold">ADMIN_PASSCODE</code>. Add <code className="font-mono font-semibold">ADMIN_PASSCODE</code> in Vercel Environment Variables and redeploy so your passcode stays permanent across restarts.
+                    Add <code className="font-mono font-semibold">ADMIN_ID</code> and{' '}
+                    <code className="font-mono font-semibold">ADMIN_PASSCODE</code> in Vercel
+                    Environment Variables so admin login persists across deployments.
                   </p>
                 )}
 
                 <form onSubmit={handleLocalPasscodeSubmit} className="mt-5 space-y-3.5">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                      {localAdminConfigured === false ? 'Create Admin Passcode' : 'Admin Passcode'}
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Admin ID
                     </label>
                     <input
-                      type="password"
+                      type="text"
                       required
-                      minLength={4}
+                      minLength={2}
                       maxLength={64}
-                      placeholder="Enter at least 4 characters..."
-                      value={passcodeInput}
-                      onChange={(e) => setPasscodeInput(e.target.value)}
+                      autoComplete="username"
+                      placeholder="e.g. admin"
+                      value={adminIdInput}
+                      onChange={(e) => setAdminIdInput(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
                     />
                   </div>
 
-                  {localAdminConfigured === false && (
-                    <div>
-                      <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                        Confirm Passcode
-                      </label>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      {localAdminConfigured === false ? 'Create Passcode' : 'Admin Passcode'}
+                    </label>
+                    <div className="relative">
                       <input
-                        type="password"
+                        type={showPasscode ? 'text' : 'password'}
                         required
                         minLength={4}
                         maxLength={64}
+                        autoComplete={
+                          localAdminConfigured === false ? 'new-password' : 'current-password'
+                        }
+                        placeholder="Enter passcode (min 4 chars)..."
+                        value={passcodeInput}
+                        onChange={(e) => setPasscodeInput(e.target.value)}
+                        className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPasscode((prev) => !prev)}
+                        aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      >
+                        {showPasscode ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {localAdminConfigured === false && (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Confirm Passcode
+                      </label>
+                      <input
+                        type={showPasscode ? 'text' : 'password'}
+                        required
+                        minLength={4}
+                        maxLength={64}
+                        autoComplete="new-password"
                         placeholder="Re-enter passcode..."
                         value={confirmPasscodeInput}
                         onChange={(e) => setConfirmPasscodeInput(e.target.value)}
@@ -1197,13 +1348,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="submit"
                     disabled={passcodeBusy}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
                   >
                     {passcodeBusy
                       ? 'Opening Dashboard...'
                       : localAdminConfigured === false
-                      ? 'Set Passcode & Open Admin Dashboard'
-                      : 'Open Admin Dashboard'}
+                      ? 'Save ID & Open Admin Panel'
+                      : 'Sign In to Admin Panel'}
                   </button>
                 </form>
               </div>
@@ -1245,13 +1396,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       : 'Student Results (Final)';
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200 shrink-0">
-        <div className="h-16 px-6 flex items-center border-b border-slate-200">
-          <span className="text-lg font-bold tracking-tight text-[#064E4B]">
-            ExamDesk
-          </span>
+      <aside className="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200 sticky top-0 h-screen shrink-0">
+        <div className="h-16 px-6 flex items-center gap-2.5 border-b border-slate-200">
+          <div className="w-8 h-8 rounded-lg bg-[#064E4B] text-white flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-4 h-4" />
+          </div>
+          <div>
+            <span className="text-base font-bold tracking-tight text-[#064E4B] block leading-none">
+              ExamDesk
+            </span>
+            <span className="text-[10px] font-medium text-slate-400">Admin Panel</span>
+          </div>
         </div>
 
         <nav className="flex-1 p-4 space-y-1">
@@ -1354,17 +1511,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
         </nav>
 
-        <div className="p-4 border-t border-slate-200">
-          <div className="text-xs font-semibold text-slate-900 truncate">
-            {user?.displayName || 'Local Network Admin'}
-          </div>
-          <div className="text-xs text-slate-500 truncate mb-3">
-            {user?.email || 'No-Gmail Local Session'}
+        <div className="p-4 border-t border-slate-200 bg-slate-50/60">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-8 h-8 rounded-full bg-teal-100 text-[#064E4B] flex items-center justify-center text-xs font-bold uppercase shrink-0">
+              {(user?.displayName || loggedInAdminId || 'A').slice(0, 2)}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-slate-900 truncate">
+                {user?.displayName || `Admin ID: ${loggedInAdminId}`}
+              </div>
+              <div className="text-[11px] text-slate-500 truncate">
+                {user?.email || 'Secure Local Session'}
+              </div>
+            </div>
           </div>
           <button
             type="button"
             onClick={handleSignOut}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             Sign Out
@@ -1442,8 +1606,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* Main Content Viewport */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0">
+      <div className="flex-1 flex flex-col min-w-0 w-full">
+        <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -1462,7 +1626,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {localToken && (
+              <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#064E4B]" />
+                {loggedInAdminId}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => refreshDashboard(localToken, user)}
@@ -1481,16 +1651,46 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   setEditingExam(null);
                   setActiveTab('create');
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <FilePlus2 className="w-4 h-4" />
-                New Exam (PDF / Excel)
+                <span className="hidden sm:inline">New Exam (PDF / Excel)</span>
+                <span className="sm:hidden">New Exam</span>
               </button>
             )}
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+        {/* Mobile / Tablet Quick Tab Strip */}
+        <div className="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
+          {(
+            [
+              { id: 'exams', label: `Exams (${exams.length})` },
+              { id: 'create', label: 'Create' },
+              { id: 'process', label: `Process (${sessions.length})` },
+              { id: 'results', label: `Results (${submissions.length})` },
+              { id: 'trainees', label: `Trainees (${trainees.length})` },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => {
+                setEditingExam(null);
+                setActiveTab(t.id);
+              }}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                activeTab === t.id
+                  ? 'bg-[#064E4B] text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
           {actionError && (
             <div className="mb-5 bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
               <span>{actionError}</span>
@@ -1527,17 +1727,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white border border-slate-200 rounded-xl p-5">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={() => setExamStatusFilter('all')}
+                  className="text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 sm:p-5 transition-colors cursor-pointer"
+                >
                   <div className="text-xs font-medium text-slate-500">Total Exams</div>
                   <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
                     {kpis.totalExams}
                   </div>
-                </div>
+                  <div className="text-[11px] text-slate-500 mt-1">
+                    <span className="text-emerald-700 font-semibold">{kpis.publishedCount} Active</span>
+                    {' · '}
+                    <span className="text-amber-700 font-semibold">
+                      {kpis.totalExams - kpis.publishedCount} Deactive
+                    </span>
+                  </div>
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('process')}
-                  className="text-left bg-white border border-slate-200 hover:border-amber-300 rounded-xl p-5 transition-colors cursor-pointer"
+                  className="text-left bg-white border border-slate-200 hover:border-amber-300 rounded-xl p-4 sm:p-5 transition-colors cursor-pointer"
                 >
                   <div className="text-xs font-medium text-slate-500 flex items-center justify-between">
                     <span>In Process (Live)</span>
@@ -1546,24 +1757,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="text-2xl font-bold font-mono tabular-nums text-amber-700 mt-1">
                     {sessions.length}
                   </div>
+                  <div className="text-[11px] text-slate-500 mt-1">Live student sessions</div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('results')}
-                  className="text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-5 transition-colors cursor-pointer"
+                  className="text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 sm:p-5 transition-colors cursor-pointer"
                 >
                   <div className="text-xs font-medium text-slate-500">Final Results</div>
                   <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
                     {kpis.totalSubmissions}
                   </div>
+                  <div className="text-[11px] text-slate-500 mt-1">Submitted answers</div>
                 </button>
-                <div className="bg-white border border-slate-200 rounded-xl p-5">
+                <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
                   <div className="text-xs font-medium text-slate-500">Average Score</div>
                   <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
                     {kpis.avgPct}%
-                    <span className="text-xs font-sans font-normal text-slate-500 ml-2">
-                      {kpis.passRate}% pass
-                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-1">
+                    {kpis.passRate}% pass rate
                   </div>
                 </div>
               </div>
@@ -1607,8 +1820,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {(
                       [
                         { id: 'all', label: 'All' },
-                        { id: 'published', label: 'Published' },
-                        { id: 'paused', label: 'Paused' },
+                        { id: 'published', label: 'Active' },
+                        { id: 'paused', label: 'Deactive' },
                       ] as const
                     ).map((f) => (
                       <button
@@ -1692,14 +1905,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             </button>
                           </div>
                         ) : (
-                          <>
+                          <div className="flex flex-wrap items-center gap-2">
                             <button
                               type="button"
+                              disabled={bulkBusyExams}
+                              onClick={() => handleBulkSetExamsPublished(true)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <PlayCircle className="w-3.5 h-3.5" />
+                              Activate
+                            </button>
+                            <button
+                              type="button"
+                              disabled={bulkBusyExams}
+                              onClick={() => handleBulkSetExamsPublished(false)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <PauseCircle className="w-3.5 h-3.5" />
+                              Deactivate
+                            </button>
+                            <button
+                              type="button"
+                              disabled={bulkBusyExams}
                               onClick={() => setConfirmBulkDeleteExams(true)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-md transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-md transition-colors cursor-pointer disabled:opacity-50"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
-                              Delete Selected ({selectedExamIds.size})
+                              Delete ({selectedExamIds.size})
                             </button>
                             <button
                               type="button"
@@ -1711,7 +1943,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             >
                               Clear
                             </button>
-                          </>
+                          </div>
                         )}
                       </div>
                     )}
@@ -1787,18 +2019,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               />
                             )}
                             <div className="min-w-0 flex-1">
-                              <h3 className="text-sm sm:text-base font-semibold text-slate-900 truncate">
-                                {exam.title}
-                              </h3>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <h3 className="text-sm sm:text-base font-semibold text-slate-900 break-words">
+                                  {exam.title}
+                                </h3>
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${
+                                    exam.isPublished
+                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                                  }`}
+                                >
+                                  <span
+                                    className={`w-1.5 h-1.5 rounded-full ${
+                                      exam.isPublished ? 'bg-emerald-600' : 'bg-amber-500'
+                                    }`}
+                                  />
+                                  {exam.isPublished ? 'Active' : 'Deactive'}
+                                </span>
+                              </div>
                             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
-                              <span
-                                className={`font-semibold ${
-                                  exam.isPublished ? 'text-emerald-700' : 'text-amber-700'
-                                }`}
-                              >
-                                {exam.isPublished ? 'Published' : 'Paused'}
-                              </span>
-                              <span aria-hidden="true">·</span>
                               <span>{exam.subject || 'General'}</span>
                               <span aria-hidden="true">·</span>
                               <span>{exam.questionCount} questions</span>
@@ -1857,15 +2097,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               <>
                                 <button
                                   type="button"
+                                  disabled={togglingExamId === exam.id}
                                   onClick={() => handleTogglePublish(exam)}
-                                  title={exam.isPublished ? 'Pause exam link' : 'Publish exam link'}
-                                  className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                                  title={
+                                    exam.isPublished
+                                      ? 'Deactivate exam (hide from students)'
+                                      : 'Activate exam (make live for students)'
+                                  }
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50 ${
+                                    exam.isPublished
+                                      ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                  }`}
                                 >
-                                  {exam.isPublished ? (
-                                    <PauseCircle className="w-4 h-4" />
-                                  ) : (
-                                    <PlayCircle className="w-4 h-4 text-emerald-700" />
-                                  )}
+                                  <Power className="w-3.5 h-3.5" />
+                                  {togglingExamId === exam.id
+                                    ? 'Updating...'
+                                    : exam.isPublished
+                                    ? 'Deactivate'
+                                    : 'Activate'}
                                 </button>
 
                                 <button
