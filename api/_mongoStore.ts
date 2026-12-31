@@ -90,14 +90,6 @@ export interface MongoAdminAuthRecord {
   claimedAtMs: number;
 }
 
-export interface MongoSeedPayload {
-  exams: MongoExamRecord[];
-  trainees: MongoTraineeRecord[];
-  sessions: MongoSessionRecord[];
-  submissions: MongoSubmissionRecord[];
-  adminAuth: MongoAdminAuthRecord | null;
-}
-
 interface TraineeDoc extends MongoTraineeRecord {
   emailLower?: string;
 }
@@ -192,10 +184,10 @@ function collections(db: Db): {
 }
 
 /**
- * Ensures indexes exist and seeds built-in datasets + existing local files once per runtime.
- * Uses $setOnInsert so existing edits in MongoDB are preserved.
+ * Ensures MongoDB collections and indexes exist once per runtime.
+ * All runtime data lives strictly in MongoDB (no static seed fallback).
  */
-export async function ensureMongoReady(getSeedPayload: () => MongoSeedPayload): Promise<void> {
+export async function ensureMongoReady(): Promise<void> {
   if (!isMongoEnabled()) return;
 
   if (!globalThis.__examdeskMongoReadyPromise) {
@@ -222,114 +214,6 @@ export async function ensureMongoReady(getSeedPayload: () => MongoSeedPayload): 
         cols.submissions.createIndex({ submittedAtMs: -1 }),
         cols.config.createIndex({ key: 1 }, { unique: true }),
       ]);
-
-      const seed = getSeedPayload();
-
-      if (seed.exams.length > 0) {
-        await cols.exams.bulkWrite(
-          seed.exams.map((exam) => ({
-            updateOne: {
-              filter: { id: exam.id },
-              update: {
-                $setOnInsert: {
-                  ...exam,
-                  category: exam.category || 'Computer',
-                  questions: exam.questions.map((q) => ({ ...q })),
-                },
-              },
-              upsert: true,
-            },
-          })),
-          { ordered: false }
-        );
-        await cols.exams.updateMany(
-          { $or: [{ category: { $exists: false } }, { category: '' }] },
-          { $set: { category: 'Computer' } }
-        );
-
-        const questionOps = seed.exams.flatMap((exam) =>
-          exam.questions.map((q, idx) => ({
-            updateOne: {
-              filter: { examId: exam.id, id: q.id },
-              update: {
-                $setOnInsert: {
-                  id: q.id,
-                  examId: exam.id,
-                  examTitle: exam.title,
-                  category: exam.category || 'Computer',
-                  subject: exam.subject || 'General Module',
-                  order: idx + 1,
-                  text: q.text,
-                  options: [...q.options],
-                  correctIndex: q.correctIndex,
-                },
-              },
-              upsert: true,
-            },
-          }))
-        );
-        if (questionOps.length > 0) {
-          await cols.questions.bulkWrite(questionOps, { ordered: false });
-        }
-      }
-
-      if (seed.trainees.length > 0) {
-        await cols.trainees.bulkWrite(
-          seed.trainees.map((t) => ({
-            updateOne: {
-              filter: { id: t.id },
-              update: {
-                $setOnInsert: {
-                  ...t,
-                  emailLower: t.email.trim().toLowerCase(),
-                },
-              },
-              upsert: true,
-            },
-          })),
-          { ordered: false }
-        );
-      }
-
-      if (seed.submissions.length > 0) {
-        await cols.submissions.bulkWrite(
-          seed.submissions.map((sub) => ({
-            updateOne: {
-              filter: { id: sub.id },
-              update: { $setOnInsert: { ...sub } },
-              upsert: true,
-            },
-          })),
-          { ordered: false }
-        );
-      }
-
-      if (seed.sessions.length > 0) {
-        await cols.sessions.bulkWrite(
-          seed.sessions.map((sess) => ({
-            updateOne: {
-              filter: { sessionKey: sess.sessionKey },
-              update: { $setOnInsert: { ...sess } },
-              upsert: true,
-            },
-          })),
-          { ordered: false }
-        );
-      }
-
-      if (seed.adminAuth) {
-        await cols.config.updateOne(
-          { key: 'admin_auth' },
-          {
-            $setOnInsert: {
-              key: 'admin_auth',
-              value: { ...seed.adminAuth },
-              updatedAtMs: seed.adminAuth.claimedAtMs || Date.now(),
-            },
-          },
-          { upsert: true }
-        );
-      }
     })().catch((err) => {
       globalThis.__examdeskMongoReadyPromise = undefined;
       throw err;

@@ -154,30 +154,13 @@ async function startServer() {
   app.listen(PORT, '0.0.0.0', () => {
     const lanIps = getLanIpv4Addresses();
     console.log('\n============================================================');
-    console.log('  ExamDesk Local CBT Server is LIVE (No Gmail Needed)');
+    console.log('  ExamDesk CBT Server is LIVE (MongoDB Atlas Backed)');
     console.log('============================================================');
-    console.log(`  This PC Admin:   http://localhost:${PORT}/`);
+    console.log(`  This PC Portal:  http://localhost:${PORT}/`);
     console.log(`  Trainee Portal:  http://localhost:${PORT}/trainee`);
-    console.log(`  Module 1 Exam:   http://localhost:${PORT}/?exam=question-bank`);
-    console.log(`  Module 2 Exam:   http://localhost:${PORT}/?exam=excel-and-word`);
-    console.log(`  Module 3 Exam:   http://localhost:${PORT}/?exam=email-etiquette-part-1`);
-    console.log(`  Module 4 Exam:   http://localhost:${PORT}/?exam=email-etiquette-part-2`);
-    console.log(`  Module 5 Exam:   http://localhost:${PORT}/?exam=additional-question-part-1`);
-    console.log(`  Module 6 Exam:   http://localhost:${PORT}/?exam=additional-question-part-2`);
-    console.log(`  Module 7 Exam:   http://localhost:${PORT}/?exam=additional-question-part-3`);
-    console.log(`  Module 8 Exam:   http://localhost:${PORT}/?exam=computer-objective-part-1`);
-    console.log(`  Module 9 Exam:   http://localhost:${PORT}/?exam=computer-objective-part-2`);
     for (const ip of lanIps) {
+      console.log(`  Wi-Fi Portal:    http://${ip}:${PORT}/`);
       console.log(`  Wi-Fi Trainee:   http://${ip}:${PORT}/trainee`);
-      console.log(`  Wi-Fi Module 1:  http://${ip}:${PORT}/?exam=question-bank`);
-      console.log(`  Wi-Fi Module 2:  http://${ip}:${PORT}/?exam=excel-and-word`);
-      console.log(`  Wi-Fi Module 3:  http://${ip}:${PORT}/?exam=email-etiquette-part-1`);
-      console.log(`  Wi-Fi Module 4:  http://${ip}:${PORT}/?exam=email-etiquette-part-2`);
-      console.log(`  Wi-Fi Module 5:  http://${ip}:${PORT}/?exam=additional-question-part-1`);
-      console.log(`  Wi-Fi Module 6:  http://${ip}:${PORT}/?exam=additional-question-part-2`);
-      console.log(`  Wi-Fi Module 7:  http://${ip}:${PORT}/?exam=additional-question-part-3`);
-      console.log(`  Wi-Fi Module 8:  http://${ip}:${PORT}/?exam=computer-objective-part-1`);
-      console.log(`  Wi-Fi Module 9:  http://${ip}:${PORT}/?exam=computer-objective-part-2`);
     }
     console.log('============================================================\n');
   });

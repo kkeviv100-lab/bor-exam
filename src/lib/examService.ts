@@ -53,146 +53,6 @@ export async function safeParseJson<T = Record<string, unknown>>(res: Response):
   }
 }
 
-interface BundledExamMeta extends PublicExamSummary {
-  loadJson: () => Promise<{ title?: string; subject?: string; questions?: unknown[] }>;
-}
-
-const BUNDLED_EXAM_FALLBACKS: BundledExamMeta[] = [
-  {
-    id: 'computer-objective-part-2',
-    title: 'Question Bank - Computer Objective Questions (Part 2)',
-    subject: 'Module 9 - Computer Objective (Part 2)',
-    description:
-      'Random 100-MCQ CBT test drawn from Questions 421–840 of Computer Objective Questions Bank. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 90,
-    passingPercent: 40,
-    questionCount: 100,
-    createdAtMs: 1766100000000,
-    loadJson: () => import('../data/computer-objective-part-2-seed.json'),
-  },
-  {
-    id: 'computer-objective-part-1',
-    title: 'Question Bank - Computer Objective Questions (Part 1)',
-    subject: 'Module 8 - Computer Objective (Part 1)',
-    description:
-      'Random 100-MCQ CBT test drawn from Questions 1–420 of Computer Objective Questions Bank. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 90,
-    passingPercent: 40,
-    questionCount: 100,
-    createdAtMs: 1766000000000,
-    loadJson: () => import('../data/computer-objective-part-1-seed.json'),
-  },
-  {
-    id: 'additional-question-part-3',
-    title: 'Question Bank - Additional Question (Part 3)',
-    subject: 'Module 7 - Additional Question (Part 3)',
-    description:
-      'Separate objective CBT test — Part 3 (Questions 275–410) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    passingPercent: 40,
-    questionCount: 136,
-    createdAtMs: 1765900000000,
-    loadJson: () => import('../data/additional-question-part-3-seed.json'),
-  },
-  {
-    id: 'additional-question-part-2',
-    title: 'Question Bank - Additional Question (Part 2)',
-    subject: 'Module 6 - Additional Question (Part 2)',
-    description:
-      'Separate objective CBT test — Part 2 (Questions 138–274) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    passingPercent: 40,
-    questionCount: 137,
-    createdAtMs: 1765800000000,
-    loadJson: () => import('../data/additional-question-part-2-seed.json'),
-  },
-  {
-    id: 'additional-question-part-1',
-    title: 'Question Bank - Additional Question (Part 1)',
-    subject: 'Module 5 - Additional Question (Part 1)',
-    description:
-      'Separate objective CBT test — Part 1 (Questions 1–137) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    passingPercent: 40,
-    questionCount: 137,
-    createdAtMs: 1765700000000,
-    loadJson: () => import('../data/additional-question-part-1-seed.json'),
-  },
-  {
-    id: 'email-etiquette-part-2',
-    title: 'Question Bank - Email Etiquette and Best Practices (Part 2)',
-    subject: 'Module 4 - Email Etiquette (Part 2)',
-    description:
-      'Separate objective CBT test — Part 2 (Questions 162–322) of Question Bank - Email Etiquette and Best Practices. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    passingPercent: 40,
-    questionCount: 161,
-    createdAtMs: 1765600000000,
-    loadJson: () => import('../data/email-etiquette-part-2-seed.json'),
-  },
-  {
-    id: 'email-etiquette-part-1',
-    title: 'Question Bank - Email Etiquette and Best Practices (Part 1)',
-    subject: 'Module 3 - Email Etiquette (Part 1)',
-    description:
-      'Separate objective CBT test — Part 1 (Questions 1–161) of Question Bank - Email Etiquette and Best Practices. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    passingPercent: 40,
-    questionCount: 161,
-    createdAtMs: 1765500000000,
-    loadJson: () => import('../data/email-etiquette-part-1-seed.json'),
-  },
-  {
-    id: 'excel-and-word',
-    title: 'Question Bank - Excel and Word',
-    subject: 'Module 2 - Excel and Word',
-    description:
-      'Separate objective CBT test for Question Bank - Excel and Word (151 MCQs). Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    passingPercent: 40,
-    questionCount: 151,
-    createdAtMs: 1765400000000,
-    loadJson: () => import('../data/excel-and-word-seed.json'),
-  },
-  {
-    id: 'question-bank',
-    title: 'Question Bank - Additional Type Questions',
-    subject: 'Module 1 - Computer Fundamentals & MS Office',
-    description:
-      'Objective CBT test generated from Question Bank - Additional Type Questions PDF (104 MCQs). Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 90,
-    passingPercent: 40,
-    questionCount: 104,
-    createdAtMs: 1765300000000,
-    loadJson: () => import('../data/question-bank-seed.json'),
-  },
-];
-
-async function loadBundledFallbackExam(meta: BundledExamMeta): Promise<ExamDoc> {
-  const raw = await meta.loadJson();
-  const questions = (raw.questions ?? []) as MCQQuestion[];
-  return {
-    id: meta.id,
-    title: raw.title || meta.title,
-    category: meta.category || 'Computer',
-    subject: raw.subject || meta.subject,
-    description: meta.description,
-    ownerId: 'local_host',
-    ownerName: 'ExamDesk Local',
-    durationMinutes: meta.durationMinutes,
-    passingPercent: meta.passingPercent,
-    marksPerQuestion: 1,
-    negativeMarking: 0,
-    shuffleQuestions: false,
-    showResultBreakdown: true,
-    isPublished: true,
-    questionCount: questions.length,
-    questions,
-    createdAtMs: meta.createdAtMs,
-    updatedAtMs: meta.createdAtMs,
-  };
-}
-
 function generateShortId(prefix: string): string {
   const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
   const bytes = new Uint8Array(8);
@@ -319,13 +179,10 @@ export async function listPublicLocalExams(): Promise<PublicExamSummary[]> {
         return data.exams as PublicExamSummary[];
       }
     }
-  } catch {
-    // fallback below only when server is unreachable
+  } catch (err) {
+    console.error('[listPublicLocalExams] Failed to fetch exams from database:', err);
   }
-  return BUNDLED_EXAM_FALLBACKS.map(({ loadJson: _load, ...summary }) => ({
-    ...summary,
-    category: summary.category || 'Computer',
-  }));
+  return [];
 }
 
 export async function importSpreadsheetFile(file: File): Promise<SpreadsheetImportResult> {
@@ -897,11 +754,6 @@ export async function getExamById(examId: string): Promise<ExamDoc | null> {
     }
   } catch {
     // ignore and check fallback
-  }
-
-  const bundledMeta = BUNDLED_EXAM_FALLBACKS.find((b) => b.id === examId);
-  if (bundledMeta) {
-    return loadBundledFallbackExam(bundledMeta);
   }
 
   const path = `exams/${examId}`;

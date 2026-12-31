@@ -36,7 +36,6 @@ import {
   mongoSetAdminAuth,
   mongoUpsertExam,
   mongoUpsertSession,
-  type MongoSeedPayload,
 } from './_mongoStore.js';
 
 export const PORT = Number(process.env.PORT) || 3000;
@@ -59,50 +58,6 @@ const CWD_DATA_DIR = path.resolve(process.cwd(), 'data');
 const RELATIVE_DATA_DIR = path.resolve(MODULE_DIR, '../data');
 const DATA_DIR = fs.existsSync(CWD_DATA_DIR) ? CWD_DATA_DIR : RELATIVE_DATA_DIR;
 const WRITABLE_DATA_DIR = IS_VERCEL ? path.join(os.tmpdir(), 'examdesk-data') : DATA_DIR;
-
-const SEED_EXAM_PATH = path.resolve(DATA_DIR, 'question-bank-seed.json');
-const FALLBACK_SEED_PATH = path.resolve(process.cwd(), 'src/data/question-bank-seed.json');
-const EXCEL_WORD_SEED_PATH = path.resolve(DATA_DIR, 'excel-and-word-seed.json');
-const FALLBACK_EXCEL_WORD_SEED_PATH = path.resolve(
-  process.cwd(),
-  'src/data/excel-and-word-seed.json'
-);
-const EMAIL_P1_SEED_PATH = path.resolve(DATA_DIR, 'email-etiquette-part-1-seed.json');
-const FALLBACK_EMAIL_P1_SEED_PATH = path.resolve(
-  process.cwd(),
-  'src/data/email-etiquette-part-1-seed.json'
-);
-const EMAIL_P2_SEED_PATH = path.resolve(DATA_DIR, 'email-etiquette-part-2-seed.json');
-const FALLBACK_EMAIL_P2_SEED_PATH = path.resolve(
-  process.cwd(),
-  'src/data/email-etiquette-part-2-seed.json'
-);
-const ADDQ_P1_SEED_PATH = path.resolve(DATA_DIR, 'additional-question-part-1-seed.json');
-const FALLBACK_ADDQ_P1_SEED_PATH = path.resolve(
-  process.cwd(),
-  'src/data/additional-question-part-1-seed.json'
-);
-const ADDQ_P2_SEED_PATH = path.resolve(DATA_DIR, 'additional-question-part-2-seed.json');
-const FALLBACK_ADDQ_P2_SEED_PATH = path.resolve(
-  process.cwd(),
-  'src/data/additional-question-part-2-seed.json'
-);
-const ADDQ_P3_SEED_PATH = path.resolve(DATA_DIR, 'additional-question-part-3-seed.json');
-const FALLBACK_ADDQ_P3_SEED_PATH = path.resolve(
-  process.cwd(),
-  'src/data/additional-question-part-3-seed.json'
-);
-const COMP_OBJ_P1_SEED_PATH = path.resolve(DATA_DIR, 'computer-objective-part-1-seed.json');
-const FALLBACK_COMP_OBJ_P1_SEED_PATH = path.resolve(
-  process.cwd(),
-  'src/data/computer-objective-part-1-seed.json'
-);
-const COMP_OBJ_P2_SEED_PATH = path.resolve(DATA_DIR, 'computer-objective-part-2-seed.json');
-const FALLBACK_COMP_OBJ_P2_SEED_PATH = path.resolve(
-  process.cwd(),
-  'src/data/computer-objective-part-2-seed.json'
-);
-const TRAINEES_SEED_PATH = path.resolve(DATA_DIR, 'trainees-seed.json');
 
 const LOCAL_EXAMS_FILENAME = 'local-exams.json';
 const LOCAL_SUBMISSIONS_FILENAME = 'local-submissions.json';
@@ -256,37 +211,6 @@ async function writeRuntimeJson(filename: string, data: unknown, pretty = false)
   fs.renameSync(tmpPath, targetPath);
 }
 
-let seededTraineesCache: ServerTraineeRecord[] | null = null;
-
-function loadSeededTrainees(): ServerTraineeRecord[] {
-  if (seededTraineesCache !== null) return seededTraineesCache;
-  try {
-    if (!fs.existsSync(TRAINEES_SEED_PATH)) {
-      seededTraineesCache = [];
-      return seededTraineesCache;
-    }
-    const parsed = JSON.parse(fs.readFileSync(TRAINEES_SEED_PATH, 'utf8'));
-    if (!Array.isArray(parsed)) {
-      seededTraineesCache = [];
-      return seededTraineesCache;
-    }
-    seededTraineesCache = parsed
-      .filter((t) => t && typeof t.name === 'string' && typeof t.mobile === 'string')
-      .map((t) => ({
-        id: String(t.id ?? '').trim(),
-        name: String(t.name ?? '').trim(),
-        fatherName: String(t.fatherName ?? '').trim(),
-        email: String(t.email ?? '').trim(),
-        designation: String(t.designation ?? 'MEO').trim() || 'MEO',
-        mobile: normalizeTraineeMobile(String(t.mobile ?? '')),
-        isSeeded: true,
-      }));
-    return seededTraineesCache;
-  } catch {
-    return [];
-  }
-}
-
 async function readCustomTrainees(): Promise<ServerTraineeRecord[]> {
   try {
     const parsed = await readRuntimeJson<unknown>(LOCAL_TRAINEES_FILENAME, []);
@@ -317,17 +241,7 @@ async function loadAllTrainees(): Promise<ServerTraineeRecord[]> {
     await ensureStoreInitialized();
     return mongoListTrainees();
   }
-  const seeded = loadSeededTrainees();
-  const custom = await readCustomTrainees();
-  const seenIds = new Set(seeded.map((t) => t.id));
-  const merged = [...seeded];
-  for (const c of custom) {
-    if (!seenIds.has(c.id)) {
-      seenIds.add(c.id);
-      merged.push(c);
-    }
-  }
-  return merged;
+  return readCustomTrainees();
 }
 
 async function findTraineeByIdentifier(identifier: string): Promise<ServerTraineeRecord | null> {
@@ -592,182 +506,6 @@ async function requireAdminAuth(
   next();
 }
 
-interface SeededExamDefinition {
-  id: string;
-  primaryPath: string;
-  fallbackPath: string;
-  defaultTitle: string;
-  defaultSubject: string;
-  description: string;
-  durationMinutes: number;
-  createdAtMs: number;
-}
-
-const SEEDED_EXAM_DEFS: SeededExamDefinition[] = [
-  {
-    id: 'question-bank',
-    primaryPath: SEED_EXAM_PATH,
-    fallbackPath: FALLBACK_SEED_PATH,
-    defaultTitle: 'Question Bank - Additional Type Questions',
-    defaultSubject: 'Module 1 - Computer Fundamentals & MS Office',
-    description:
-      'Objective CBT test generated from Question Bank - Additional Type Questions PDF (104 MCQs). Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 90,
-    createdAtMs: 1765300000000,
-  },
-  {
-    id: 'excel-and-word',
-    primaryPath: EXCEL_WORD_SEED_PATH,
-    fallbackPath: FALLBACK_EXCEL_WORD_SEED_PATH,
-    defaultTitle: 'Question Bank - Excel and Word',
-    defaultSubject: 'Module 2 - Excel and Word',
-    description:
-      'Separate objective CBT test for Question Bank - Excel and Word (151 MCQs). Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    createdAtMs: 1765400000000,
-  },
-  {
-    id: 'email-etiquette-part-1',
-    primaryPath: EMAIL_P1_SEED_PATH,
-    fallbackPath: FALLBACK_EMAIL_P1_SEED_PATH,
-    defaultTitle: 'Question Bank - Email Etiquette and Best Practices (Part 1)',
-    defaultSubject: 'Module 3 - Email Etiquette (Part 1)',
-    description:
-      'Separate objective CBT test — Part 1 (Questions 1–161) of Question Bank - Email Etiquette and Best Practices. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    createdAtMs: 1765500000000,
-  },
-  {
-    id: 'email-etiquette-part-2',
-    primaryPath: EMAIL_P2_SEED_PATH,
-    fallbackPath: FALLBACK_EMAIL_P2_SEED_PATH,
-    defaultTitle: 'Question Bank - Email Etiquette and Best Practices (Part 2)',
-    defaultSubject: 'Module 4 - Email Etiquette (Part 2)',
-    description:
-      'Separate objective CBT test — Part 2 (Questions 162–322) of Question Bank - Email Etiquette and Best Practices. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    createdAtMs: 1765600000000,
-  },
-  {
-    id: 'additional-question-part-1',
-    primaryPath: ADDQ_P1_SEED_PATH,
-    fallbackPath: FALLBACK_ADDQ_P1_SEED_PATH,
-    defaultTitle: 'Question Bank - Additional Question (Part 1)',
-    defaultSubject: 'Module 5 - Additional Question (Part 1)',
-    description:
-      'Separate objective CBT test — Part 1 (Questions 1–137) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    createdAtMs: 1765700000000,
-  },
-  {
-    id: 'additional-question-part-2',
-    primaryPath: ADDQ_P2_SEED_PATH,
-    fallbackPath: FALLBACK_ADDQ_P2_SEED_PATH,
-    defaultTitle: 'Question Bank - Additional Question (Part 2)',
-    defaultSubject: 'Module 6 - Additional Question (Part 2)',
-    description:
-      'Separate objective CBT test — Part 2 (Questions 138–274) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    createdAtMs: 1765800000000,
-  },
-  {
-    id: 'additional-question-part-3',
-    primaryPath: ADDQ_P3_SEED_PATH,
-    fallbackPath: FALLBACK_ADDQ_P3_SEED_PATH,
-    defaultTitle: 'Question Bank - Additional Question (Part 3)',
-    defaultSubject: 'Module 7 - Additional Question (Part 3)',
-    description:
-      'Separate objective CBT test — Part 3 (Questions 275–410) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 120,
-    createdAtMs: 1765900000000,
-  },
-  {
-    id: 'computer-objective-part-1',
-    primaryPath: COMP_OBJ_P1_SEED_PATH,
-    fallbackPath: FALLBACK_COMP_OBJ_P1_SEED_PATH,
-    defaultTitle: 'Question Bank - Computer Objective Questions (Part 1)',
-    defaultSubject: 'Module 8 - Computer Objective (Part 1)',
-    description:
-      'Random 100-MCQ CBT test drawn from Questions 1–420 of Computer Objective Questions Bank. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 90,
-    createdAtMs: 1766000000000,
-  },
-  {
-    id: 'computer-objective-part-2',
-    primaryPath: COMP_OBJ_P2_SEED_PATH,
-    fallbackPath: FALLBACK_COMP_OBJ_P2_SEED_PATH,
-    defaultTitle: 'Question Bank - Computer Objective Questions (Part 2)',
-    defaultSubject: 'Module 9 - Computer Objective (Part 2)',
-    description:
-      'Random 100-MCQ CBT test drawn from Questions 421–840 of Computer Objective Questions Bank. Select one option per question and click Save & Next to record your answer.',
-    durationMinutes: 90,
-    createdAtMs: 1766100000000,
-  },
-];
-
-const seededExamCache = new Map<string, LocalExamRecord | null>();
-
-function loadSeededExamByDef(def: SeededExamDefinition): LocalExamRecord | null {
-  if (seededExamCache.has(def.id)) {
-    return seededExamCache.get(def.id) ?? null;
-  }
-  const seedFile = fs.existsSync(def.primaryPath)
-    ? def.primaryPath
-    : fs.existsSync(def.fallbackPath)
-    ? def.fallbackPath
-    : null;
-  if (!seedFile) {
-    seededExamCache.set(def.id, null);
-    return null;
-  }
-  try {
-    const raw = JSON.parse(fs.readFileSync(seedFile, 'utf8'));
-    const questions: MCQQuestion[] = Array.isArray(raw.questions) ? raw.questions : [];
-    if (questions.length === 0) {
-      seededExamCache.set(def.id, null);
-      return null;
-    }
-    const exam: LocalExamRecord = {
-      id: def.id,
-      title: String(raw.title || def.defaultTitle).slice(0, 200),
-      category: 'Computer',
-      subject: String(raw.subject || def.defaultSubject).slice(0, 120),
-      description: def.description,
-      ownerId: 'local_host',
-      ownerName: 'ExamDesk Local',
-      durationMinutes: def.durationMinutes,
-      passingPercent: 40,
-      marksPerQuestion: 1,
-      negativeMarking: 0,
-      shuffleQuestions: false,
-      showResultBreakdown: true,
-      isPublished: true,
-      questionCount: questions.length,
-      questions,
-      createdAtMs: def.createdAtMs,
-      updatedAtMs: def.createdAtMs,
-    };
-    seededExamCache.set(def.id, exam);
-    return exam;
-  } catch (err) {
-    console.error(`[seed-exam load error: ${def.id}]`, err);
-    return null;
-  }
-}
-
-function loadSeededExam(): LocalExamRecord | null {
-  return loadSeededExamByDef(SEEDED_EXAM_DEFS[0]);
-}
-
-function loadAllSeededExams(): LocalExamRecord[] {
-  const loaded: LocalExamRecord[] = [];
-  for (const def of SEEDED_EXAM_DEFS) {
-    const exam = loadSeededExamByDef(def);
-    if (exam) loaded.push(exam);
-  }
-  return loaded;
-}
-
 async function readCustomLocalExams(): Promise<LocalExamRecord[]> {
   const parsed = await readRuntimeJson<unknown>(LOCAL_EXAMS_FILENAME, []);
   return Array.isArray(parsed) ? (parsed as LocalExamRecord[]) : [];
@@ -777,59 +515,9 @@ async function writeCustomLocalExams(items: LocalExamRecord[]): Promise<void> {
   await writeRuntimeJson(LOCAL_EXAMS_FILENAME, items, true);
 }
 
-function buildMongoSeedPayload(): MongoSeedPayload {
-  const seededExams = loadAllSeededExams();
-  const rawCustomExams = readLocalFileJsonSync<unknown>(LOCAL_EXAMS_FILENAME, []);
-  const customExams = Array.isArray(rawCustomExams) ? (rawCustomExams as LocalExamRecord[]) : [];
-  const examById = new Map<string, LocalExamRecord>();
-  for (const s of seededExams) examById.set(s.id, s);
-  for (const c of customExams) {
-    if (c && typeof c.id === 'string') examById.set(c.id, c);
-  }
-
-  const seededTrainees = loadSeededTrainees();
-  const rawCustomTrainees = readLocalFileJsonSync<unknown>(LOCAL_TRAINEES_FILENAME, []);
-  const customTrainees: ServerTraineeRecord[] = Array.isArray(rawCustomTrainees)
-    ? rawCustomTrainees
-        .filter((t) => t && typeof t.id === 'string' && typeof t.name === 'string')
-        .map((t) => ({
-          id: String(t.id).trim(),
-          name: String(t.name).trim(),
-          fatherName: String(t.fatherName ?? '').trim(),
-          email: String(t.email ?? '').trim(),
-          designation: String(t.designation ?? 'MEO').trim() || 'MEO',
-          mobile: normalizeTraineeMobile(String(t.mobile ?? '')),
-          isSeeded: false,
-        }))
-    : [];
-  const traineeById = new Map<string, ServerTraineeRecord>();
-  for (const t of seededTrainees) traineeById.set(t.id, t);
-  for (const c of customTrainees) traineeById.set(c.id, c);
-
-  const rawSubs = readLocalFileJsonSync<unknown>(LOCAL_SUBMISSIONS_FILENAME, []);
-  const submissions = Array.isArray(rawSubs) ? (rawSubs as LocalSubmissionRecord[]) : [];
-
-  const rawSessions = readLocalFileJsonSync<unknown>(LOCAL_SESSIONS_FILENAME, []);
-  const sessions = Array.isArray(rawSessions) ? (rawSessions as LocalExamSessionRecord[]) : [];
-
-  const rawAuth = readLocalFileJsonSync<AdminAuthFile | null>(ADMIN_AUTH_FILENAME, null);
-  const adminAuth =
-    rawAuth && typeof rawAuth.salt === 'string' && typeof rawAuth.hash === 'string'
-      ? rawAuth
-      : null;
-
-  return {
-    exams: Array.from(examById.values()),
-    trainees: Array.from(traineeById.values()),
-    sessions,
-    submissions,
-    adminAuth,
-  };
-}
-
 async function ensureStoreInitialized(): Promise<void> {
   if (isMongoEnabled()) {
-    await ensureMongoReady(buildMongoSeedPayload);
+    await ensureMongoReady();
   }
 }
 
@@ -860,9 +548,7 @@ async function getAllLocalExams(summaryOnly = false): Promise<LocalExamRecord[]>
     return mongoListExams(summaryOnly);
   }
   const custom = await readCustomLocalExams();
-  const customIds = new Set(custom.map((e) => e.id));
-  const seededMissing = loadAllSeededExams().filter((s) => !customIds.has(s.id));
-  const combined = [...custom, ...seededMissing].map((exam) => ({
+  const combined = custom.map((exam) => ({
     ...exam,
     category: exam.category || 'Computer',
   }));
@@ -884,10 +570,6 @@ async function findLocalExamById(examId: string): Promise<LocalExamRecord | null
   const custom = await readCustomLocalExams();
   const foundCustom = custom.find((e) => e.id === examId);
   if (foundCustom) return { ...foundCustom, category: foundCustom.category || 'Computer' };
-  const def = SEEDED_EXAM_DEFS.find((d) => d.id === examId);
-  if (def) {
-    return loadSeededExamByDef(def);
-  }
   return null;
 }
 
@@ -1944,13 +1626,10 @@ export function createApiApp(): express.Express {
   });
 
   app.get('/api/sample-pdf-status', (_req, res) => {
-    const exists =
-      fs.existsSync(SAMPLE_PDF_PATH) ||
-      fs.existsSync(SEED_EXAM_PATH) ||
-      fs.existsSync(FALLBACK_SEED_PATH);
+    const exists = fs.existsSync(SAMPLE_PDF_PATH);
     res.json({
       available: exists,
-      seededExamId: loadSeededExam() ? 'question-bank' : null,
+      seededExamId: null,
       fileName: 'Question Bank - Additional Type Questions.pdf',
     });
   });
@@ -2751,10 +2430,6 @@ export function createApiApp(): express.Express {
     if (!ID_REGEX.test(id)) {
       return res.status(400).json({ error: 'Invalid trainee ID.' });
     }
-    const seeded = loadSeededTrainees();
-    if (seeded.some((t) => t.id === id)) {
-      return res.status(400).json({ error: 'Built-in trainee roster entries cannot be deleted.' });
-    }
     if (isMongoEnabled()) {
       await ensureStoreInitialized();
       const deleted = await mongoDeleteTrainee(id);
@@ -2803,17 +2478,6 @@ export function createApiApp(): express.Express {
 
   app.post('/api/extract-sample', async (_req, res) => {
     try {
-      const seedFile = fs.existsSync(SEED_EXAM_PATH)
-        ? SEED_EXAM_PATH
-        : fs.existsSync(FALLBACK_SEED_PATH)
-        ? FALLBACK_SEED_PATH
-        : null;
-      if (seedFile) {
-        const cached = JSON.parse(fs.readFileSync(seedFile, 'utf8'));
-        if (Array.isArray(cached.questions) && cached.questions.length > 0) {
-          return res.json(cached);
-        }
-      }
       if (!fs.existsSync(SAMPLE_PDF_PATH)) {
         return res.status(404).json({ error: 'Sample PDF file is not available.' });
       }
