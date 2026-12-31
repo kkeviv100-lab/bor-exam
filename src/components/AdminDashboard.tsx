@@ -1000,35 +1000,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const featuredExamId = publicExams[0]?.id ?? 'question-bank';
 
     return (
-      <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 flex flex-col">
-        <header className="bg-[#064E4B] text-white sticky top-0 z-30 shadow-xs">
-          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+      <div className="min-h-screen w-full overflow-x-hidden bg-slate-100 flex flex-col">
+        {/* Top Navigation */}
+        <header className="bg-[#064E4B] text-white sticky top-0 z-30 border-b border-white/10">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-white" />
+              <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5 text-white" />
               </div>
               <div className="min-w-0">
                 <span className="text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap block leading-none">
                   ExamDesk CBT
                 </span>
-                <span className="text-[11px] text-teal-100/90 hidden sm:block mt-0.5">
-                  Objective Assessment &amp; Admin Control
+                <span className="text-[11px] text-teal-100/85 hidden sm:block mt-0.5">
+                  Online Objective Assessment Portal
                 </span>
               </div>
             </div>
 
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-teal-100">
-              <a href="#student-entry" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
-                Module Exams
+            <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-teal-100">
+              <a href="#exam-catalog" className="hover:text-white transition-colors whitespace-nowrap">
+                All Modules ({publicExams.length})
               </a>
               <button
                 type="button"
                 onClick={onOpenTraineePortal}
-                className="hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hover:text-white transition-colors whitespace-nowrap cursor-pointer"
               >
                 Trainee Portal
               </button>
-              <a href="#admin-login" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
+              <a href="#admin-login" className="hover:text-white transition-colors whitespace-nowrap">
                 Admin Login
               </a>
             </nav>
@@ -1037,228 +1038,122 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={onOpenTraineePortal}
-                className="hidden sm:inline-flex md:hidden items-center px-3 py-2 text-xs font-medium text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                className="px-3 py-2 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
                 Trainee Login
               </button>
               <button
                 type="button"
                 onClick={() => onOpenExam(featuredExamId)}
-                className="px-3.5 sm:px-4 py-2 text-xs font-semibold text-[#064E4B] bg-white hover:bg-teal-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="hidden sm:inline-flex px-3.5 py-2 text-xs font-semibold text-[#064E4B] bg-white hover:bg-teal-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
-                Start CBT Exam
+                Start Test
               </button>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* Left: Module-wise Direct Student Exams (Zero Login, Zero Gmail) */}
-            <div
-              id="student-entry"
-              className="lg:col-span-7 min-w-0 w-full bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-xs flex flex-col"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#064E4B]">
-                    <Wifi className="w-3.5 h-3.5 shrink-0" />
-                    <span>Same Wi-Fi / LAN · No Gmail Required</span>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 tabular-nums">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                    {publicExams.length} Active Exam{publicExams.length === 1 ? '' : 's'}
-                  </span>
+        {/* Hero Section + Admin Sign-In */}
+        <section className="bg-gradient-to-br from-[#064E4B] via-[#075E5A] to-[#0A3A38] text-white border-b border-teal-900/40">
+          <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              {/* Left Hero Copy + Trainee Entry */}
+              <div className="lg:col-span-7 min-w-0 space-y-5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-teal-50">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                  <span>{publicExams.length} Active CBT Exam Modules Live</span>
                 </div>
 
-                <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-slate-900 leading-tight">
-                  Question Module CBT Exams
+                <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                  Computer &amp; Office Skills Objective Examination Portal
                 </h1>
-                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Select an active Question Module below (or open its direct URL on any device), enter your details, and begin the timed exam immediately.
+
+                <p className="text-sm sm:text-base text-teal-100/90 max-w-2xl leading-relaxed">
+                  Registered trainees can sign in with their Email or Mobile Number to track progress and resume exams anytime, or start any active module directly below.
                 </p>
 
-                {/* Dedicated Trainee Portal Banner (/trainee) */}
-                <div className="mt-4 bg-teal-50/80 border border-teal-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#064E4B]">
-                      <Users className="w-3.5 h-3.5 shrink-0" />
-                      <span>Registered Trainee Login Portal (Email / Mobile No)</span>
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={onOpenTraineePortal}
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-bold text-[#064E4B] bg-white hover:bg-teal-50 rounded-xl shadow-sm transition-colors cursor-pointer"
+                  >
+                    <Users className="w-4 h-4" />
+                    Registered Trainee Login
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <a
+                    href="#exam-catalog"
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/25 rounded-xl transition-colors"
+                  >
+                    Browse All Exams
+                  </a>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 pt-2 max-w-xl">
+                  <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+                    <div className="text-lg sm:text-xl font-bold font-mono tabular-nums">
+                      {publicExams.length}
                     </div>
-                    <p className="text-[11px] text-slate-600 mt-0.5 font-mono truncate">
-                      {traineePortalUrl}
-                    </p>
+                    <div className="text-[11px] text-teal-100/80">Active Modules</div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={copyTraineePortalUrl}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      {copiedTraineeUrl ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-700" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          Copy Link
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onOpenTraineePortal}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      Trainee Login
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                  <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+                    <div className="text-lg sm:text-xl font-bold">Auto-Save</div>
+                    <div className="text-[11px] text-teal-100/80">Resume Anytime</div>
+                  </div>
+                  <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+                    <div className="text-lg sm:text-xl font-bold">Instant</div>
+                    <div className="text-[11px] text-teal-100/80">Score &amp; Key</div>
                   </div>
                 </div>
 
-                {/* Compact Search + Module Filter */}
-                <div className="mt-4 flex flex-col sm:flex-row gap-2.5">
-                  <div className="relative flex-1 min-w-0">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <form
+                  onSubmit={handleJumpToExam}
+                  className="pt-2 max-w-xl"
+                >
+                  <label className="block text-xs font-medium text-teal-100 mb-1.5">
+                    Quick Join via Exam ID or Direct Link
+                  </label>
+                  <div className="flex items-center gap-2">
                     <input
                       type="text"
-                      placeholder="Search module or exam..."
-                      value={publicSearch}
-                      onChange={(e) => setPublicSearch(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                      placeholder="Paste Exam ID (e.g. computer-objective-part-1) or URL..."
+                      value={directCodeInput}
+                      onChange={(e) => setDirectCodeInput(e.target.value)}
+                      className="min-w-0 flex-1 px-3.5 py-2.5 text-xs sm:text-sm font-mono rounded-xl bg-white/95 text-slate-900 placeholder:text-slate-400 border border-white/40 focus:outline-none focus:ring-2 focus:ring-white/60"
                     />
-                  </div>
-                  {publicModules.length > 1 && (
-                    <select
-                      value={publicModuleFilter}
-                      onChange={(e) => setPublicModuleFilter(e.target.value)}
-                      className="sm:w-64 px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    <button
+                      type="submit"
+                      className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
-                      <option value="all">All Modules ({publicExams.length})</option>
-                      {publicModules.map((mod) => (
-                        <option key={mod} value={mod}>
-                          {mod}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </div>
-
-                {/* Separate Exam Cards per Question Module */}
-                <div className="mt-4 space-y-3 max-h-[460px] overflow-y-auto pr-1">
-                  {filteredPublicExams.length === 0 ? (
-                    <div className="p-8 text-center text-xs sm:text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl">
-                      No active exams match your filter.
-                    </div>
-                  ) : (
-                    filteredPublicExams.map((exam) => {
-                      const shareUrl = getShareableExamUrl(exam.id, primaryLanBase);
-                      return (
-                        <div
-                          key={exam.id}
-                          className="bg-slate-50/80 border border-slate-200 rounded-xl p-4 hover:border-teal-300 hover:bg-white transition-all min-w-0"
-                        >
-                          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                            <div className="min-w-0 flex-1">
-                              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#064E4B] mb-1 max-w-full">
-                                <Layers className="w-3 h-3 shrink-0" />
-                                <span className="truncate">{exam.subject || 'General Module'}</span>
-                              </div>
-                              <h2 className="text-sm sm:text-base font-bold text-slate-900 leading-snug break-words">
-                                {exam.title}
-                              </h2>
-                              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
-                                <span>{exam.questionCount} MCQs</span>
-                                <span aria-hidden="true">·</span>
-                                <span>{exam.durationMinutes} min timer</span>
-                                <span aria-hidden="true">·</span>
-                                <span>Pass {exam.passingPercent}%</span>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => copyUrl(exam.id)}
-                                title={`Copy ${shareUrl}`}
-                                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                              >
-                                {copiedId === exam.id ? (
-                                  <>
-                                    <Check className="w-3.5 h-3.5 text-emerald-700" />
-                                    Copied
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy className="w-3.5 h-3.5" />
-                                    Copy URL
-                                  </>
-                                )}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => onOpenExam(exam.id)}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                              >
-                                Start Exam
-                                <ArrowRight className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="mt-2.5 w-full overflow-hidden text-[11px] font-mono text-slate-500 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 truncate">
-                            {shareUrl}
-                          </div>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
+                      Open
+                    </button>
+                  </div>
+                </form>
               </div>
 
-              <form onSubmit={handleJumpToExam} className="mt-5 pt-5 border-t border-slate-200">
-                <label className="block text-xs font-medium text-slate-700 mb-2">
-                  Open by Direct Exam ID or URL
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    placeholder="e.g. ex_a1b2c3d4 or full exam URL"
-                    value={directCodeInput}
-                    onChange={(e) => setDirectCodeInput(e.target.value)}
-                    className="min-w-0 flex-1 px-3 py-2 text-xs sm:text-sm font-mono border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    Open
-                  </button>
+              {/* Right Admin Control Card */}
+              <div
+                id="admin-login"
+                className="lg:col-span-5 min-w-0 w-full bg-white text-slate-900 border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-xl"
+              >
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50 text-[#064E4B] text-xs font-semibold">
+                    <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                    <span>Admin Control Panel</span>
+                  </div>
+                  <span className="text-[11px] font-medium text-slate-400">Authorized Access</span>
                 </div>
-              </form>
-            </div>
 
-            {/* Right: Admin ID + Passcode Login */}
-            <div
-              id="admin-login"
-              className="lg:col-span-5 min-w-0 w-full lg:sticky lg:top-20 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-xs flex flex-col justify-between"
-            >
-              <div>
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50 text-[#064E4B] text-xs font-semibold mb-3">
-                  <KeyRound className="w-3.5 h-3.5 shrink-0" />
-                  <span>Admin Control Panel</span>
-                </div>
                 <h2 className="text-xl font-bold text-slate-900">
                   {localAdminConfigured === false
                     ? 'Create Admin ID & Passcode'
-                    : 'Admin Dashboard Login'}
+                    : 'Admin Login'}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
                   {localAdminConfigured === false
-                    ? 'Set your Admin ID and Passcode once to create exams, activate/deactivate tests, and export results.'
-                    : 'Sign in with your Admin ID and Passcode to manage exams, activate/deactivate tests, and monitor results.'}
+                    ? 'Set your Admin ID and Passcode to manage exam modules, active status, and results.'
+                    : 'Enter your Admin ID and Passcode to manage exams and view live results.'}
                 </p>
 
                 {serverlessNoEnvPasscode && (
@@ -1283,7 +1178,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       placeholder="e.g. admin"
                       value={adminIdInput}
                       onChange={(e) => setAdminIdInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
                     />
                   </div>
 
@@ -1300,10 +1195,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         autoComplete={
                           localAdminConfigured === false ? 'new-password' : 'current-password'
                         }
-                        placeholder="Enter passcode (min 4 chars)..."
+                        placeholder="Enter passcode..."
                         value={passcodeInput}
                         onChange={(e) => setPasscodeInput(e.target.value)}
-                        className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                        className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
                       />
                       <button
                         type="button"
@@ -1334,13 +1229,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         placeholder="Re-enter passcode..."
                         value={confirmPasscodeInput}
                         onChange={(e) => setConfirmPasscodeInput(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                        className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
                       />
                     </div>
                   )}
 
                   {authError && (
-                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
                       {authError}
                     </p>
                   )}
@@ -1348,29 +1243,142 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="submit"
                     disabled={passcodeBusy}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] disabled:opacity-50 rounded-lg transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] disabled:opacity-50 rounded-xl transition-colors cursor-pointer"
                   >
                     {passcodeBusy
-                      ? 'Opening Dashboard...'
+                      ? 'Signing in...'
                       : localAdminConfigured === false
                       ? 'Save ID & Open Admin Panel'
                       : 'Sign In to Admin Panel'}
                   </button>
                 </form>
-              </div>
 
-              <div className="mt-6 pt-5 border-t border-slate-200">
-                <button
-                  type="button"
-                  disabled={signingInGoogle}
-                  onClick={handleGoogleSignIn}
-                  className="w-full px-3 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                >
-                  {signingInGoogle ? 'Signing in...' : 'Optional: Sign in with Google (Cloud Sync)'}
-                </button>
+                <div className="mt-4 pt-4 border-t border-slate-200">
+                  <button
+                    type="button"
+                    disabled={signingInGoogle}
+                    onClick={handleGoogleSignIn}
+                    className="w-full px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                  >
+                    {signingInGoogle ? 'Signing in...' : 'Optional: Sign in with Google (Cloud Sync)'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Full-Width Responsive Active Exams Catalog */}
+        <main
+          id="exam-catalog"
+          className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12"
+        >
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                Available Question Modules
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                Choose any active module below to begin your timed CBT test immediately.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
+              <div className="relative sm:w-64">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search exams..."
+                  value={publicSearch}
+                  onChange={(e) => setPublicSearch(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                />
+              </div>
+              {publicModules.length > 1 && (
+                <select
+                  value={publicModuleFilter}
+                  onChange={(e) => setPublicModuleFilter(e.target.value)}
+                  className="sm:w-64 px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                >
+                  <option value="all">All Modules ({publicExams.length})</option>
+                  {publicModules.map((mod) => (
+                    <option key={mod} value={mod}>
+                      {mod}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          </div>
+
+          {filteredPublicExams.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500">
+              No active exams match your search.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredPublicExams.map((exam) => (
+                <div
+                  key={exam.id}
+                  className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs hover:shadow-md hover:border-teal-300 transition-all flex flex-col justify-between min-w-0"
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-2 mb-3">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 text-[#064E4B] text-[11px] font-semibold max-w-[82%] truncate">
+                        <Layers className="w-3 h-3 shrink-0" />
+                        <span className="truncate">{exam.subject || 'General Module'}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => copyUrl(exam.id)}
+                        title="Copy direct exam link"
+                        className="p-1.5 text-slate-400 hover:text-[#064E4B] hover:bg-teal-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                      >
+                        {copiedId === exam.id ? (
+                          <Check className="w-4 h-4 text-emerald-700" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+
+                    <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2">
+                      {exam.title}
+                    </h3>
+
+                    {exam.description && (
+                      <p className="mt-2 text-xs text-slate-500 leading-relaxed line-clamp-2">
+                        {exam.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-5 pt-4 border-t border-slate-100 space-y-3">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 tabular-nums">
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium">
+                        {exam.questionCount} MCQs
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium">
+                        {exam.durationMinutes} min
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium">
+                        Pass {exam.passingPercent}%
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenExam(exam.id)}
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-xl transition-colors cursor-pointer"
+                    >
+                      Start Exam
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </main>
       </div>
     );
