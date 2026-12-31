@@ -52,6 +52,7 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
   const [sourceTab, setSourceTab] = useState<'pdf' | 'excel'>('pdf');
 
   const [title, setTitle] = useState(editingExam?.title ?? '');
+  const [category, setCategory] = useState(editingExam?.category || 'Computer');
   const [subject, setSubject] = useState(editingExam?.subject ?? '');
   const [description, setDescription] = useState(
     editingExam?.description ??
@@ -280,6 +281,7 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
       for (const mod of chosen) {
         const draft: ExamDraft = {
           title: `${mod.moduleName} - Objective Exam`.slice(0, LIMITS.TITLE_MAX),
+          category: category.trim() || 'Computer',
           subject: mod.moduleName.slice(0, LIMITS.SUBJECT_MAX),
           description: description.trim(),
           durationMinutes: Number(durationMinutes) || suggestDuration(mod.questions.length),
@@ -370,6 +372,7 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
       const saved = await onSave(
         {
           title: title.trim(),
+          category: category.trim() || 'Computer',
           subject: subject.trim() || 'General Module',
           description: description.trim(),
           durationMinutes: Number(durationMinutes) || 30,
@@ -873,7 +876,27 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
           2. Question Module, Exam Title & Timer Rules
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              Exam Category
+            </label>
+            <input
+              type="text"
+              list="exam-category-suggestions"
+              maxLength={80}
+              placeholder="e.g. Computer"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+            />
+            <datalist id="exam-category-suggestions">
+              <option value="Computer" />
+              <option value="Office Skills" />
+              <option value="General" />
+            </datalist>
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
               Question Module / Subject
@@ -911,7 +934,7 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
             />
           </div>
 
-          <div className="md:col-span-2">
+          <div className="md:col-span-3">
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
               Instructions for Students
             </label>

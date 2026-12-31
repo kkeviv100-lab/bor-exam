@@ -147,6 +147,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const [exams, setExams] = useState<ExamDoc[]>([]);
   const [publicExams, setPublicExams] = useState<PublicExamSummary[]>([]);
+  const [publicCategoryFilter, setPublicCategoryFilter] = useState<string>('all');
   const [publicModuleFilter, setPublicModuleFilter] = useState<string>('all');
   const [publicSearch, setPublicSearch] = useState('');
   const [togglingExamId, setTogglingExamId] = useState<string | null>(null);
@@ -170,6 +171,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Exam list filters & UI states
   const [examSearch, setExamSearch] = useState('');
+  const [examCategoryFilter, setExamCategoryFilter] = useState<string>('all');
   const [examModuleFilter, setExamModuleFilter] = useState<string>('all');
   const [examStatusFilter, setExamStatusFilter] = useState<'all' | 'published' | 'paused'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -823,6 +825,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return map;
   }, [submissions]);
 
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>(['Computer']);
+    for (const ex of exams) {
+      const cat = (ex.category || 'Computer').trim();
+      if (cat) set.add(cat);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [exams]);
+
   const availableModules = useMemo(() => {
     const set = new Set<string>();
     for (const ex of exams) {
@@ -832,18 +843,39 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [exams]);
 
-  const publicModules = useMemo(() => {
+  const publicCategories = useMemo(() => {
     const set = new Set<string>();
     for (const ex of publicExams) {
-      const mod = (ex.subject || 'General Module').trim();
-      if (mod) set.add(mod);
+      const cat = (ex.category || 'Computer').trim();
+      if (cat) set.add(cat);
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [publicExams]);
 
+  const publicModules = useMemo(() => {
+    const set = new Set<string>();
+    for (const ex of publicExams) {
+      if (
+        publicCategoryFilter !== 'all' &&
+        (ex.category || 'Computer').trim() !== publicCategoryFilter
+      ) {
+        continue;
+      }
+      const mod = (ex.subject || 'General Module').trim();
+      if (mod) set.add(mod);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [publicExams, publicCategoryFilter]);
+
   const filteredPublicExams = useMemo(() => {
     const q = publicSearch.trim().toLowerCase();
     return publicExams.filter((ex) => {
+      if (
+        publicCategoryFilter !== 'all' &&
+        (ex.category || 'Computer').trim() !== publicCategoryFilter
+      ) {
+        return false;
+      }
       if (
         publicModuleFilter !== 'all' &&
         (ex.subject || 'General Module').trim() !== publicModuleFilter
@@ -853,16 +885,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       if (!q) return true;
       return (
         ex.title.toLowerCase().includes(q) ||
+        (ex.category || 'Computer').toLowerCase().includes(q) ||
         (ex.subject || '').toLowerCase().includes(q) ||
         ex.id.toLowerCase().includes(q)
       );
     });
-  }, [publicExams, publicModuleFilter, publicSearch]);
+  }, [publicExams, publicCategoryFilter, publicModuleFilter, publicSearch]);
 
   const filteredExams = useMemo(() => {
     return exams.filter((ex) => {
       if (examStatusFilter === 'published' && !ex.isPublished) return false;
       if (examStatusFilter === 'paused' && ex.isPublished) return false;
+      if (
+        examCategoryFilter !== 'all' &&
+        (ex.category || 'Computer').trim() !== examCategoryFilter
+      ) {
+        return false;
+      }
       if (
         examModuleFilter !== 'all' &&
         (ex.subject || 'General Module').trim() !== examModuleFilter
@@ -873,11 +912,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const needle = examSearch.toLowerCase();
       return (
         ex.title.toLowerCase().includes(needle) ||
+        (ex.category || 'Computer').toLowerCase().includes(needle) ||
         ex.subject.toLowerCase().includes(needle) ||
         ex.id.toLowerCase().includes(needle)
       );
     });
-  }, [exams, examSearch, examModuleFilter, examStatusFilter]);
+  }, [exams, examSearch, examCategoryFilter, examModuleFilter, examStatusFilter]);
 
   const sessionCountByExam = useMemo(() => {
     const map = new Map<string, number>();
@@ -1273,13 +1313,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           id="exam-catalog"
           className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12"
         >
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                 Available Question Modules
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Choose any active module below to begin your timed CBT test immediately.
+                Browse exams by category or select any active module below to begin immediately.
               </p>
             </div>
 
@@ -1311,6 +1351,47 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           </div>
 
+          {publicCategories.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 mb-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setPublicCategoryFilter('all');
+                  setPublicModuleFilter('all');
+                }}
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${
+                  publicCategoryFilter === 'all'
+                    ? 'bg-[#064E4B] text-white border-[#064E4B]'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                All Categories ({publicExams.length})
+              </button>
+              {publicCategories.map((cat) => {
+                const count = publicExams.filter(
+                  (e) => (e.category || 'Computer').trim() === cat
+                ).length;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      setPublicCategoryFilter(cat);
+                      setPublicModuleFilter('all');
+                    }}
+                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${
+                      publicCategoryFilter === cat
+                        ? 'bg-[#064E4B] text-white border-[#064E4B]'
+                        : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    {cat} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {filteredPublicExams.length === 0 ? (
             <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500">
               No active exams match your search.
@@ -1324,10 +1405,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 >
                   <div className="min-w-0">
                     <div className="flex items-start justify-between gap-2 mb-3">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 text-[#064E4B] text-[11px] font-semibold max-w-[82%] truncate">
-                        <Layers className="w-3 h-3 shrink-0" />
-                        <span className="truncate">{exam.subject || 'General Module'}</span>
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wide shrink-0">
+                          {exam.category || 'Computer'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-teal-50 text-[#064E4B] text-[11px] font-semibold max-w-full truncate">
+                          <Layers className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{exam.subject || 'General Module'}</span>
+                        </span>
+                      </div>
                       <button
                         type="button"
                         onClick={() => copyUrl(exam.id)}
@@ -1803,6 +1889,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       />
                     </div>
 
+                    <select
+                      value={examCategoryFilter}
+                      onChange={(e) => setExamCategoryFilter(e.target.value)}
+                      className="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    >
+                      <option value="all">All Categories ({exams.length})</option>
+                      {availableCategories.map((cat) => {
+                        const count = exams.filter(
+                          (e) => (e.category || 'Computer').trim() === cat
+                        ).length;
+                        return (
+                          <option key={cat} value={cat}>
+                            {cat} ({count})
+                          </option>
+                        );
+                      })}
+                    </select>
+
                     {availableModules.length > 0 && (
                       <select
                         value={examModuleFilter}
@@ -2047,6 +2151,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 </span>
                               </div>
                             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
+                              <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase tracking-wide">
+                                {exam.category || 'Computer'}
+                              </span>
                               <span>{exam.subject || 'General'}</span>
                               <span aria-hidden="true">·</span>
                               <span>{exam.questionCount} questions</span>

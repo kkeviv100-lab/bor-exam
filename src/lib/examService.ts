@@ -174,6 +174,7 @@ async function loadBundledFallbackExam(meta: BundledExamMeta): Promise<ExamDoc> 
   return {
     id: meta.id,
     title: raw.title || meta.title,
+    category: meta.category || 'Computer',
     subject: raw.subject || meta.subject,
     description: meta.description,
     ownerId: 'local_host',
@@ -245,6 +246,7 @@ function mapExamDoc(id: string, data: Record<string, unknown>): ExamDoc {
   return {
     id,
     title: String(data.title ?? ''),
+    category: String(data.category ?? '').trim() || 'Computer',
     subject: String(data.subject ?? ''),
     description: String(data.description ?? ''),
     ownerId: String(data.ownerId ?? ''),
@@ -320,7 +322,10 @@ export async function listPublicLocalExams(): Promise<PublicExamSummary[]> {
   } catch {
     // fallback below
   }
-  return BUNDLED_EXAM_FALLBACKS.map(({ loadJson: _load, ...summary }) => summary);
+  return BUNDLED_EXAM_FALLBACKS.map(({ loadJson: _load, ...summary }) => ({
+    ...summary,
+    category: summary.category || 'Computer',
+  }));
 }
 
 export async function importSpreadsheetFile(file: File): Promise<SpreadsheetImportResult> {
@@ -913,6 +918,7 @@ export async function createExam(draft: ExamDraft, user: User): Promise<ExamDoc>
   }
 
   const title = draft.title.trim().slice(0, LIMITS.TITLE_MAX) || 'Untitled Objective Exam';
+  const category = (draft.category ?? 'Computer').trim().slice(0, 80) || 'Computer';
   const subject = draft.subject.trim().slice(0, LIMITS.SUBJECT_MAX);
   const description = draft.description.trim().slice(0, LIMITS.DESCRIPTION_MAX);
   const ownerName = (user.displayName || user.email || 'Admin')
@@ -933,6 +939,7 @@ export async function createExam(draft: ExamDraft, user: User): Promise<ExamDoc>
 
   const payload = {
     title,
+    category,
     subject,
     description,
     ownerId: user.uid,
@@ -956,6 +963,7 @@ export async function createExam(draft: ExamDraft, user: User): Promise<ExamDoc>
     return {
       id: examId,
       title,
+      category,
       subject,
       description,
       ownerId: user.uid,
@@ -986,6 +994,7 @@ export async function updateExam(examId: string, draft: ExamDraft): Promise<void
 
   const payload = {
     title: draft.title.trim().slice(0, LIMITS.TITLE_MAX) || 'Untitled Objective Exam',
+    category: (draft.category ?? 'Computer').trim().slice(0, 80) || 'Computer',
     subject: draft.subject.trim().slice(0, LIMITS.SUBJECT_MAX),
     description: draft.description.trim().slice(0, LIMITS.DESCRIPTION_MAX),
     durationMinutes: Math.round(

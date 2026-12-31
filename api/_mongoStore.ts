@@ -10,6 +10,7 @@ export interface MongoMcqQuestion {
 export interface MongoExamRecord {
   id: string;
   title: string;
+  category?: string;
   subject: string;
   description: string;
   ownerId: string;
@@ -215,6 +216,7 @@ export async function ensureMongoReady(getSeedPayload: () => MongoSeedPayload): 
               update: {
                 $setOnInsert: {
                   ...exam,
+                  category: exam.category || 'Computer',
                   questions: exam.questions.map((q) => ({ ...q })),
                 },
               },
@@ -222,6 +224,10 @@ export async function ensureMongoReady(getSeedPayload: () => MongoSeedPayload): 
             },
           })),
           { ordered: false }
+        );
+        await cols.exams.updateMany(
+          { $or: [{ category: { $exists: false } }, { category: '' }] },
+          { $set: { category: 'Computer' } }
         );
       }
 
@@ -308,16 +314,21 @@ export async function mongoListExams(summaryOnly: boolean): Promise<MongoExamRec
   if (summaryOnly) {
     return docs.map((d) => ({
       ...d,
+      category: d.category || 'Computer',
       questions: [],
     })) as MongoExamRecord[];
   }
-  return docs as MongoExamRecord[];
+  return docs.map((d) => ({
+    ...d,
+    category: d.category || 'Computer',
+  })) as MongoExamRecord[];
 }
 
 export async function mongoListPublishedExamSummaries(): Promise<
   Array<{
     id: string;
     title: string;
+    category: string;
     subject: string;
     description: string;
     durationMinutes: number;
@@ -336,6 +347,7 @@ export async function mongoListPublishedExamSummaries(): Promise<
           _id: 0,
           id: 1,
           title: 1,
+          category: 1,
           subject: 1,
           description: 1,
           durationMinutes: 1,
@@ -351,6 +363,7 @@ export async function mongoListPublishedExamSummaries(): Promise<
   return docs.map((exam) => ({
     id: exam.id,
     title: exam.title,
+    category: exam.category || 'Computer',
     subject: exam.subject || 'General Module',
     description: exam.description,
     durationMinutes: exam.durationMinutes,
@@ -363,7 +376,8 @@ export async function mongoListPublishedExamSummaries(): Promise<
 export async function mongoFindExamById(examId: string): Promise<MongoExamRecord | null> {
   const db = await getMongoDb();
   const doc = await collections(db).exams.findOne({ id: examId }, { projection: { _id: 0 } });
-  return (doc as MongoExamRecord | null) ?? null;
+  if (!doc) return null;
+  return { ...(doc as MongoExamRecord), category: doc.category || 'Computer' };
 }
 
 export async function mongoUpsertExam(exam: MongoExamRecord): Promise<void> {

@@ -390,6 +390,7 @@ interface MCQQuestion {
 interface LocalExamRecord {
   id: string;
   title: string;
+  category?: string;
   subject: string;
   description: string;
   ownerId: string;
@@ -729,6 +730,7 @@ function loadSeededExamByDef(def: SeededExamDefinition): LocalExamRecord | null 
     const exam: LocalExamRecord = {
       id: def.id,
       title: String(raw.title || def.defaultTitle).slice(0, 200),
+      category: 'Computer',
       subject: String(raw.subject || def.defaultSubject).slice(0, 120),
       description: def.description,
       ownerId: 'local_host',
@@ -836,6 +838,7 @@ interface PublicExamSummaryCacheEntry {
   exams: Array<{
     id: string;
     title: string;
+    category: string;
     subject: string;
     description: string;
     durationMinutes: number;
@@ -859,7 +862,10 @@ async function getAllLocalExams(summaryOnly = false): Promise<LocalExamRecord[]>
   const custom = await readCustomLocalExams();
   const customIds = new Set(custom.map((e) => e.id));
   const seededMissing = loadAllSeededExams().filter((s) => !customIds.has(s.id));
-  const combined = [...custom, ...seededMissing];
+  const combined = [...custom, ...seededMissing].map((exam) => ({
+    ...exam,
+    category: exam.category || 'Computer',
+  }));
   combined.sort((a, b) => b.createdAtMs - a.createdAtMs);
   if (summaryOnly) {
     return combined.map((exam) => ({
@@ -877,7 +883,7 @@ async function findLocalExamById(examId: string): Promise<LocalExamRecord | null
   }
   const custom = await readCustomLocalExams();
   const foundCustom = custom.find((e) => e.id === examId);
-  if (foundCustom) return foundCustom;
+  if (foundCustom) return { ...foundCustom, category: foundCustom.category || 'Computer' };
   const def = SEEDED_EXAM_DEFS.find((d) => d.id === examId);
   if (def) {
     return loadSeededExamByDef(def);
@@ -2076,6 +2082,7 @@ export function createApiApp(): express.Express {
         .map((exam) => ({
           id: exam.id,
           title: exam.title,
+          category: exam.category || 'Computer',
           subject: exam.subject || 'General Module',
           description: exam.description,
           durationMinutes: exam.durationMinutes,
@@ -2278,6 +2285,7 @@ export function createApiApp(): express.Express {
     const record: LocalExamRecord = {
       id,
       title: String(req.body?.title ?? 'Untitled Objective Exam').trim().slice(0, 200) || 'Untitled Objective Exam',
+      category: String(req.body?.category ?? 'Computer').trim().slice(0, 80) || 'Computer',
       subject: String(req.body?.subject ?? '').trim().slice(0, 120),
       description: String(req.body?.description ?? '').trim().slice(0, 500),
       ownerId: 'local_host',
@@ -2331,6 +2339,10 @@ export function createApiApp(): express.Express {
         req.body?.title !== undefined
           ? String(req.body.title).trim().slice(0, 200) || existingExam.title
           : existingExam.title,
+      category:
+        req.body?.category !== undefined
+          ? String(req.body.category).trim().slice(0, 80) || 'Computer'
+          : existingExam.category || 'Computer',
       subject:
         req.body?.subject !== undefined
           ? String(req.body.subject).trim().slice(0, 120)

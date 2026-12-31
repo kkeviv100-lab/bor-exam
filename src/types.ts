@@ -8,6 +8,7 @@ export interface MCQQuestion {
 export interface ExamDoc {
   id: string;
   title: string;
+  category?: string;
   subject: string;
   description: string;
   ownerId: string;
@@ -27,6 +28,7 @@ export interface ExamDoc {
 
 export interface ExamDraft {
   title: string;
+  category?: string;
   subject: string;
   description: string;
   durationMinutes: number;
@@ -109,6 +111,7 @@ export interface PdfExtractionResult {
 export interface PublicExamSummary {
   id: string;
   title: string;
+  category?: string;
   subject: string;
   description: string;
   durationMinutes: number;

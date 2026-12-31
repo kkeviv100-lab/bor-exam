@@ -57,6 +57,7 @@ export const TraineePortal: React.FC<TraineePortalProps> = ({
     completedExamIds: [],
   });
   const [exams, setExams] = useState<PublicExamSummary[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [loadingExams, setLoadingExams] = useState(true);
   const [activeExamId, setActiveExamId] = useState<string | null>(null);
 
@@ -308,7 +309,7 @@ export const TraineePortal: React.FC<TraineePortalProps> = ({
 
           {/* Available Module Exams */}
           <section className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[#064E4B]" />
                 <h2 className="text-base font-bold text-slate-900">
@@ -319,6 +320,45 @@ export const TraineePortal: React.FC<TraineePortalProps> = ({
                 Select any module below to start or resume
               </span>
             </div>
+
+            {exams.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCategoryFilter('all')}
+                  className={`px-3 py-1 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${
+                    categoryFilter === 'all'
+                      ? 'bg-[#064E4B] text-white border-[#064E4B]'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  All ({exams.length})
+                </button>
+                {Array.from(
+                  new Set(exams.map((e) => (e.category || 'Computer').trim()).filter(Boolean))
+                )
+                  .sort((a, b) => a.localeCompare(b))
+                  .map((cat) => {
+                    const count = exams.filter(
+                      (e) => (e.category || 'Computer').trim() === cat
+                    ).length;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setCategoryFilter(cat)}
+                        className={`px-3 py-1 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${
+                          categoryFilter === cat
+                            ? 'bg-[#064E4B] text-white border-[#064E4B]'
+                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                        }`}
+                      >
+                        {cat} ({count})
+                      </button>
+                    );
+                  })}
+              </div>
+            )}
 
             {loadingExams ? (
               <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
@@ -331,7 +371,13 @@ export const TraineePortal: React.FC<TraineePortalProps> = ({
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {exams.map((exam) => {
+                {exams
+                  .filter(
+                    (exam) =>
+                      categoryFilter === 'all' ||
+                      (exam.category || 'Computer').trim() === categoryFilter
+                  )
+                  .map((exam) => {
                   const isInProgress = examStatus.inProgressExamIds.includes(exam.id);
                   const isCompleted = examStatus.completedExamIds.includes(exam.id);
 
@@ -342,9 +388,14 @@ export const TraineePortal: React.FC<TraineePortalProps> = ({
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2">
-                          <span className="text-[11px] font-semibold text-[#064E4B] bg-teal-50 border border-teal-200/80 px-2 py-0.5 rounded truncate">
-                            {exam.subject || 'General Module'}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                            <span className="text-[10px] font-bold uppercase tracking-wide text-white bg-slate-900 px-2 py-0.5 rounded shrink-0">
+                              {exam.category || 'Computer'}
+                            </span>
+                            <span className="text-[11px] font-semibold text-[#064E4B] bg-teal-50 border border-teal-200/80 px-2 py-0.5 rounded truncate">
+                              {exam.subject || 'General Module'}
+                            </span>
+                          </div>
                           {isInProgress ? (
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded shrink-0">
                               <RotateCcw className="w-3 h-3" />
