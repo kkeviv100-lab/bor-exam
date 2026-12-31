@@ -3,6 +3,7 @@ import type { User } from 'firebase/auth';
 import { signInWithPopup, signOut } from 'firebase/auth';
 import {
   Activity,
+  ArrowLeft,
   ArrowRight,
   BarChart3,
   Check,
@@ -137,6 +138,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [passcodeInput, setPasscodeInput] = useState('');
   const [confirmPasscodeInput, setConfirmPasscodeInput] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
+  const [showAdminLoginPage, setShowAdminLoginPage] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return /^\/admin\/?$/.test(window.location.pathname) || /^#\/admin\/?$/.test(window.location.hash);
+  });
   const [passcodeBusy, setPasscodeBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingInGoogle, setSigningInGoogle] = useState(false);
@@ -428,6 +433,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setActionError(null);
       setPasscodeInput('');
       setConfirmPasscodeInput('');
+      setShowAdminLoginPage(false);
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
     } finally {
@@ -464,6 +470,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       await signOut(auth);
     }
     setActionError(null);
+    setShowAdminLoginPage(false);
     listPublicLocalExams().then(setPublicExams);
   };
 
@@ -1025,8 +1032,182 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  // Unauthenticated Home: Direct CBT Exam + No-Gmail Local Admin Passcode
+  // Unauthenticated Views: Dedicated Admin Login Page OR Clean Student Home Portal
   if (!isAuthenticated) {
+    const openAdminLogin = () => {
+      setAuthError(null);
+      setShowAdminLoginPage(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    if (showAdminLoginPage) {
+      return (
+        <div className="min-h-screen w-full overflow-x-hidden bg-slate-100 flex flex-col">
+          <header className="bg-[#064E4B] text-white sticky top-0 z-30 border-b border-white/10">
+            <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5 text-white" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap block leading-none">
+                    ExamDesk CBT
+                  </span>
+                  <span className="text-[11px] text-teal-100/85 hidden sm:block mt-0.5">
+                    Admin Control Portal
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthError(null);
+                  setShowAdminLoginPage(false);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#064E4B] bg-white hover:bg-teal-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Back to Home
+              </button>
+            </div>
+          </header>
+
+          <main className="flex-1 flex items-center justify-center px-4 py-10 sm:py-16">
+            <div className="w-full max-w-md bg-white text-slate-900 border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xl">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50 text-[#064E4B] text-xs font-semibold">
+                  <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                  <span>Admin Control Panel</span>
+                </div>
+                <span className="text-[11px] font-medium text-slate-400">Authorized Access</span>
+              </div>
+
+              <h1 className="text-2xl font-bold text-slate-900">
+                {localAdminConfigured === false
+                  ? 'Create Admin ID & Passcode'
+                  : 'Admin Login'}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                {localAdminConfigured === false
+                  ? 'Set your Admin ID and Passcode to manage exam modules, active status, and results.'
+                  : 'Enter your Admin ID and Passcode to manage exams and view live results.'}
+              </p>
+
+              {serverlessNoEnvPasscode && (
+                <p className="mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
+                  Add <code className="font-mono font-semibold">ADMIN_ID</code> and{' '}
+                  <code className="font-mono font-semibold">ADMIN_PASSCODE</code> in Vercel
+                  Environment Variables so admin login persists across deployments.
+                </p>
+              )}
+
+              <form onSubmit={handleLocalPasscodeSubmit} className="mt-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Admin ID
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={64}
+                    autoFocus
+                    autoComplete="username"
+                    placeholder="e.g. admin"
+                    value={adminIdInput}
+                    onChange={(e) => setAdminIdInput(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    {localAdminConfigured === false ? 'Create Passcode' : 'Admin Passcode'}
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPasscode ? 'text' : 'password'}
+                      required
+                      minLength={4}
+                      maxLength={64}
+                      autoComplete={
+                        localAdminConfigured === false ? 'new-password' : 'current-password'
+                      }
+                      placeholder="Enter passcode..."
+                      value={passcodeInput}
+                      onChange={(e) => setPasscodeInput(e.target.value)}
+                      className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasscode((prev) => !prev)}
+                      aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    >
+                      {showPasscode ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {localAdminConfigured === false && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Confirm Passcode
+                    </label>
+                    <input
+                      type={showPasscode ? 'text' : 'password'}
+                      required
+                      minLength={4}
+                      maxLength={64}
+                      autoComplete="new-password"
+                      placeholder="Re-enter passcode..."
+                      value={confirmPasscodeInput}
+                      onChange={(e) => setConfirmPasscodeInput(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                    />
+                  </div>
+                )}
+
+                {authError && (
+                  <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                    {authError}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={passcodeBusy}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] disabled:opacity-50 rounded-xl transition-colors cursor-pointer"
+                >
+                  {passcodeBusy
+                    ? 'Signing in...'
+                    : localAdminConfigured === false
+                    ? 'Save ID & Open Admin Panel'
+                    : 'Sign In to Admin Panel'}
+                </button>
+              </form>
+
+              <div className="mt-4 pt-4 border-t border-slate-200">
+                <button
+                  type="button"
+                  disabled={signingInGoogle}
+                  onClick={handleGoogleSignIn}
+                  className="w-full px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                >
+                  {signingInGoogle ? 'Signing in...' : 'Optional: Sign in with Google (Cloud Sync)'}
+                </button>
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    }
+
     const handleJumpToExam = (e: React.FormEvent) => {
       e.preventDefault();
       const raw = directCodeInput.trim();
@@ -1036,8 +1217,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const extractedId = queryMatch ? queryMatch[1] : pathMatch ? pathMatch[1] : raw;
       onOpenExam(extractedId);
     };
-
-    const featuredExamId = publicExams[0]?.id ?? 'question-bank';
 
     return (
       <div className="min-h-screen w-full overflow-x-hidden bg-slate-100 flex flex-col">
@@ -1069,9 +1248,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               >
                 Trainee Portal
               </button>
-              <a href="#admin-login" className="hover:text-white transition-colors whitespace-nowrap">
-                Admin Login
-              </a>
             </nav>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -1084,24 +1260,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => onOpenExam(featuredExamId)}
-                className="hidden sm:inline-flex px-3.5 py-2 text-xs font-semibold text-[#064E4B] bg-white hover:bg-teal-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                onClick={openAdminLogin}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#064E4B] bg-white hover:bg-teal-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
-                Start Test
+                <KeyRound className="w-3.5 h-3.5" />
+                Admin Login
               </button>
             </div>
           </div>
         </header>
 
-        {/* Hero Section + Admin Sign-In */}
+        {/* Clean Student-Focused Hero Section (No Admin Form Clutter) */}
         <section className="bg-gradient-to-br from-[#064E4B] via-[#075E5A] to-[#0A3A38] text-white border-b border-teal-900/40">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Left Hero Copy + Trainee Entry */}
               <div className="lg:col-span-7 min-w-0 space-y-5">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-medium text-teal-50">
                   <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <span>{publicExams.length} Active CBT Exam Modules Live</span>
+                  <span>{publicExams.length} Active Computer CBT Modules Live</span>
                 </div>
 
                 <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
@@ -1109,7 +1285,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </h1>
 
                 <p className="text-sm sm:text-base text-teal-100/90 max-w-2xl leading-relaxed">
-                  Registered trainees can sign in with their Email or Mobile Number to track progress and resume exams anytime, or start any active module directly below.
+                  Registered trainees can sign in with their Email or Mobile Number to track progress and resume exams anytime, or select any active Computer exam module below.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -1128,23 +1304,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   >
                     Browse All Exams
                   </a>
-                </div>
-
-                <div className="grid grid-cols-3 gap-3 pt-2 max-w-xl">
-                  <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
-                    <div className="text-lg sm:text-xl font-bold font-mono tabular-nums">
-                      {publicExams.length}
-                    </div>
-                    <div className="text-[11px] text-teal-100/80">Active Modules</div>
-                  </div>
-                  <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
-                    <div className="text-lg sm:text-xl font-bold">Auto-Save</div>
-                    <div className="text-[11px] text-teal-100/80">Resume Anytime</div>
-                  </div>
-                  <div className="bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
-                    <div className="text-lg sm:text-xl font-bold">Instant</div>
-                    <div className="text-[11px] text-teal-100/80">Score &amp; Key</div>
-                  </div>
                 </div>
 
                 <form
@@ -1172,136 +1331,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </form>
               </div>
 
-              {/* Right Admin Control Card */}
-              <div
-                id="admin-login"
-                className="lg:col-span-5 min-w-0 w-full bg-white text-slate-900 border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-xl"
-              >
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-50 text-[#064E4B] text-xs font-semibold">
-                    <KeyRound className="w-3.5 h-3.5 shrink-0" />
-                    <span>Admin Control Panel</span>
+              {/* Right Quick Highlights Card */}
+              <div className="lg:col-span-5 min-w-0 w-full">
+                <div className="bg-white/10 backdrop-blur border border-white/20 rounded-2xl p-5 sm:p-6 space-y-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-teal-100">
+                    Examination Highlights
                   </div>
-                  <span className="text-[11px] font-medium text-slate-400">Authorized Access</span>
-                </div>
-
-                <h2 className="text-xl font-bold text-slate-900">
-                  {localAdminConfigured === false
-                    ? 'Create Admin ID & Passcode'
-                    : 'Admin Login'}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                  {localAdminConfigured === false
-                    ? 'Set your Admin ID and Passcode to manage exam modules, active status, and results.'
-                    : 'Enter your Admin ID and Passcode to manage exams and view live results.'}
-                </p>
-
-                {serverlessNoEnvPasscode && (
-                  <p className="mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
-                    Add <code className="font-mono font-semibold">ADMIN_ID</code> and{' '}
-                    <code className="font-mono font-semibold">ADMIN_PASSCODE</code> in Vercel
-                    Environment Variables so admin login persists across deployments.
-                  </p>
-                )}
-
-                <form onSubmit={handleLocalPasscodeSubmit} className="mt-5 space-y-3.5">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Admin ID
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      minLength={2}
-                      maxLength={64}
-                      autoComplete="username"
-                      placeholder="e.g. admin"
-                      value={adminIdInput}
-                      onChange={(e) => setAdminIdInput(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      {localAdminConfigured === false ? 'Create Passcode' : 'Admin Passcode'}
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showPasscode ? 'text' : 'password'}
-                        required
-                        minLength={4}
-                        maxLength={64}
-                        autoComplete={
-                          localAdminConfigured === false ? 'new-password' : 'current-password'
-                        }
-                        placeholder="Enter passcode..."
-                        value={passcodeInput}
-                        onChange={(e) => setPasscodeInput(e.target.value)}
-                        className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPasscode((prev) => !prev)}
-                        aria-label={showPasscode ? 'Hide passcode' : 'Show passcode'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
-                      >
-                        {showPasscode ? (
-                          <EyeOff className="w-4 h-4" />
-                        ) : (
-                          <Eye className="w-4 h-4" />
-                        )}
-                      </button>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                      <div className="text-2xl font-bold font-mono tabular-nums">
+                        {publicExams.length}
+                      </div>
+                      <div className="text-xs text-teal-100/85 mt-0.5">Computer Modules</div>
+                    </div>
+                    <div className="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                      <div className="text-2xl font-bold">Auto-Save</div>
+                      <div className="text-xs text-teal-100/85 mt-0.5">Resume Anytime</div>
+                    </div>
+                    <div className="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                      <div className="text-2xl font-bold">Instant</div>
+                      <div className="text-xs text-teal-100/85 mt-0.5">Result &amp; Review</div>
+                    </div>
+                    <div className="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                      <div className="text-2xl font-bold">Timed</div>
+                      <div className="text-xs text-teal-100/85 mt-0.5">Auto-Submit CBT</div>
                     </div>
                   </div>
-
-                  {localAdminConfigured === false && (
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                        Confirm Passcode
-                      </label>
-                      <input
-                        type={showPasscode ? 'text' : 'password'}
-                        required
-                        minLength={4}
-                        maxLength={64}
-                        autoComplete="new-password"
-                        placeholder="Re-enter passcode..."
-                        value={confirmPasscodeInput}
-                        onChange={(e) => setConfirmPasscodeInput(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-slate-50/60 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
-                      />
-                    </div>
-                  )}
-
-                  {authError && (
-                    <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
-                      {authError}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={passcodeBusy}
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] disabled:opacity-50 rounded-xl transition-colors cursor-pointer"
-                  >
-                    {passcodeBusy
-                      ? 'Signing in...'
-                      : localAdminConfigured === false
-                      ? 'Save ID & Open Admin Panel'
-                      : 'Sign In to Admin Panel'}
-                  </button>
-                </form>
-
-                <div className="mt-4 pt-4 border-t border-slate-200">
-                  <button
-                    type="button"
-                    disabled={signingInGoogle}
-                    onClick={handleGoogleSignIn}
-                    className="w-full px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
-                  >
-                    {signingInGoogle ? 'Signing in...' : 'Optional: Sign in with Google (Cloud Sync)'}
-                  </button>
+                  <div className="pt-2 border-t border-white/15 flex items-center justify-between gap-3 text-xs text-teal-100">
+                    <span className="truncate font-mono">{traineePortalUrl}</span>
+                    <button
+                      type="button"
+                      onClick={copyTraineePortalUrl}
+                      className="px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0 cursor-pointer"
+                    >
+                      {copiedTraineeUrl ? 'Copied' : 'Copy Portal'}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
