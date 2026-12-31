@@ -1,1109 +1,1109 @@
 {
-    "title":  "Question Bank - Computer Objective Questions (Part 1)",
-    "subject":  "Module 8 - Computer Objective (Part 1)",
-    "pageCount":  39,
-    "processedPages":  39,
-    "detectedMode":  "extracted",
-    "questions":  [
-                      {
-                          "id":  "q_1",
-                          "text":  "Every component of your computer is either",
-                          "options":  [
-                                          "software of CPU/RAM",
-                                          "hardware or software",
-                                          "application software or system software",
-                                          "input devices or output devices"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_2",
-                          "text":  "What is meant by a dedicated computer?",
-                          "options":  [
-                                          "Which is used by one person only",
-                                          "Which is meant for application software",
-                                          "Which uses one kind of software",
-                                          "Which is assigned one and only one task"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_3",
-                          "text":  "BIOS stands for..?",
-                          "options":  [
-                                          "Basic Input Output System",
-                                          "Basic Inner Outer Services",
-                                          "Better Input Output Services",
-                                          "Better Inner and Outer System"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_4",
-                          "text":  "A(n) ______ appearing on a web page opens another document when clicked .",
-                          "options":  [
-                                          "anchor",
-                                          "URL",
-                                          "hyperlink",
-                                          "reference"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_5",
-                          "text":  "A screen list of options in a program that tells you what is in that program ____________.",
-                          "options":  [
-                                          "screen",
-                                          "icon",
-                                          "menu",
-                                          "backup"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_6",
-                          "text":  "When you save your data to ________ it will remain intact even when the computer is turned off.",
-                          "options":  [
-                                          "RAM",
-                                          "Motherboard",
-                                          "Secondary storage device",
-                                          "Primary storage device"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_7",
-                          "text":  "Removing and replacing devices without turning off your computer is",
-                          "options":  [
-                                          "Hot swapping",
-                                          "Plug-n-Play",
-                                          "Bay swap",
-                                          "USB swapping"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_8",
-                          "text":  "Which type of template provides a design concept, fonts \u0026colour scheme for presentation?",
-                          "options":  [
-                                          "Format",
-                                          "Design",
-                                          "Content",
-                                          "Normal"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_9",
-                          "text":  "In Word, Replace option is available on..?",
-                          "options":  [
-                                          "File Menu",
-                                          "View Menu",
-                                          "Edit Menu",
-                                          "Format Menu"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_10",
-                          "text":  "You cannot link excel worksheet data to a word document..?",
-                          "options":  [
-                                          "With the right drag method",
-                                          "with a hyperlink",
-                                          "with the copy and paste special commands",
-                                          "with the copy and paste button on the standard toolbar"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_11",
-                          "text":  "Which of the following is a wildcard that stands in the place of a series of letters?",
-                          "options":  [
-                                          "**",
-                                          "#",
-                                          "%",
-                                          "*"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_12",
-                          "text":  "Which out of the following is the least expensive computer?",
-                          "options":  [
-                                          "Home computer",
-                                          "Laptop microcomputer",
-                                          "Personal computer",
-                                          "Desktop computer"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_13",
-                          "text":  "The _______________ settings are automatic and standard.",
-                          "options":  [
-                                          "default",
-                                          "CPU",
-                                          "peripheral",
-                                          "user-friendly"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_14",
-                          "text":  "_________ is the most commonly used input device of a computer.",
-                          "options":  [
-                                          "Webcam",
-                                          "Keyboard",
-                                          "Microphone",
-                                          "Scanner"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_15",
-                          "text":  "A memory in CPU that holds program instructions, input data, intermediate results and the output information produced during processing is",
-                          "options":  [
-                                          "Secondary memory",
-                                          "Primary memory",
-                                          "Tertiary memory",
-                                          "Auxiliary memory"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_16",
-                          "text":  "_____________ contains volatile chips that temporarily store data or instructions.",
-                          "options":  [
-                                          "CPU",
-                                          "ROM",
-                                          "RAM",
-                                          "RMA"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_17",
-                          "text":  "Binary 1111 0001 is in hexadecimal will be.",
-                          "options":  [
-                                          "F1",
-                                          "F2",
-                                          "F5",
-                                          "A0"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_18",
-                          "text":  "The ability to easily add additional users means that a network is..?",
-                          "options":  [
-                                          "secure",
-                                          "dedicated",
-                                          "decentralized",
-                                          "scalable"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_19",
-                          "text":  "_________ processing used when a large mail-order company accumulates orders and processes them together in one large set.",
-                          "options":  [
-                                          "Batch",
-                                          "Online",
-                                          "Real-time",
-                                          "Group"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_20",
-                          "text":  "A major upgrade or revision of software is reflected in the use of?",
-                          "options":  [
-                                          "special symbols",
-                                          "decimal numbers",
-                                          "version letters",
-                                          "whole numbers"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_21",
-                          "text":  "The type of software that controls the internal operations in the computer, and control how the computer works with all its parts is which of the following ?",
-                          "options":  [
-                                          "shareware",
-                                          "Operating system software",
-                                          "application software",
-                                          "public domain software"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_22",
-                          "text":  "Which of the following is not a storage device?",
-                          "options":  [
-                                          "Monitor",
-                                          "CD",
-                                          "Hard disk",
-                                          "Floppy Disk"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_23",
-                          "text":  "In hexadecimal number 10 will bs as..?",
-                          "options":  [
-                                          "D",
-                                          "F",
-                                          "E",
-                                          "A"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_24",
-                          "text":  "Which of the following is related with persons associated with computing process?",
-                          "options":  [
-                                          "Hardware",
-                                          "Software",
-                                          "Firmware",
-                                          "Humanware"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_25",
-                          "text":  "What type of system is a LAN?",
-                          "options":  [
-                                          "Obsolete system",
-                                          "Single-user system",
-                                          "Local area network",
-                                          "Multiuser system"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_26",
-                          "text":  "A computer consists of?",
-                          "options":  [
-                                          "a central processing unit",
-                                          "a memory unit",
-                                          "Input and output units",
-                                          "all of the above"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_27",
-                          "text":  "The process to divide the disc into tracks and sectors is ____________.",
-                          "options":  [
-                                          "Tracking",
-                                          "Formating",
-                                          "Crashing",
-                                          "Alloting"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_28",
-                          "text":  "The hardware device commonly referred to as the \"brain\" of the computer is the ____________.",
-                          "options":  [
-                                          "RAM chip",
-                                          "data input",
-                                          "CPU",
-                                          "secondary storage"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_29",
-                          "text":  "Which of the following is not a computer programming language?",
-                          "options":  [
-                                          "Windows 10",
-                                          "Pascal",
-                                          "BASIC",
-                                          "COBOL"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_30",
-                          "text":  "A computer consists of :",
-                          "options":  [
-                                          "A central processing unit",
-                                          "A memory",
-                                          "Input \u0026 output units",
-                                          "All of the above"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_31",
-                          "text":  "Decimal 24 in octal will be..?",
-                          "options":  [
-                                          "30",
-                                          "20",
-                                          "10",
-                                          "00"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_32",
-                          "text":  "Which of the following is the user programmed semiconductor memory?",
-                          "options":  [
-                                          "SRAM",
-                                          "DRAM",
-                                          "EPROM",
-                                          "All of the above"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_33",
-                          "text":  "BCD 1001 0001 as will be in Decimal?",
-                          "options":  [
-                                          "49",
-                                          "91",
-                                          "89",
-                                          "31"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_34",
-                          "text":  "A Web _________ consists of one or more Web pages located on a Web server.",
-                          "options":  [
-                                          "hub",
-                                          "site",
-                                          "story",
-                                          "template"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_35",
-                          "text":  "Signed BINARY â€˜1000010101â€™ means in decimal.",
-                          "options":  [
-                                          "-21",
-                                          "-15",
-                                          "+15",
-                                          "+21"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_36",
-                          "text":  "When you save to this, your data will remain when the computer is turned off.",
-                          "options":  [
-                                          "RAM",
-                                          "motherboard",
-                                          "secondary storage device",
-                                          "primary storage"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_37",
-                          "text":  "Which of the following logic families is well suited for high speed operations?",
-                          "options":  [
-                                          "TTL",
-                                          "ECL",
-                                          "MOS",
-                                          "CMOS"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_38",
-                          "text":  "DMA stands for _______________.",
-                          "options":  [
-                                          "Direct Memory Access",
-                                          "Distinct Memory Access",
-                                          "Direct Module Access",
-                                          "Direct Memory Allocation"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_39",
-                          "text":  "Which of the following is not a binary number?",
-                          "options":  [
-                                          "110",
-                                          "1001",
-                                          "100110",
-                                          "233"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_40",
-                          "text":  "What is the name of the storage device which is used to compensate for the difference in rates of flow of data from once device to another?",
-                          "options":  [
-                                          "Cache",
-                                          "Concentrator",
-                                          "Buffer",
-                                          "I/O device"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_41",
-                          "text":  "All of the following are examples of storage devices EXCEPT:",
-                          "options":  [
-                                          "hard disk drives",
-                                          "printers",
-                                          "floppy disk drives",
-                                          "CD drives"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_42",
-                          "text":  "Which of the following code used in present day computing was developed by IBM Corporation?",
-                          "options":  [
-                                          "ASCII",
-                                          "Hollerith Code",
-                                          "EBCDIC Code",
-                                          "Baudot Code"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_43",
-                          "text":  "________ is not a graphic file format that allows animation to be viewed on a computer.",
-                          "options":  [
-                                          "PNG",
-                                          "GIF",
-                                          "EMF",
-                                          "MP3"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_44",
-                          "text":  "Which of the following is not a binary number ?",
-                          "options":  [
-                                          "111011",
-                                          "1109",
-                                          "101001",
-                                          "10011"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_45",
-                          "text":  "Decimal 18 in octal will be..?",
-                          "options":  [
-                                          "21",
-                                          "29",
-                                          "20",
-                                          "22"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_46",
-                          "text":  "Programs that automatically submit your search request to several search engines simultaneously are called..?",
-                          "options":  [
-                                          "Metasearch engines",
-                                          "Webcrawlers",
-                                          "Spiders",
-                                          "Hits"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_47",
-                          "text":  "Which of the following functions is not performed by the CPU?",
-                          "options":  [
-                                          "Graphical display of data",
-                                          "Arithmetic calculations",
-                                          "Managing memory",
-                                          "None of these"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_48",
-                          "text":  "Which of the following must be contained in a URL?",
-                          "options":  [
-                                          "A protocol identifier",
-                                          "The letters WWW",
-                                          "The unique registered domain name",
-                                          "a protocol identifier, www. and the unique registered domain name"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_49",
-                          "text":  "In Excel, Chart are created using which option?",
-                          "options":  [
-                                          "Chart Wizard",
-                                          "Pivot Table",
-                                          "Pie Chart",
-                                          "Bar Chart"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_50",
-                          "text":  "ALU is?",
-                          "options":  [
-                                          "Access Logic Unit",
-                                          "Arithmetic Logic Unit",
-                                          "Array Logic Unit",
-                                          "Artificial Logic Unit"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_51",
-                          "text":  "The name for the way that computers manipulate data into information is called:",
-                          "options":  [
-                                          "programming",
-                                          "processing",
-                                          "storing",
-                                          "organizing"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_52",
-                          "text":  "Another word for the CPU is..?",
-                          "options":  [
-                                          "Microprocessor",
-                                          "Execute",
-                                          "Microchip",
-                                          "Decode"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_53",
-                          "text":  "Which of the following are the main components of a CPU ?",
-                          "options":  [
-                                          "Card reader and printing device",
-                                          "Control Unit and Arithmetic Logic Unit",
-                                          "Arithmetic Logic Unit and card reader",
-                                          "Analytical engine and control unit"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_54",
-                          "text":  "Which protocol provides e-mail facility among different hosts?",
-                          "options":  [
-                                          "TELNET",
-                                          "SMTP",
-                                          "FTP",
-                                          "SNMP"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_55",
-                          "text":  "Which of these language uses both interpreter and compiler?",
-                          "options":  [
-                                          "BASIC",
-                                          "COBOL",
-                                          "Java",
-                                          "C++"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_56",
-                          "text":  "After a picture has been taken with a digital camera and processed appropriately, the actual print of the picture is considered:",
-                          "options":  [
-                                          "data",
-                                          "output",
-                                          "input",
-                                          "the process"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_57",
-                          "text":  "A ___________ is used to read hand written or printed text to make a digital image that is stored in memory.",
-                          "options":  [
-                                          "printer",
-                                          "laser beam",
-                                          "mouse",
-                                          "Scanner"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_58",
-                          "text":  "Which of the following cannot be part of an email address?",
-                          "options":  [
-                                          "Period (.)",
-                                          "At sign (@)",
-                                          "Space ()",
-                                          "Underscore (_)"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_59",
-                          "text":  "In Excel data can be arranged in a worksheet in a easy to understand manner using.",
-                          "options":  [
-                                          "Auto formatting",
-                                          "Applying styles",
-                                          "Changing fonts",
-                                          "All of above"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_60",
-                          "text":  "The basic unit of a worksheet into which you enter data in Excel is called a â€¦â€¦?",
-                          "options":  [
-                                          "tab",
-                                          "cell",
-                                          "box",
-                                          "range"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_61",
-                          "text":  "Which is not an item of hardware ?",
-                          "options":  [
-                                          "An MP3 file",
-                                          "A keyboard",
-                                          "A disk drive",
-                                          "A monitor"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_62",
-                          "text":  "A computer is a box full of electronic:",
-                          "options":  [
-                                          "Switching devices",
-                                          "Chips",
-                                          "Circuits",
-                                          "Registers"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_63",
-                          "text":  "All the logical and mathematical calculations done by the computer happen in/on the",
-                          "options":  [
-                                          "system board",
-                                          "central control unit",
-                                          "central processing unit",
-                                          "memory"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_64",
-                          "text":  "Binary 1010 0001 is in hexadecimal will be.",
-                          "options":  [
-                                          "A1",
-                                          "A2",
-                                          "A5",
-                                          "A0"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_65",
-                          "text":  "A web address is also called a __________.",
-                          "options":  [
-                                          "LRU",
-                                          "URL",
-                                          "LUR",
-                                          "ULR"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_66",
-                          "text":  "_________ is not available on the Ruler of MS Word screen.",
-                          "options":  [
-                                          "Centre Indent",
-                                          "Right Indent",
-                                          "Left Indent",
-                                          "Tab stop box"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_67",
-                          "text":  "What is the difference between a CD-ROM and a CD-RW ?",
-                          "options":  [
-                                          "They are the same-just two different terms used by different manufacturers",
-                                          "A CD-ROM can be written to and a CD-RW cannot",
-                                          "A CD-RW can be written to, but a CD-ROM can only be read from",
-                                          "A CD-ROM holds more information than a CD-RW"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_68",
-                          "text":  "Removable media includes all, except",
-                          "options":  [
-                                          "CD-ROMs",
-                                          "Diskette",
-                                          "DVDs",
-                                          "Hard Disk Drive"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_69",
-                          "text":  "A set of choices on the screen is called a(n) __________.",
-                          "options":  [
-                                          "Menu",
-                                          "Reverse video",
-                                          "Action plan",
-                                          "Editor"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_70",
-                          "text":  "A program designed to destroy data on your computer which can travel to \"infect\" other computers is called a",
-                          "options":  [
-                                          "disease",
-                                          "torpedo",
-                                          "hurricane",
-                                          "virus"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_71",
-                          "text":  "What types of keys are \u0027Ctrl\u0027 and \u0027Shift\u0027?",
-                          "options":  [
-                                          "adjustment",
-                                          "Function",
-                                          "modifier",
-                                          "Alphanumeric"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_72",
-                          "text":  "Junk e-mail is also called?",
-                          "options":  [
-                                          "spoof",
-                                          "crap",
-                                          "sniffer script",
-                                          "spam"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_73",
-                          "text":  "________ is the most important/powerful computer in a typicalnetwork.",
-                          "options":  [
-                                          "Network client",
-                                          "Desktop",
-                                          "Network switch",
-                                          "Network server"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_74",
-                          "text":  "Which of the following is the most suitable programming language for scientific purpose?",
-                          "options":  [
-                                          "COBOL",
-                                          "BASIC",
-                                          "FORTRAN",
-                                          "Power Point"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_75",
-                          "text":  "Decimal 64 in octal will be..?",
-                          "options":  [
-                                          "60",
-                                          "80",
-                                          "70",
-                                          "100"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_76",
-                          "text":  "Which is used to return to the first slide during the Slide-Show?",
-                          "options":  [
-                                          "Ctrl + 1",
-                                          "Shift + 1 + Enter",
-                                          "Ctrl + 1 + Enter",
-                                          "1 + Enter"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_77",
-                          "text":  "Creating a ______ means making a duplicate copy of important files so that when a problem occurs, you can restore those files using the copy.",
-                          "options":  [
-                                          "mirror",
-                                          "backup",
-                                          "printout",
-                                          "hotspot"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_78",
-                          "text":  "All the components of a computer are either ________ or _________.",
-                          "options":  [
-                                          "software, CPU/RAM",
-                                          "application software, system software",
-                                          "hardware, software",
-                                          "input device, output device"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_79",
-                          "text":  "A computer program that converts an entire program into machine language is called a/an â€“?",
-                          "options":  [
-                                          "Simulator",
-                                          "Interpreter",
-                                          "Compiler",
-                                          "Commander"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_80",
-                          "text":  "Which type of memory holds only the program and data that the CPU is presently processing?",
-                          "options":  [
-                                          "CMOS",
-                                          "ROM",
-                                          "RAM",
-                                          "ASCII"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_81",
-                          "text":  "The components that process data are located in the _________________ .",
-                          "options":  [
-                                          "output devices",
-                                          "input devices",
-                                          "system unit",
-                                          "storage component"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_82",
-                          "text":  "A repair for a known software bug, usually available at no charge on the internet, is called a(n)",
-                          "options":  [
-                                          "version",
-                                          "patch",
-                                          "tutorial",
-                                          "FAQ"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_83",
-                          "text":  "Which of the following is not related to e-mail?",
-                          "options":  [
-                                          "BCC",
-                                          "SPAM",
-                                          "Pen",
-                                          "CC"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_84",
-                          "text":  "The Analytical Engine developed during First Generation of computers used ___________ as a memory unit.",
-                          "options":  [
-                                          "RAM",
-                                          "Floppies",
-                                          "Punch Cards",
-                                          "Counter Wheels"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_85",
-                          "text":  "In one Octal character how many bits ..?",
-                          "options":  [
-                                          "3",
-                                          "2",
-                                          "1",
-                                          "0"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_86",
-                          "text":  "The _______________ manual tells you how to use a software program.",
-                          "options":  [
-                                          "documentation",
-                                          "technical",
-                                          "user",
-                                          "programming"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_87",
-                          "text":  "Each ________ on a menu performs a specific action.",
-                          "options":  [
-                                          "client",
-                                          "server",
-                                          "node",
-                                          "command"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_88",
-                          "text":  "Servers are computers that provide resources to other computers connected to a _____________ .",
-                          "options":  [
-                                          "mainframe",
-                                          "supercomputer",
-                                          "network",
-                                          "client"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_89",
-                          "text":  "Decimal 51 in octal will be..?",
-                          "options":  [
-                                          "60",
-                                          "61",
-                                          "62",
-                                          "63"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_90",
-                          "text":  "Back up of the data files will help prevent..?",
-                          "options":  [
-                                          "loss of confidentiality",
-                                          "duplication of data",
-                                          "virus infection",
-                                          "loss of data"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_91",
-                          "text":  "Binary â€˜1011â€™ will be in Octal?",
-                          "options":  [
-                                          "7",
-                                          "13",
-                                          "14",
-                                          "6"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_92",
-                          "text":  "Who is known as father of Artificial Intelligence?",
-                          "options":  [
-                                          "John McCarthy",
-                                          "Vint Cerf",
-                                          "Dennis Ritchie",
-                                          "James Gosling"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_93",
-                          "text":  "A device for changing the connection on a connector to a different configuration is ___________.",
-                          "options":  [
-                                          "A converter",
-                                          "A component",
-                                          "An attachment",
-                                          "An adapter"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_94",
-                          "text":  "In hexadecimal number 14 will be as",
-                          "options":  [
-                                          "E",
-                                          "13",
-                                          "D",
-                                          "F"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_95",
-                          "text":  "For selecting or highlighting, which of the following is generally used?",
-                          "options":  [
-                                          "Icon",
-                                          "Mouse",
-                                          "Keyboard",
-                                          "Floppy Disk"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_96",
-                          "text":  "Moving process from main memory to disks is called?",
-                          "options":  [
-                                          "Swapping",
-                                          "Scheduling",
-                                          "Caching",
-                                          "Spooling"
-                                      ],
-                          "correctIndex":  0
-                      },
-                      {
-                          "id":  "q_97",
-                          "text":  "Which among the following is the Extension of MS Access?",
-                          "options":  [
-                                          ".txt",
-                                          ".xls",
-                                          ".doc",
-                                          ".accdb and .mdb"
-                                      ],
-                          "correctIndex":  3
-                      },
-                      {
-                          "id":  "q_98",
-                          "text":  "WAN stands for",
-                          "options":  [
-                                          "Wap Area Network",
-                                          "Wide Area Network",
-                                          "Wide Array Net",
-                                          "Wireless Area Network"
-                                      ],
-                          "correctIndex":  1
-                      },
-                      {
-                          "id":  "q_99",
-                          "text":  "Name the first general purpose electronic computer.",
-                          "options":  [
-                                          "EDVAC",
-                                          "ADVAC",
-                                          "UNIVAC",
-                                          "IBM-PC"
-                                      ],
-                          "correctIndex":  2
-                      },
-                      {
-                          "id":  "q_100",
-                          "text":  "Multi user systems provided cost savings for small business because they use a Single Processing Unit to link several..?",
-                          "options":  [
-                                          "Personal computers",
-                                          "Dumb terminals",
-                                          "Workstations",
-                                          "Mainframes"
-                                      ],
-                          "correctIndex":  1
-                      }
-                  ]
+  "title": "Question Bank - Computer Objective Questions (Part 1)",
+  "subject": "Module 8 - Computer Objective (Part 1)",
+  "pageCount": 39,
+  "processedPages": 39,
+  "detectedMode": "extracted",
+  "questions": [
+    {
+      "id": "q_1",
+      "text": "Every component of your computer is either",
+      "options": [
+        "software of CPU/RAM",
+        "hardware or software",
+        "application software or system software",
+        "input devices or output devices"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_2",
+      "text": "What is meant by a dedicated computer?",
+      "options": [
+        "Which is used by one person only",
+        "Which is meant for application software",
+        "Which uses one kind of software",
+        "Which is assigned one and only one task"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_3",
+      "text": "BIOS stands for..?",
+      "options": [
+        "Basic Input Output System",
+        "Basic Inner Outer Services",
+        "Better Input Output Services",
+        "Better Inner and Outer System"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_4",
+      "text": "A(n) ______ appearing on a web page opens another document when clicked .",
+      "options": [
+        "anchor",
+        "URL",
+        "hyperlink",
+        "reference"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_5",
+      "text": "A screen list of options in a program that tells you what is in that program ____________.",
+      "options": [
+        "screen",
+        "icon",
+        "menu",
+        "backup"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_6",
+      "text": "When you save your data to ________ it will remain intact even when the computer is turned off.",
+      "options": [
+        "RAM",
+        "Motherboard",
+        "Secondary storage device",
+        "Primary storage device"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_7",
+      "text": "Removing and replacing devices without turning off your computer is",
+      "options": [
+        "Hot swapping",
+        "Plug-n-Play",
+        "Bay swap",
+        "USB swapping"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_8",
+      "text": "Which type of template provides a design concept, fonts &colour scheme for presentation?",
+      "options": [
+        "Format",
+        "Design",
+        "Content",
+        "Normal"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_9",
+      "text": "In Word, Replace option is available on..?",
+      "options": [
+        "File Menu",
+        "View Menu",
+        "Edit Menu",
+        "Format Menu"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_10",
+      "text": "You cannot link excel worksheet data to a word document..?",
+      "options": [
+        "With the right drag method",
+        "with a hyperlink",
+        "with the copy and paste special commands",
+        "with the copy and paste button on the standard toolbar"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_11",
+      "text": "Which of the following is a wildcard that stands in the place of a series of letters?",
+      "options": [
+        "**",
+        "#",
+        "%",
+        "*"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_12",
+      "text": "Which out of the following is the least expensive computer?",
+      "options": [
+        "Home computer",
+        "Laptop microcomputer",
+        "Personal computer",
+        "Desktop computer"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_13",
+      "text": "The _______________ settings are automatic and standard.",
+      "options": [
+        "default",
+        "CPU",
+        "peripheral",
+        "user-friendly"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_14",
+      "text": "_________ is the most commonly used input device of a computer.",
+      "options": [
+        "Webcam",
+        "Keyboard",
+        "Microphone",
+        "Scanner"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_15",
+      "text": "A memory in CPU that holds program instructions, input data, intermediate results and the output information produced during processing is",
+      "options": [
+        "Secondary memory",
+        "Primary memory",
+        "Tertiary memory",
+        "Auxiliary memory"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_16",
+      "text": "_____________ contains volatile chips that temporarily store data or instructions.",
+      "options": [
+        "CPU",
+        "ROM",
+        "RAM",
+        "RMA"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_17",
+      "text": "Binary 1111 0001 is in hexadecimal will be.",
+      "options": [
+        "F1",
+        "F2",
+        "F5",
+        "A0"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_18",
+      "text": "The ability to easily add additional users means that a network is..?",
+      "options": [
+        "secure",
+        "dedicated",
+        "decentralized",
+        "scalable"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_19",
+      "text": "_________ processing used when a large mail-order company accumulates orders and processes them together in one large set.",
+      "options": [
+        "Batch",
+        "Online",
+        "Real-time",
+        "Group"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_20",
+      "text": "A major upgrade or revision of software is reflected in the use of?",
+      "options": [
+        "special symbols",
+        "decimal numbers",
+        "version letters",
+        "whole numbers"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_21",
+      "text": "The type of software that controls the internal operations in the computer, and control how the computer works with all its parts is which of the following ?",
+      "options": [
+        "shareware",
+        "Operating system software",
+        "application software",
+        "public domain software"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_22",
+      "text": "Which of the following is not a storage device?",
+      "options": [
+        "Monitor",
+        "CD",
+        "Hard disk",
+        "Floppy Disk"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_23",
+      "text": "In hexadecimal number 10 will bs as..?",
+      "options": [
+        "D",
+        "F",
+        "E",
+        "A"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_24",
+      "text": "Which of the following is related with persons associated with computing process?",
+      "options": [
+        "Hardware",
+        "Software",
+        "Firmware",
+        "Humanware"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_25",
+      "text": "What type of system is a LAN?",
+      "options": [
+        "Obsolete system",
+        "Single-user system",
+        "Local area network",
+        "Multiuser system"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_26",
+      "text": "A computer consists of?",
+      "options": [
+        "a central processing unit",
+        "a memory unit",
+        "Input and output units",
+        "all of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_27",
+      "text": "The process to divide the disc into tracks and sectors is ____________.",
+      "options": [
+        "Tracking",
+        "Formating",
+        "Crashing",
+        "Alloting"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_28",
+      "text": "The hardware device commonly referred to as the \"brain\" of the computer is the ____________.",
+      "options": [
+        "RAM chip",
+        "data input",
+        "CPU",
+        "secondary storage"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_29",
+      "text": "Which of the following is not a computer programming language?",
+      "options": [
+        "Windows 10",
+        "Pascal",
+        "BASIC",
+        "COBOL"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_30",
+      "text": "A computer consists of :",
+      "options": [
+        "A central processing unit",
+        "A memory",
+        "Input & output units",
+        "All of the above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_31",
+      "text": "Decimal 24 in octal will be..?",
+      "options": [
+        "30",
+        "20",
+        "10",
+        "00"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_32",
+      "text": "Which of the following is the user programmed semiconductor memory?",
+      "options": [
+        "SRAM",
+        "DRAM",
+        "EPROM",
+        "All of the above"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_33",
+      "text": "BCD 1001 0001 as will be in Decimal?",
+      "options": [
+        "49",
+        "91",
+        "89",
+        "31"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_34",
+      "text": "A Web _________ consists of one or more Web pages located on a Web server.",
+      "options": [
+        "hub",
+        "site",
+        "story",
+        "template"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_35",
+      "text": "Signed BINARY ‘1000010101’ means in decimal.",
+      "options": [
+        "-21",
+        "-15",
+        "+15",
+        "+21"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_36",
+      "text": "When you save to this, your data will remain when the computer is turned off.",
+      "options": [
+        "RAM",
+        "motherboard",
+        "secondary storage device",
+        "primary storage"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_37",
+      "text": "Which of the following logic families is well suited for high speed operations?",
+      "options": [
+        "TTL",
+        "ECL",
+        "MOS",
+        "CMOS"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_38",
+      "text": "DMA stands for _______________.",
+      "options": [
+        "Direct Memory Access",
+        "Distinct Memory Access",
+        "Direct Module Access",
+        "Direct Memory Allocation"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_39",
+      "text": "Which of the following is not a binary number?",
+      "options": [
+        "110",
+        "1001",
+        "100110",
+        "233"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_40",
+      "text": "What is the name of the storage device which is used to compensate for the difference in rates of flow of data from once device to another?",
+      "options": [
+        "Cache",
+        "Concentrator",
+        "Buffer",
+        "I/O device"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_41",
+      "text": "All of the following are examples of storage devices EXCEPT:",
+      "options": [
+        "hard disk drives",
+        "printers",
+        "floppy disk drives",
+        "CD drives"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_42",
+      "text": "Which of the following code used in present day computing was developed by IBM Corporation?",
+      "options": [
+        "ASCII",
+        "Hollerith Code",
+        "EBCDIC Code",
+        "Baudot Code"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_43",
+      "text": "________ is not a graphic file format that allows animation to be viewed on a computer.",
+      "options": [
+        "PNG",
+        "GIF",
+        "EMF",
+        "MP3"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_44",
+      "text": "Which of the following is not a binary number ?",
+      "options": [
+        "111011",
+        "1109",
+        "101001",
+        "10011"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_45",
+      "text": "Decimal 18 in octal will be..?",
+      "options": [
+        "21",
+        "29",
+        "20",
+        "22"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_46",
+      "text": "Programs that automatically submit your search request to several search engines simultaneously are called..?",
+      "options": [
+        "Metasearch engines",
+        "Webcrawlers",
+        "Spiders",
+        "Hits"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_47",
+      "text": "Which of the following functions is not performed by the CPU?",
+      "options": [
+        "Graphical display of data",
+        "Arithmetic calculations",
+        "Managing memory",
+        "None of these"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_48",
+      "text": "Which of the following must be contained in a URL?",
+      "options": [
+        "A protocol identifier",
+        "The letters WWW",
+        "The unique registered domain name",
+        "a protocol identifier, www. and the unique registered domain name"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_49",
+      "text": "In Excel, Chart are created using which option?",
+      "options": [
+        "Chart Wizard",
+        "Pivot Table",
+        "Pie Chart",
+        "Bar Chart"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_50",
+      "text": "ALU is?",
+      "options": [
+        "Access Logic Unit",
+        "Arithmetic Logic Unit",
+        "Array Logic Unit",
+        "Artificial Logic Unit"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_51",
+      "text": "The name for the way that computers manipulate data into information is called:",
+      "options": [
+        "programming",
+        "processing",
+        "storing",
+        "organizing"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_52",
+      "text": "Another word for the CPU is..?",
+      "options": [
+        "Microprocessor",
+        "Execute",
+        "Microchip",
+        "Decode"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_53",
+      "text": "Which of the following are the main components of a CPU ?",
+      "options": [
+        "Card reader and printing device",
+        "Control Unit and Arithmetic Logic Unit",
+        "Arithmetic Logic Unit and card reader",
+        "Analytical engine and control unit"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_54",
+      "text": "Which protocol provides e-mail facility among different hosts?",
+      "options": [
+        "TELNET",
+        "SMTP",
+        "FTP",
+        "SNMP"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_55",
+      "text": "Which of these language uses both interpreter and compiler?",
+      "options": [
+        "BASIC",
+        "COBOL",
+        "Java",
+        "C++"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_56",
+      "text": "After a picture has been taken with a digital camera and processed appropriately, the actual print of the picture is considered:",
+      "options": [
+        "data",
+        "output",
+        "input",
+        "the process"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_57",
+      "text": "A ___________ is used to read hand written or printed text to make a digital image that is stored in memory.",
+      "options": [
+        "printer",
+        "laser beam",
+        "mouse",
+        "Scanner"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_58",
+      "text": "Which of the following cannot be part of an email address?",
+      "options": [
+        "Period (.)",
+        "At sign (@)",
+        "Space ()",
+        "Underscore (_)"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_59",
+      "text": "In Excel data can be arranged in a worksheet in a easy to understand manner using.",
+      "options": [
+        "Auto formatting",
+        "Applying styles",
+        "Changing fonts",
+        "All of above"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_60",
+      "text": "The basic unit of a worksheet into which you enter data in Excel is called a ……?",
+      "options": [
+        "tab",
+        "cell",
+        "box",
+        "range"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_61",
+      "text": "Which is not an item of hardware ?",
+      "options": [
+        "An MP3 file",
+        "A keyboard",
+        "A disk drive",
+        "A monitor"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_62",
+      "text": "A computer is a box full of electronic:",
+      "options": [
+        "Switching devices",
+        "Chips",
+        "Circuits",
+        "Registers"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_63",
+      "text": "All the logical and mathematical calculations done by the computer happen in/on the",
+      "options": [
+        "system board",
+        "central control unit",
+        "central processing unit",
+        "memory"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_64",
+      "text": "Binary 1010 0001 is in hexadecimal will be.",
+      "options": [
+        "A1",
+        "A2",
+        "A5",
+        "A0"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_65",
+      "text": "A web address is also called a __________.",
+      "options": [
+        "LRU",
+        "URL",
+        "LUR",
+        "ULR"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_66",
+      "text": "_________ is not available on the Ruler of MS Word screen.",
+      "options": [
+        "Centre Indent",
+        "Right Indent",
+        "Left Indent",
+        "Tab stop box"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_67",
+      "text": "What is the difference between a CD-ROM and a CD-RW ?",
+      "options": [
+        "They are the same-just two different terms used by different manufacturers",
+        "A CD-ROM can be written to and a CD-RW cannot",
+        "A CD-RW can be written to, but a CD-ROM can only be read from",
+        "A CD-ROM holds more information than a CD-RW"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_68",
+      "text": "Removable media includes all, except",
+      "options": [
+        "CD-ROMs",
+        "Diskette",
+        "DVDs",
+        "Hard Disk Drive"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_69",
+      "text": "A set of choices on the screen is called a(n) __________.",
+      "options": [
+        "Menu",
+        "Reverse video",
+        "Action plan",
+        "Editor"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_70",
+      "text": "A program designed to destroy data on your computer which can travel to \"infect\" other computers is called a",
+      "options": [
+        "disease",
+        "torpedo",
+        "hurricane",
+        "virus"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_71",
+      "text": "What types of keys are 'Ctrl' and 'Shift'?",
+      "options": [
+        "adjustment",
+        "Function",
+        "modifier",
+        "Alphanumeric"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_72",
+      "text": "Junk e-mail is also called?",
+      "options": [
+        "spoof",
+        "crap",
+        "sniffer script",
+        "spam"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_73",
+      "text": "________ is the most important/powerful computer in a typicalnetwork.",
+      "options": [
+        "Network client",
+        "Desktop",
+        "Network switch",
+        "Network server"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_74",
+      "text": "Which of the following is the most suitable programming language for scientific purpose?",
+      "options": [
+        "COBOL",
+        "BASIC",
+        "FORTRAN",
+        "Power Point"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_75",
+      "text": "Decimal 64 in octal will be..?",
+      "options": [
+        "60",
+        "80",
+        "70",
+        "100"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_76",
+      "text": "Which is used to return to the first slide during the Slide-Show?",
+      "options": [
+        "Ctrl + 1",
+        "Shift + 1 + Enter",
+        "Ctrl + 1 + Enter",
+        "1 + Enter"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_77",
+      "text": "Creating a ______ means making a duplicate copy of important files so that when a problem occurs, you can restore those files using the copy.",
+      "options": [
+        "mirror",
+        "backup",
+        "printout",
+        "hotspot"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_78",
+      "text": "All the components of a computer are either ________ or _________.",
+      "options": [
+        "software, CPU/RAM",
+        "application software, system software",
+        "hardware, software",
+        "input device, output device"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_79",
+      "text": "A computer program that converts an entire program into machine language is called a/an –?",
+      "options": [
+        "Simulator",
+        "Interpreter",
+        "Compiler",
+        "Commander"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_80",
+      "text": "Which type of memory holds only the program and data that the CPU is presently processing?",
+      "options": [
+        "CMOS",
+        "ROM",
+        "RAM",
+        "ASCII"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_81",
+      "text": "The components that process data are located in the _________________ .",
+      "options": [
+        "output devices",
+        "input devices",
+        "system unit",
+        "storage component"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_82",
+      "text": "A repair for a known software bug, usually available at no charge on the internet, is called a(n)",
+      "options": [
+        "version",
+        "patch",
+        "tutorial",
+        "FAQ"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_83",
+      "text": "Which of the following is not related to e-mail?",
+      "options": [
+        "BCC",
+        "SPAM",
+        "Pen",
+        "CC"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_84",
+      "text": "The Analytical Engine developed during First Generation of computers used ___________ as a memory unit.",
+      "options": [
+        "RAM",
+        "Floppies",
+        "Punch Cards",
+        "Counter Wheels"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_85",
+      "text": "In one Octal character how many bits ..?",
+      "options": [
+        "3",
+        "2",
+        "1",
+        "0"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_86",
+      "text": "The _______________ manual tells you how to use a software program.",
+      "options": [
+        "documentation",
+        "technical",
+        "user",
+        "programming"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_87",
+      "text": "Each ________ on a menu performs a specific action.",
+      "options": [
+        "client",
+        "server",
+        "node",
+        "command"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_88",
+      "text": "Servers are computers that provide resources to other computers connected to a _____________ .",
+      "options": [
+        "mainframe",
+        "supercomputer",
+        "network",
+        "client"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_89",
+      "text": "Decimal 51 in octal will be..?",
+      "options": [
+        "60",
+        "61",
+        "62",
+        "63"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_90",
+      "text": "Back up of the data files will help prevent..?",
+      "options": [
+        "loss of confidentiality",
+        "duplication of data",
+        "virus infection",
+        "loss of data"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_91",
+      "text": "Binary ‘1011’ will be in Octal?",
+      "options": [
+        "7",
+        "13",
+        "14",
+        "6"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_92",
+      "text": "Who is known as father of Artificial Intelligence?",
+      "options": [
+        "John McCarthy",
+        "Vint Cerf",
+        "Dennis Ritchie",
+        "James Gosling"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_93",
+      "text": "A device for changing the connection on a connector to a different configuration is ___________.",
+      "options": [
+        "A converter",
+        "A component",
+        "An attachment",
+        "An adapter"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_94",
+      "text": "In hexadecimal number 14 will be as",
+      "options": [
+        "E",
+        "13",
+        "D",
+        "F"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_95",
+      "text": "For selecting or highlighting, which of the following is generally used?",
+      "options": [
+        "Icon",
+        "Mouse",
+        "Keyboard",
+        "Floppy Disk"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_96",
+      "text": "Moving process from main memory to disks is called?",
+      "options": [
+        "Swapping",
+        "Scheduling",
+        "Caching",
+        "Spooling"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_97",
+      "text": "Which among the following is the Extension of MS Access?",
+      "options": [
+        ".txt",
+        ".xls",
+        ".doc",
+        ".accdb and .mdb"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "q_98",
+      "text": "WAN stands for",
+      "options": [
+        "Wap Area Network",
+        "Wide Area Network",
+        "Wide Array Net",
+        "Wireless Area Network"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_99",
+      "text": "Name the first general purpose electronic computer.",
+      "options": [
+        "EDVAC",
+        "ADVAC",
+        "UNIVAC",
+        "IBM-PC"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_100",
+      "text": "Multi user systems provided cost savings for small business because they use a Single Processing Unit to link several..?",
+      "options": [
+        "Personal computers",
+        "Dumb terminals",
+        "Workstations",
+        "Mainframes"
+      ],
+      "correctIndex": 1
+    }
+  ]
 }
