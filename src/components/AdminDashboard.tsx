@@ -1731,10 +1731,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       : 'Student Results (Final)';
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 flex flex-col lg:flex-row">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col w-64 bg-white border-r border-slate-200 sticky top-0 h-screen shrink-0">
-        <div className="h-16 px-6 flex items-center gap-2.5 border-b border-slate-200">
+    <div className="h-screen w-full overflow-hidden bg-slate-50 flex flex-col lg:flex-row">
+      {/* Desktop Sidebar (Fixed Top Brand + Scrollable Nav + Fixed Bottom Logout Footer) */}
+      <aside className="hidden lg:flex lg:flex-col w-64 h-full bg-white border-r border-slate-200 shrink-0">
+        <div className="h-16 px-6 flex items-center gap-2.5 border-b border-slate-200 shrink-0">
           <div className="w-8 h-8 rounded-lg bg-[#064E4B] text-white flex items-center justify-center shrink-0">
             <ShieldCheck className="w-4 h-4" />
           </div>
@@ -1746,7 +1746,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
 
-        <nav className="flex-1 p-4 space-y-1">
+        <nav className="flex-1 overflow-y-auto p-4 space-y-1">
           <button
             type="button"
             onClick={() => {
@@ -1846,7 +1846,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
         </nav>
 
-        <div className="p-4 border-t border-slate-200 bg-slate-50/60">
+        <div className="p-4 border-t border-slate-200 bg-slate-50/80 shrink-0">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-8 h-8 rounded-full bg-teal-100 text-[#064E4B] flex items-center justify-center text-xs font-bold uppercase shrink-0">
               {(user?.displayName || loggedInAdminId || 'A').slice(0, 2)}
@@ -1940,9 +1940,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {/* Main Content Viewport */}
-      <div className="flex-1 flex flex-col min-w-0 w-full">
-        <header className="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-3 shrink-0">
+      {/* Main Content Viewport (Fixed Header + Independently Scrollable Body) */}
+      <div className="flex-1 flex flex-col h-full min-w-0 w-full overflow-hidden">
+        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-3 shrink-0 z-20">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -1997,7 +1997,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </header>
 
         {/* Mobile / Tablet Quick Tab Strip */}
-        <div className="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
+        <div className="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
           {(
             [
               { id: 'exams', label: `Exams (${exams.length})` },
@@ -2025,7 +2025,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           ))}
         </div>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 min-w-0">
+          <div className="max-w-7xl w-full mx-auto">
           {actionError && (
             <div className="mb-5 bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
               <span>{actionError}</span>
@@ -2486,11 +2487,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 ) : (
                   <>
-                    {/* Desktop Interactive Sortable Table */}
-                    <div className="hidden md:block overflow-x-auto">
+                    {/* Desktop Interactive Sortable Table (Sticky Header + Scrollable Rows) */}
+                    <div className="hidden md:block max-h-[calc(100vh-340px)] min-h-[260px] overflow-auto">
                       <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="border-b border-slate-200 bg-slate-100/80 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+                        <thead className="sticky top-0 z-10 bg-slate-100 shadow-[inset_0_-1px_0_#e2e8f0]">
+                          <tr className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                             <th className="py-3 pl-4 pr-2 w-10">
                               <span className="sr-only">Select</span>
                             </th>
@@ -2846,7 +2847,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
 
                     {/* Mobile / Small-Screen Responsive Exam Cards */}
-                    <div className="md:hidden divide-y divide-slate-200">
+                    <div className="md:hidden max-h-[calc(100vh-340px)] overflow-y-auto divide-y divide-slate-200">
                       {filteredExams.map((exam) => {
                         const attempts = submissionCountByExam.get(exam.id) ?? 0;
                         const isConfirmingDelete = confirmDeleteExamId === exam.id;
@@ -3017,6 +3018,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </div>
                         );
                       })}
+                    </div>
+
+                    {/* Fixed Table Footer */}
+                    <div className="px-4 sm:px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                      <span>
+                        Showing <strong className="text-slate-900">{filteredExams.length}</strong> of{' '}
+                        <strong className="text-slate-900">{exams.length}</strong> exams
+                        {selectedCategoryView && selectedCategoryView !== '__ALL__'
+                          ? ` in ${selectedCategoryView}`
+                          : ''}
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-500">
+                        Total Questions:{' '}
+                        <strong className="text-slate-800">
+                          {filteredExams.reduce((sum, e) => sum + (e.questionCount || 0), 0)}
+                        </strong>
+                      </span>
                     </div>
                   </>
                 )}
@@ -3834,6 +3852,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
           )}
+          </div>
         </main>
       </div>
 
