@@ -1918,7 +1918,7 @@ export function createApiApp(): express.Express {
       const remainingQs = params.toString();
       const normalizedRoute = routeParam.replace(/^\/+/, '');
       req.url = `/api/${normalizedRoute}${remainingQs ? `?${remainingQs}` : ''}`;
-    } else if (!pathname.startsWith('/api')) {
+    } else if (IS_VERCEL && !pathname.startsWith('/api')) {
       req.url = pathname.startsWith('/') ? `/api${rawUrl}` : `/api/${rawUrl}`;
     }
     next();
