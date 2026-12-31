@@ -20,10 +20,60 @@ async function startServer() {
     });
   };
 
+  const rebuildTailwindCssForEsbuild = async (): Promise<void> => {
+    try {
+      const { compile } = await import('tailwindcss');
+      const cssPath = path.resolve(process.cwd(), 'src/index.css');
+      if (!fs.existsSync(cssPath)) return;
+
+      const collectFiles = (dir: string, out: string[] = []): string[] => {
+        if (!fs.existsSync(dir)) return out;
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) collectFiles(full, out);
+          else if (/\.(tsx?|html)$/.test(entry.name)) out.push(full);
+        }
+        return out;
+      };
+
+      const scanFiles = [
+        path.resolve(process.cwd(), 'index.html'),
+        ...collectFiles(path.resolve(process.cwd(), 'src')),
+      ].filter((f) => fs.existsSync(f));
+
+      const candidates = new Set<string>();
+      for (const file of scanFiles) {
+        const text = fs.readFileSync(file, 'utf8');
+        const matches = text.match(/[A-Za-z0-9_!:\-\[\]\/.#%()]+/g) ?? [];
+        for (const m of matches) candidates.add(m);
+      }
+
+      const cssSource = fs.readFileSync(cssPath, 'utf8');
+      const twRoot = path.resolve(process.cwd(), 'node_modules/tailwindcss');
+      const compiled = await compile(cssSource, {
+        loadStylesheet: async (id: string) => {
+          const target =
+            id === 'tailwindcss' ? path.join(twRoot, 'index.css') : path.resolve(twRoot, id);
+          return {
+            path: target,
+            base: path.dirname(target),
+            content: fs.readFileSync(target, 'utf8'),
+          };
+        },
+      });
+      const builtCss = compiled.build(Array.from(candidates));
+      fs.mkdirSync(publicDir, { recursive: true });
+      fs.writeFileSync(path.join(publicDir, 'app-styles.css'), builtCss, 'utf8');
+    } catch (err) {
+      console.warn('[ExamDesk] Tailwind CSS refresh skipped, using cached app-styles.css:', err);
+    }
+  };
+
   const buildFrontendWithEsbuild = async (targetDir: string): Promise<string> => {
     const esbuild = await import('esbuild');
     const assetsDir = path.join(targetDir, 'assets');
     fs.mkdirSync(assetsDir, { recursive: true });
+    await rebuildTailwindCssForEsbuild();
 
     await esbuild.build({
       entryPoints: [path.resolve(process.cwd(), 'src/main.tsx')],
