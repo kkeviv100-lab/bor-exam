@@ -4,6 +4,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
+import { fileURLToPath } from 'url';
 import multer from 'multer';
 import type { PDFDocument as PDFDocumentType } from 'pdf-lib';
 import type { GoogleGenAI } from '@google/genai';
@@ -52,7 +53,10 @@ const SAMPLE_PDF_PATH = path.resolve(
   process.cwd(),
   'public/assets/aistudio/21db19be-9e88-43e5-8f4a-7c30355b871b1796872683259_02c467bf.pdf'
 );
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
+const CWD_DATA_DIR = path.resolve(process.cwd(), 'data');
+const RELATIVE_DATA_DIR = path.resolve(MODULE_DIR, '../data');
+const DATA_DIR = fs.existsSync(CWD_DATA_DIR) ? CWD_DATA_DIR : RELATIVE_DATA_DIR;
 const WRITABLE_DATA_DIR = IS_VERCEL ? path.join(os.tmpdir(), 'examdesk-data') : DATA_DIR;
 
 const SEED_EXAM_PATH = path.resolve(DATA_DIR, 'question-bank-seed.json');
@@ -1865,6 +1869,38 @@ async function processPdfBuffer(
 
 export function createApiApp(): express.Express {
   const app = express();
+
+  // Wrap Express 4 async route handlers so rejected promises always return JSON instead of crashing
+  for (const method of ['get', 'post', 'put', 'delete', 'patch'] as const) {
+    const original = app[method].bind(app);
+    (app as unknown as Record<string, (...args: unknown[]) => unknown>)[method] = (
+      routePath: unknown,
+      ...handlers: unknown[]
+    ) => {
+      const wrapped = handlers.map((fn) => {
+        if (typeof fn !== 'function' || fn.length >= 4) return fn;
+        return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+          Promise.resolve(
+            (fn as (r: express.Request, s: express.Response, n: express.NextFunction) => unknown)(
+              req,
+              res,
+              next
+            )
+          ).catch(next);
+        };
+      });
+      return (original as (...args: unknown[]) => unknown)(routePath, ...wrapped);
+    };
+  }
+
+  // Normalize stripped /api prefix if invoked behind a rewrite
+  app.use((req, _res, next) => {
+    if (req.url && !req.url.startsWith('/api')) {
+      req.url = req.url.startsWith('/') ? `/api${req.url}` : `/api/${req.url}`;
+    }
+    next();
+  });
+
   app.use(express.json({ limit: '5mb' }));
 
   const upload = multer({
