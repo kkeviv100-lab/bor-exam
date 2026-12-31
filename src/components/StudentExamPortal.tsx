@@ -302,8 +302,14 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
 
     saveTimerRef.current = window.setTimeout(() => {
       if (hasSubmittedRef.current || !latestPayloadRef.current) return;
-      void saveExamSessionProgress(exam, latestPayloadRef.current);
-    }, 350);
+      void saveExamSessionProgress(exam, latestPayloadRef.current).then((res) => {
+        if (res.closed && !hasSubmittedRef.current) {
+          hasSubmittedRef.current = true;
+          clearLocalSessionBackup(exam.id, studentName, studentRollNo);
+          setLoadError('Your exam session was finalized or closed by the administrator.');
+        }
+      });
+    }, 900);
 
     return () => {
       if (saveTimerRef.current !== null) {
@@ -323,11 +329,11 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
     pendingOption,
   ]);
 
-  // Periodic heartbeat every 10s so remaining time & active status stay fresh in Admin Exam Process
+  // Periodic heartbeat every 15s so remaining time & active status stay fresh in Admin Exam Process
   useEffect(() => {
     if (stage !== 'testing' || !exam) return;
     const heartbeat = window.setInterval(() => {
-      if (hasSubmittedRef.current || !latestPayloadRef.current) return;
+      if (document.hidden || hasSubmittedRef.current || !latestPayloadRef.current) return;
       const remainingNow = Math.max(
         0,
         Math.ceil((deadlineAtRef.current - Date.now()) / 1000)
@@ -335,10 +341,16 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
       void saveExamSessionProgress(exam, {
         ...latestPayloadRef.current,
         remainingSeconds: Math.min(exam.durationMinutes * 60, remainingNow),
+      }).then((res) => {
+        if (res.closed && !hasSubmittedRef.current) {
+          hasSubmittedRef.current = true;
+          clearLocalSessionBackup(exam.id, studentName, studentRollNo);
+          setLoadError('Your exam session was finalized or closed by the administrator.');
+        }
       });
-    }, 10000);
+    }, 15000);
     return () => window.clearInterval(heartbeat);
-  }, [stage, exam]);
+  }, [stage, exam, studentName, studentRollNo]);
 
   // Flush exact progress immediately if student closes tab, refreshes, or exits without submitting
   useEffect(() => {

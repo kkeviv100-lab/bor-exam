@@ -10,7 +10,7 @@ import { ExamDoc, SubmissionDoc } from '../types';
 import { formatDurationHuman } from '../lib/examService';
 
 interface ResultSummaryViewProps {
-  exam: ExamDoc;
+  exam: ExamDoc | null;
   submission: SubmissionDoc;
   allowBreakdown: boolean;
   isAdminInspector?: boolean;
@@ -28,7 +28,7 @@ export const ResultSummaryView: React.FC<ResultSummaryViewProps> = ({
 }) => {
   const [filter, setFilter] = useState<'all' | 'correct' | 'wrong' | 'skipped'>('all');
 
-  const items = exam.questions.map((q, idx) => {
+  const items = (exam?.questions ?? []).map((q, idx) => {
     const chosen = submission.answers[idx] ?? -1;
     const status: 'correct' | 'wrong' | 'skipped' =
       chosen === -1 ? 'skipped' : chosen === q.correctIndex ? 'correct' : 'wrong';
@@ -54,12 +54,12 @@ export const ResultSummaryView: React.FC<ResultSummaryViewProps> = ({
               {submission.passed ? (
                 <span className="inline-flex items-center gap-1.5 text-emerald-700">
                   <CheckCircle2 className="w-4 h-4" />
-                  Passed · Threshold {exam.passingPercent}%
+                  Passed{exam ? ` · Threshold ${exam.passingPercent}%` : ''}
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 text-red-700">
                   <XCircle className="w-4 h-4" />
-                  Needs Improvement · Threshold {exam.passingPercent}%
+                  Needs Improvement{exam ? ` · Threshold ${exam.passingPercent}%` : ''}
                 </span>
               )}
             </div>
@@ -153,7 +153,7 @@ export const ResultSummaryView: React.FC<ResultSummaryViewProps> = ({
       </div>
 
       {/* Question-by-Question Review */}
-      {allowBreakdown && (
+      {allowBreakdown && exam && (
         <div className="bg-white border border-slate-200 rounded-xl p-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
             <div>

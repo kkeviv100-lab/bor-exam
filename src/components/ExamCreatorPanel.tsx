@@ -25,7 +25,6 @@ import {
   PdfExtractionResult,
 } from '../types';
 import { getShareableExamUrl, importSpreadsheetFile, safeParseJson } from '../lib/examService';
-import { downloadSampleExcelTemplate } from '../lib/spreadsheetParser';
 
 interface ExamCreatorPanelProps {
   editingExam: ExamDoc | null;
@@ -618,9 +617,11 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
             <button
               type="button"
               onClick={() => {
-                downloadSampleExcelTemplate().catch(() => {
-                  setError('Unable to generate sample Excel template.');
-                });
+                import('../lib/spreadsheetParser')
+                  .then((m) => m.downloadSampleExcelTemplate())
+                  .catch(() => {
+                    setError('Unable to generate sample Excel template.');
+                  });
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#064E4B] bg-white border border-slate-300 hover:bg-teal-50 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { signInWithPopup, signOut } from 'firebase/auth';
 import {
@@ -32,6 +32,10 @@ import {
 } from 'lucide-react';
 import { auth, googleProvider } from '../lib/firebase';
 import {
+  AdminUnauthorizedError,
+  bulkDeleteLocalExams,
+  bulkDeleteLocalSessions,
+  bulkDeleteLocalSubmissions,
   claimLocalAdminPasscode,
   createExam,
   createLocalExam,
@@ -47,6 +51,7 @@ import {
   formatDurationClock,
   formatDurationHuman,
   getLocalAdminStatus,
+  getLocalExamById,
   getShareableExamUrl,
   listLocalExams,
   listLocalSessions,
@@ -69,8 +74,12 @@ import {
   SubmissionDoc,
   TraineeRecord,
 } from '../types';
-import { ExamCreatorPanel } from './ExamCreatorPanel';
-import { ResultSummaryView } from './ResultSummaryView';
+const ExamCreatorPanel = lazy(() =>
+  import('./ExamCreatorPanel').then((m) => ({ default: m.ExamCreatorPanel }))
+);
+const ResultSummaryView = lazy(() =>
+  import('./ResultSummaryView').then((m) => ({ default: m.ResultSummaryView }))
+);
 
 interface AdminDashboardProps {
   user: User | null;
@@ -100,9 +109,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<AdminTab>('exams');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Local No-Gmail Admin session (kept strictly in React memory, never localStorage)
-  const [localToken, setLocalToken] = useState<string | null>(null);
+  // Local No-Gmail Admin session (tab-scoped in sessionStorage, cleared on tab close or sign-out)
+  const [localToken, setLocalToken] = useState<string | null>(() => {
+    try {
+      return window.sessionStorage.getItem('examdesk_admin_token');
+    } catch {
+      return null;
+    }
+  });
   const [localAdminConfigured, setLocalAdminConfigured] = useState<boolean | null>(null);
+  const [serverlessNoEnvPasscode, setServerlessNoEnvPasscode] = useState(false);
+  const [serverlessNoPersistentStore, setServerlessNoPersistentStore] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [passcodeInput, setPasscodeInput] = useState('');
   const [confirmPasscodeInput, setConfirmPasscodeInput] = useState('');
   const [passcodeBusy, setPasscodeBusy] = useState(false);
@@ -140,7 +158,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [examStatusFilter, setExamStatusFilter] = useState<'all' | 'published' | 'paused'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [confirmDeleteExamId, setConfirmDeleteExamId] = useState<string | null>(null);
+  const [selectedExamIds, setSelectedExamIds] = useState<Set<string>>(new Set());
+  const [confirmBulkDeleteExams, setConfirmBulkDeleteExams] = useState(false);
+  const [bulkBusyExams, setBulkBusyExams] = useState(false);
   const [editingExam, setEditingExam] = useState<ExamDoc | null>(null);
+  const [loadingExamDetailId, setLoadingExamDetailId] = useState<string | null>(null);
 
   // Exam Process monitor filters & actions
   const [processExamFilter, setProcessExamFilter] = useState<string>('all');
@@ -148,32 +170,67 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [confirmDeleteSessionKey, setConfirmDeleteSessionKey] = useState<string | null>(null);
   const [confirmForceSubmitKey, setConfirmForceSubmitKey] = useState<string | null>(null);
   const [busySessionKey, setBusySessionKey] = useState<string | null>(null);
+  const [selectedSessionKeys, setSelectedSessionKeys] = useState<Set<string>>(new Set());
+  const [confirmBulkDeleteSessions, setConfirmBulkDeleteSessions] = useState(false);
+  const [bulkBusySessions, setBulkBusySessions] = useState(false);
 
   // Results filters & inspector
   const [resultsExamFilter, setResultsExamFilter] = useState<string>('all');
   const [resultsSearch, setResultsSearch] = useState('');
   const [inspectingSubmission, setInspectingSubmission] = useState<SubmissionDoc | null>(null);
+  const [inspectedExamOverride, setInspectedExamOverride] = useState<ExamDoc | null>(null);
+  const [loadingInspectExam, setLoadingInspectExam] = useState(false);
   const [confirmDeleteSubId, setConfirmDeleteSubId] = useState<string | null>(null);
+  const [selectedSubmissionIds, setSelectedSubmissionIds] = useState<Set<string>>(new Set());
+  const [confirmBulkDeleteSubs, setConfirmBulkDeleteSubs] = useState(false);
+  const [bulkBusySubs, setBulkBusySubs] = useState(false);
 
   const isAuthenticated = Boolean(localToken || user);
 
   useEffect(() => {
-    fetchNetworkInfo().then((info) => setLanUrls(info.lanUrls));
+    const isLocalhost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (isLocalhost) {
+      fetchNetworkInfo().then((info) => setLanUrls(info.lanUrls));
+    }
     listPublicLocalExams().then(setPublicExams);
     getLocalAdminStatus()
-      .then((status) => setLocalAdminConfigured(status.configured))
+      .then((status) => {
+        setLocalAdminConfigured(status.configured);
+        setServerlessNoEnvPasscode(Boolean(status.isServerless && !status.envOverride));
+        setServerlessNoPersistentStore(
+          Boolean(status.isServerless && status.persistentStore === false)
+        );
+      })
       .catch(() => setLocalAdminConfigured(true));
+  }, []);
+
+  const clearExpiredLocalSession = useCallback((message?: string) => {
+    try {
+      window.sessionStorage.removeItem('examdesk_admin_token');
+    } catch {
+      // ignore storage errors
+    }
+    setLocalToken(null);
+    if (message) setAuthError(message);
   }, []);
 
   const refreshDashboard = useCallback(
     async (activeToken: string | null, firebaseUser: User | null, silent = false) => {
       if (!activeToken && !firebaseUser) return;
-      if (!silent) setLoadingData(true);
+      if (!silent) {
+        setLoadingData(true);
+        setActionError(null);
+      }
       try {
-        const [localExams, cloudExams] = await Promise.all([
-          activeToken ? listLocalExams(activeToken) : Promise.resolve([]),
-          firebaseUser ? listOwnerExams(firebaseUser) : Promise.resolve([]),
-        ]);
+        const [localExams, cloudExams, localSessions, localSubs, localTrainees] =
+          await Promise.all([
+            activeToken ? listLocalExams(activeToken) : Promise.resolve([]),
+            firebaseUser ? listOwnerExams(firebaseUser) : Promise.resolve([]),
+            activeToken ? listLocalSessions(activeToken) : Promise.resolve([]),
+            activeToken ? listLocalSubmissions(activeToken) : Promise.resolve([]),
+            activeToken ? listLocalTrainees(activeToken) : Promise.resolve([]),
+          ]);
 
         const examMap = new Map<string, ExamDoc>();
         for (const e of [...localExams, ...cloudExams]) {
@@ -183,27 +240,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           (a, b) => b.createdAtMs - a.createdAtMs
         );
         setExams(combinedExams);
-
-        const [localSessions, localSubs, localTrainees, cloudSubs] = await Promise.all([
-          activeToken ? listLocalSessions(activeToken) : Promise.resolve([]),
-          activeToken ? listLocalSubmissions(activeToken) : Promise.resolve([]),
-          activeToken ? listLocalTrainees(activeToken) : Promise.resolve([]),
-          firebaseUser
-            ? listSubmissionsForExams(cloudExams, firebaseUser)
-            : Promise.resolve([]),
-        ]);
         setSessions(localSessions);
         setTrainees(localTrainees);
+
+        const cloudSubs = firebaseUser
+          ? await listSubmissionsForExams(cloudExams, firebaseUser)
+          : [];
         const combinedSubs = [...localSubs, ...cloudSubs].sort(
           (a, b) => b.submittedAtMs - a.submittedAtMs
         );
         setSubmissions(combinedSubs);
         setClockTickMs(Date.now());
+      } catch (err) {
+        if (err instanceof AdminUnauthorizedError) {
+          clearExpiredLocalSession(err.message);
+        } else if (!silent) {
+          setActionError(err instanceof Error ? err.message : 'Unable to refresh dashboard data.');
+        }
       } finally {
         if (!silent) setLoadingData(false);
       }
     },
-    []
+    [clearExpiredLocalSession]
   );
 
   useEffect(() => {
@@ -293,19 +351,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (activeTab !== 'process' && activeTab !== 'exams' && activeTab !== 'results') return;
     const pollMs = activeTab === 'process' ? 5000 : 12000;
     const timer = window.setInterval(() => {
-      void Promise.all([listLocalSessions(localToken), listLocalSubmissions(localToken)]).then(
-        ([liveSessions, liveSubs]) => {
+      if (document.hidden) return;
+      void Promise.all([listLocalSessions(localToken), listLocalSubmissions(localToken)])
+        .then(([liveSessions, liveSubs]) => {
           setSessions(liveSessions);
           setSubmissions((prev) => {
             const cloudOnly = prev.filter((s) => s.examOwnerId !== 'local_host');
             return [...liveSubs, ...cloudOnly].sort((a, b) => b.submittedAtMs - a.submittedAtMs);
           });
           setClockTickMs(Date.now());
-        }
-      );
+        })
+        .catch((err) => {
+          if (err instanceof AdminUnauthorizedError) {
+            clearExpiredLocalSession(err.message);
+          }
+        });
     }, pollMs);
     return () => window.clearInterval(timer);
-  }, [localToken, activeTab]);
+  }, [localToken, activeTab, clearExpiredLocalSession]);
 
   const handleLocalPasscodeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -328,8 +391,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         localAdminConfigured === false
           ? await claimLocalAdminPasscode(trimmed)
           : await loginLocalAdminPasscode(trimmed);
+      try {
+        window.sessionStorage.setItem('examdesk_admin_token', token);
+      } catch {
+        // ignore storage errors
+      }
       setLocalToken(token);
       setLocalAdminConfigured(true);
+      setActionError(null);
       setPasscodeInput('');
       setConfirmPasscodeInput('');
     } catch (err) {
@@ -356,11 +425,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleSignOut = async () => {
     if (localToken) {
       await logoutLocalAdmin(localToken);
+      try {
+        window.sessionStorage.removeItem('examdesk_admin_token');
+      } catch {
+        // ignore storage errors
+      }
       setLocalToken(null);
     }
     if (user) {
       await signOut(auth);
     }
+    setActionError(null);
     listPublicLocalExams().then(setPublicExams);
   };
 
@@ -393,62 +468,267 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
+  const handleOpenEditExam = async (exam: ExamDoc) => {
+    if ((exam.questions && exam.questions.length > 0) || !localToken || exam.ownerId !== 'local_host') {
+      setEditingExam(exam);
+      setActiveTab('create');
+      return;
+    }
+    setActionError(null);
+    setLoadingExamDetailId(exam.id);
+    try {
+      const fullExam = await getLocalExamById(exam.id, localToken);
+      setExams((prev) => prev.map((e) => (e.id === fullExam.id ? fullExam : e)));
+      setEditingExam(fullExam);
+      setActiveTab('create');
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(err instanceof Error ? err.message : 'Unable to load exam questions.');
+      }
+    } finally {
+      setLoadingExamDetailId(null);
+    }
+  };
+
+  const handleInspectSubmission = async (sub: SubmissionDoc) => {
+    setInspectingSubmission(sub);
+    const cached = exams.find((e) => e.id === sub.examId);
+    if (cached && cached.questions && cached.questions.length > 0) {
+      setInspectedExamOverride(cached);
+      return;
+    }
+    if (!localToken) {
+      setInspectedExamOverride(cached ?? null);
+      return;
+    }
+    setInspectedExamOverride(null);
+    setLoadingInspectExam(true);
+    try {
+      const fullExam = await getLocalExamById(sub.examId, localToken);
+      setInspectedExamOverride(fullExam);
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(err instanceof Error ? err.message : 'Unable to load exam answer key.');
+      }
+    } finally {
+      setLoadingInspectExam(false);
+    }
+  };
+
   const handleTogglePublish = async (exam: ExamDoc) => {
     const next = !exam.isPublished;
-    if (exam.ownerId === 'local_host' && localToken) {
-      await updateLocalExam(exam.id, { isPublished: next }, localToken);
-    } else {
-      await toggleExamPublished(exam.id, next);
+    setActionError(null);
+    try {
+      if (exam.ownerId === 'local_host' && localToken) {
+        await updateLocalExam(exam.id, { isPublished: next }, localToken);
+      } else {
+        await toggleExamPublished(exam.id, next);
+      }
+      setExams((prev) =>
+        prev.map((e) => (e.id === exam.id ? { ...e, isPublished: next } : e))
+      );
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to update exam status.');
     }
-    setExams((prev) =>
-      prev.map((e) => (e.id === exam.id ? { ...e, isPublished: next } : e))
-    );
   };
 
   const handleDeleteExam = async (exam: ExamDoc) => {
-    if (exam.ownerId === 'local_host' && localToken) {
-      await deleteLocalExam(exam.id, localToken);
-    } else {
-      await deleteExam(exam.id);
+    setActionError(null);
+    try {
+      if (exam.ownerId === 'local_host' && localToken) {
+        await deleteLocalExam(exam.id, localToken);
+      } else {
+        await deleteExam(exam.id);
+      }
+      setExams((prev) => prev.filter((e) => e.id !== exam.id));
+      setSessions((prev) => prev.filter((s) => s.examId !== exam.id));
+      setSelectedExamIds((prev) => {
+        if (!prev.has(exam.id)) return prev;
+        const next = new Set(prev);
+        next.delete(exam.id);
+        return next;
+      });
+      setConfirmDeleteExamId(null);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to delete exam.');
     }
-    setExams((prev) => prev.filter((e) => e.id !== exam.id));
-    setSubmissions((prev) => prev.filter((s) => s.examId !== exam.id));
-    setConfirmDeleteExamId(null);
+  };
+
+  const handleBulkDeleteExams = async () => {
+    const targets = exams.filter((ex) => {
+      if (!selectedExamIds.has(ex.id)) return false;
+      return ex.ownerId === 'local_host' ? Boolean(localToken) : Boolean(user);
+    });
+    if (targets.length === 0) return;
+
+    setActionError(null);
+    setBulkBusyExams(true);
+    try {
+      const localIds = targets.filter((e) => e.ownerId === 'local_host').map((e) => e.id);
+      const cloudIds = targets.filter((e) => e.ownerId !== 'local_host').map((e) => e.id);
+
+      if (localIds.length > 0 && localToken) {
+        await bulkDeleteLocalExams(localIds, localToken);
+      }
+      if (cloudIds.length > 0) {
+        await Promise.all(cloudIds.map((id) => deleteExam(id)));
+      }
+      const deletedSet = new Set(targets.map((e) => e.id));
+      setExams((prev) => prev.filter((e) => !deletedSet.has(e.id)));
+      setSessions((prev) => prev.filter((s) => !deletedSet.has(s.examId)));
+      setSelectedExamIds(new Set());
+      setConfirmBulkDeleteExams(false);
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(err instanceof Error ? err.message : 'Failed to delete selected exams.');
+      }
+    } finally {
+      setBulkBusyExams(false);
+    }
   };
 
   const handleDeleteSubmission = async (sub: SubmissionDoc) => {
-    if (sub.examOwnerId === 'local_host' && localToken) {
-      await deleteLocalSubmission(sub.id, localToken);
-    } else {
-      await deleteSubmission(sub.examId, sub.id);
+    setActionError(null);
+    try {
+      if (sub.examOwnerId === 'local_host' && localToken) {
+        await deleteLocalSubmission(sub.id, localToken);
+      } else {
+        await deleteSubmission(sub.examId, sub.id);
+      }
+      setSubmissions((prev) => prev.filter((s) => s.id !== sub.id));
+      setSelectedSubmissionIds((prev) => {
+        if (!prev.has(sub.id)) return prev;
+        const next = new Set(prev);
+        next.delete(sub.id);
+        return next;
+      });
+      setConfirmDeleteSubId(null);
+      if (inspectingSubmission?.id === sub.id) {
+        setInspectingSubmission(null);
+      }
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(err instanceof Error ? err.message : 'Failed to delete submission.');
+      }
     }
-    setSubmissions((prev) => prev.filter((s) => s.id !== sub.id));
-    setConfirmDeleteSubId(null);
-    if (inspectingSubmission?.id === sub.id) {
-      setInspectingSubmission(null);
+  };
+
+  const handleBulkDeleteSubmissions = async () => {
+    const targets = submissions.filter((s) => selectedSubmissionIds.has(s.id));
+    if (targets.length === 0) return;
+
+    setActionError(null);
+    setBulkBusySubs(true);
+    try {
+      const localIds = targets.filter((s) => s.examOwnerId === 'local_host').map((s) => s.id);
+      const cloudSubs = targets.filter((s) => s.examOwnerId !== 'local_host');
+
+      if (localIds.length > 0 && localToken) {
+        await bulkDeleteLocalSubmissions(localIds, localToken);
+      }
+      if (cloudSubs.length > 0) {
+        await Promise.all(cloudSubs.map((s) => deleteSubmission(s.examId, s.id)));
+      }
+      const deletedSet = new Set(targets.map((s) => s.id));
+      setSubmissions((prev) => prev.filter((s) => !deletedSet.has(s.id)));
+      if (inspectingSubmission && deletedSet.has(inspectingSubmission.id)) {
+        setInspectingSubmission(null);
+      }
+      setSelectedSubmissionIds(new Set());
+      setConfirmBulkDeleteSubs(false);
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(
+          err instanceof Error ? err.message : 'Failed to delete selected submissions.'
+        );
+      }
+    } finally {
+      setBulkBusySubs(false);
     }
   };
 
   const handleDeleteSession = async (session: ExamSessionDoc) => {
     if (!localToken) return;
+    setActionError(null);
     setBusySessionKey(session.sessionKey);
     try {
       await deleteLocalSession(session.sessionKey, localToken);
       setSessions((prev) => prev.filter((s) => s.sessionKey !== session.sessionKey));
+      setSelectedSessionKeys((prev) => {
+        if (!prev.has(session.sessionKey)) return prev;
+        const next = new Set(prev);
+        next.delete(session.sessionKey);
+        return next;
+      });
       setConfirmDeleteSessionKey(null);
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(
+          err instanceof Error ? err.message : 'Failed to discard in-progress session.'
+        );
+      }
     } finally {
       setBusySessionKey(null);
     }
   };
 
+  const handleBulkDeleteSessions = async () => {
+    if (!localToken) return;
+    const keys = sessions
+      .filter((s) => selectedSessionKeys.has(s.sessionKey))
+      .map((s) => s.sessionKey);
+    if (keys.length === 0) return;
+
+    setActionError(null);
+    setBulkBusySessions(true);
+    try {
+      await bulkDeleteLocalSessions(keys, localToken);
+      const deletedSet = new Set(keys);
+      setSessions((prev) => prev.filter((s) => !deletedSet.has(s.sessionKey)));
+      setSelectedSessionKeys(new Set());
+      setConfirmBulkDeleteSessions(false);
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(
+          err instanceof Error ? err.message : 'Failed to delete selected sessions.'
+        );
+      }
+    } finally {
+      setBulkBusySessions(false);
+    }
+  };
+
   const handleForceSubmitSession = async (session: ExamSessionDoc) => {
     if (!localToken) return;
+    setActionError(null);
     setBusySessionKey(session.sessionKey);
     try {
       const submission = await forceSubmitLocalSession(session.sessionKey, localToken);
       setSessions((prev) => prev.filter((s) => s.sessionKey !== session.sessionKey));
       setSubmissions((prev) => [submission, ...prev]);
       setConfirmForceSubmitKey(null);
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(
+          err instanceof Error ? err.message : 'Failed to finalize & submit in-progress exam.'
+        );
+      }
     } finally {
       setBusySessionKey(null);
     }
@@ -622,14 +902,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     a.click();
     URL.revokeObjectURL(url);
   };
-
-  if (!authReady) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-sm text-slate-500">Loading ExamDesk...</div>
-      </div>
-    );
-  }
 
   // Unauthenticated Home: Direct CBT Exam + No-Gmail Local Admin Passcode
   if (!isAuthenticated) {
@@ -875,6 +1147,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     : 'Enter your Admin Passcode to upload PDFs, manage exams, and export student scores.'}
                 </p>
 
+                {serverlessNoEnvPasscode && (
+                  <p className="mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
+                    Vercel hosting detected without <code className="font-mono font-semibold">ADMIN_PASSCODE</code>. Add <code className="font-mono font-semibold">ADMIN_PASSCODE</code> in Vercel Environment Variables and redeploy so your passcode stays permanent across restarts.
+                  </p>
+                )}
+
                 <form onSubmit={handleLocalPasscodeSubmit} className="mt-5 space-y-3.5">
                   <div>
                     <label className="block text-xs font-medium text-slate-700 mb-1.5">
@@ -948,7 +1226,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }
 
   const inspectedExam = inspectingSubmission
-    ? exams.find((e) => e.id === inspectingSubmission.examId) ?? null
+    ? inspectedExamOverride && inspectedExamOverride.id === inspectingSubmission.examId
+      ? inspectedExamOverride
+      : exams.find((e) => e.id === inspectingSubmission.examId) ?? null
     : null;
 
   const breadcrumbLabel =
@@ -1211,6 +1491,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </header>
 
         <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+          {actionError && (
+            <div className="mb-5 bg-red-50 border border-red-200 text-red-800 rounded-xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3">
+              <span>{actionError}</span>
+              <button
+                type="button"
+                onClick={() => setActionError(null)}
+                className="p-1 text-red-600 hover:text-red-900 rounded cursor-pointer shrink-0"
+                aria-label="Dismiss error"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {serverlessNoPersistentStore && (activeTab === 'process' || activeTab === 'results') && (
+            <div className="mb-5 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-4 py-3 text-xs leading-relaxed">
+              <strong>Vercel Storage Notice:</strong> Without Upstash Redis / Vercel KV connected, live Exam Process sessions and Student Results are stored in temporary serverless <code className="font-mono">/tmp</code> memory and may not sync across different server instances. Connect free Upstash Redis in Vercel Storage (sets <code className="font-mono">KV_REST_API_URL</code> &amp; <code className="font-mono">KV_REST_API_TOKEN</code>) for permanent multi-device Exam Process &amp; Results.
+            </div>
+          )}
+
           {/* TAB 1: ALL EXAMS */}
           {activeTab === 'exams' && (
             <div className="space-y-6">
@@ -1327,6 +1627,97 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 </div>
 
+                {filteredExams.length > 0 && (
+                  <div className="px-4 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <label className="inline-flex items-center gap-2 text-slate-700 font-medium cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={
+                          filteredExams.filter((ex) =>
+                            ex.ownerId === 'local_host' ? Boolean(localToken) : Boolean(user)
+                          ).length > 0 &&
+                          filteredExams
+                            .filter((ex) =>
+                              ex.ownerId === 'local_host' ? Boolean(localToken) : Boolean(user)
+                            )
+                            .every((ex) => selectedExamIds.has(ex.id))
+                        }
+                        onChange={(e) => {
+                          const manageableIds = filteredExams
+                            .filter((ex) =>
+                              ex.ownerId === 'local_host' ? Boolean(localToken) : Boolean(user)
+                            )
+                            .map((ex) => ex.id);
+                          setConfirmBulkDeleteExams(false);
+                          setSelectedExamIds((prev) => {
+                            const next = new Set(prev);
+                            if (e.target.checked) {
+                              for (const id of manageableIds) next.add(id);
+                            } else {
+                              for (const id of manageableIds) next.delete(id);
+                            }
+                            return next;
+                          });
+                        }}
+                        className="w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B] cursor-pointer"
+                      />
+                      <span>Select All ({filteredExams.length})</span>
+                    </label>
+
+                    {selectedExamIds.size > 0 && (
+                      <div className="inline-flex items-center gap-2">
+                        <span className="font-semibold text-slate-700">
+                          {selectedExamIds.size} selected
+                        </span>
+                        {confirmBulkDeleteExams ? (
+                          <div className="inline-flex items-center gap-2 bg-red-50 border border-red-200 rounded-md px-2.5 py-1">
+                            <button
+                              type="button"
+                              disabled={bulkBusyExams}
+                              onClick={handleBulkDeleteExams}
+                              className="font-semibold text-red-700 hover:underline cursor-pointer"
+                            >
+                              {bulkBusyExams
+                                ? 'Deleting...'
+                                : `Confirm Delete (${selectedExamIds.size})`}
+                            </button>
+                            <span className="text-slate-300">|</span>
+                            <button
+                              type="button"
+                              disabled={bulkBusyExams}
+                              onClick={() => setConfirmBulkDeleteExams(false)}
+                              className="text-slate-600 hover:underline cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmBulkDeleteExams(true)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-md transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Delete Selected ({selectedExamIds.size})
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedExamIds(new Set());
+                                setConfirmBulkDeleteExams(false);
+                              }}
+                              className="text-slate-500 hover:text-slate-800 cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {loadingData && exams.length === 0 ? (
                   <div className="p-8 space-y-3">
                     {[1, 2, 3].map((n) => (
@@ -1373,12 +1764,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       return (
                         <div
                           key={exam.id}
-                          className="p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors"
+                          className={`p-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors ${
+                            selectedExamIds.has(exam.id) ? 'bg-teal-50/40' : ''
+                          }`}
                         >
-                          <div className="min-w-0 flex-1">
-                            <h3 className="text-sm sm:text-base font-semibold text-slate-900 truncate">
-                              {exam.title}
-                            </h3>
+                          <div className="flex items-start gap-3 min-w-0 flex-1">
+                            {canManage && (
+                              <input
+                                type="checkbox"
+                                checked={selectedExamIds.has(exam.id)}
+                                onChange={(e) => {
+                                  setConfirmBulkDeleteExams(false);
+                                  setSelectedExamIds((prev) => {
+                                    const next = new Set(prev);
+                                    if (e.target.checked) next.add(exam.id);
+                                    else next.delete(exam.id);
+                                    return next;
+                                  });
+                                }}
+                                aria-label={`Select ${exam.title}`}
+                                className="mt-1 w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B] cursor-pointer shrink-0"
+                              />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <h3 className="text-sm sm:text-base font-semibold text-slate-900 truncate">
+                                {exam.title}
+                              </h3>
                             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
                               <span
                                 className={`font-semibold ${
@@ -1400,6 +1811,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               <span aria-hidden="true">·</span>
                               <span className="font-mono text-slate-400">{exam.id}</span>
                             </div>
+                          </div>
                           </div>
 
                           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1458,12 +1870,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    setEditingExam(exam);
-                                    setActiveTab('create');
-                                  }}
+                                  disabled={loadingExamDetailId === exam.id}
+                                  onClick={() => handleOpenEditExam(exam)}
                                   title="Edit exam"
-                                  className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors cursor-pointer"
+                                  className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-50 rounded-md transition-colors cursor-pointer"
                                 >
                                   <Pencil className="w-4 h-4" />
                                 </button>
@@ -1517,18 +1927,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {/* TAB 2: CREATE / EDIT FROM PDF OR EXCEL */}
           {activeTab === 'create' && (
-            <ExamCreatorPanel
-              key={editingExam?.id ?? 'new'}
-              editingExam={editingExam}
-              lanBaseUrl={primaryLanBase}
-              existingModules={availableModules}
-              onSave={handleSaveExam}
-              onCancel={() => {
-                setEditingExam(null);
-                setActiveTab('exams');
-              }}
-              onOpenExam={onOpenExam}
-            />
+            <Suspense
+              fallback={
+                <div className="bg-white border border-slate-200 rounded-xl p-8 text-sm text-slate-500">
+                  Loading exam editor...
+                </div>
+              }
+            >
+              <ExamCreatorPanel
+                key={editingExam?.id ?? 'new'}
+                editingExam={editingExam}
+                lanBaseUrl={primaryLanBase}
+                existingModules={availableModules}
+                onSave={handleSaveExam}
+                onCancel={() => {
+                  setEditingExam(null);
+                  setActiveTab('exams');
+                }}
+                onOpenExam={onOpenExam}
+              />
+            </Suspense>
           )}
 
           {/* TAB 3: EXAM PROCESS (LIVE AUTO-SAVED IN-PROGRESS SESSIONS) */}
@@ -1608,9 +2026,87 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
+                    {selectedSessionKeys.size > 0 && (
+                      <div className="px-4 py-2.5 bg-red-50/80 border-b border-red-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-semibold text-red-900">
+                          {selectedSessionKeys.size} in-progress session
+                          {selectedSessionKeys.size === 1 ? '' : 's'} selected
+                        </span>
+                        <div className="inline-flex items-center gap-2">
+                          {confirmBulkDeleteSessions ? (
+                            <div className="inline-flex items-center gap-2 bg-white border border-red-300 rounded-md px-2.5 py-1">
+                              <button
+                                type="button"
+                                disabled={bulkBusySessions}
+                                onClick={handleBulkDeleteSessions}
+                                className="font-semibold text-red-700 hover:underline cursor-pointer"
+                              >
+                                {bulkBusySessions
+                                  ? 'Deleting...'
+                                  : `Confirm Delete (${selectedSessionKeys.size})`}
+                              </button>
+                              <span className="text-slate-300">|</span>
+                              <button
+                                type="button"
+                                disabled={bulkBusySessions}
+                                onClick={() => setConfirmBulkDeleteSessions(false)}
+                                className="text-slate-600 hover:underline cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmBulkDeleteSessions(true)}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                Delete Selected ({selectedSessionKeys.size})
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedSessionKeys(new Set());
+                                  setConfirmBulkDeleteSessions(false);
+                                }}
+                                className="text-slate-600 hover:text-slate-900 cursor-pointer"
+                              >
+                                Clear
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
                     <table className="w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                          <th className="py-3 pl-4 pr-2 w-10">
+                            <input
+                              type="checkbox"
+                              aria-label="Select all filtered sessions"
+                              checked={
+                                filteredSessions.length > 0 &&
+                                filteredSessions.every((s) => selectedSessionKeys.has(s.sessionKey))
+                              }
+                              onChange={(e) => {
+                                setConfirmBulkDeleteSessions(false);
+                                const keys = filteredSessions.map((s) => s.sessionKey);
+                                setSelectedSessionKeys((prev) => {
+                                  const next = new Set(prev);
+                                  if (e.target.checked) {
+                                    for (const k of keys) next.add(k);
+                                  } else {
+                                    for (const k of keys) next.delete(k);
+                                  }
+                                  return next;
+                                });
+                              }}
+                              className="w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B] cursor-pointer"
+                            />
+                          </th>
                           <th className="py-3 px-4">Student &amp; ID</th>
                           <th className="py-3 px-4">Exam Module</th>
                           <th className="py-3 px-4">Progress</th>
@@ -1624,14 +2120,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {filteredSessions.map((sess) => {
                           const total = Math.max(1, sess.totalQuestions);
                           const pct = Math.round((sess.answeredCount / total) * 100);
-                          const isActiveNow = clockTickMs - sess.lastUpdatedAtMs <= 25000;
+                          const isActiveNow = clockTickMs - sess.lastUpdatedAtMs <= 35000;
                           const isBusy = busySessionKey === sess.sessionKey;
 
                           return (
                             <tr
                               key={sess.sessionKey}
-                              className="hover:bg-slate-50/70 transition-colors"
+                              className={`hover:bg-slate-50/70 transition-colors ${
+                                selectedSessionKeys.has(sess.sessionKey) ? 'bg-teal-50/40' : ''
+                              }`}
                             >
+                              <td className="py-3.5 pl-4 pr-2 w-10">
+                                <input
+                                  type="checkbox"
+                                  aria-label={`Select ${sess.studentName}`}
+                                  checked={selectedSessionKeys.has(sess.sessionKey)}
+                                  onChange={(e) => {
+                                    setConfirmBulkDeleteSessions(false);
+                                    setSelectedSessionKeys((prev) => {
+                                      const next = new Set(prev);
+                                      if (e.target.checked) next.add(sess.sessionKey);
+                                      else next.delete(sess.sessionKey);
+                                      return next;
+                                    });
+                                  }}
+                                  className="w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B] cursor-pointer"
+                                />
+                              </td>
                               <td className="py-3.5 px-4">
                                 <div className="font-semibold text-slate-900">
                                   {sess.studentName}
@@ -1827,9 +2342,87 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ) : (
                 <div className="overflow-x-auto">
+                  {selectedSubmissionIds.size > 0 && (
+                    <div className="px-4 py-2.5 bg-red-50/80 border-b border-red-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-red-900">
+                        {selectedSubmissionIds.size} result
+                        {selectedSubmissionIds.size === 1 ? '' : 's'} selected
+                      </span>
+                      <div className="inline-flex items-center gap-2">
+                        {confirmBulkDeleteSubs ? (
+                          <div className="inline-flex items-center gap-2 bg-white border border-red-300 rounded-md px-2.5 py-1">
+                            <button
+                              type="button"
+                              disabled={bulkBusySubs}
+                              onClick={handleBulkDeleteSubmissions}
+                              className="font-semibold text-red-700 hover:underline cursor-pointer"
+                            >
+                              {bulkBusySubs
+                                ? 'Deleting...'
+                                : `Confirm Delete (${selectedSubmissionIds.size})`}
+                            </button>
+                            <span className="text-slate-300">|</span>
+                            <button
+                              type="button"
+                              disabled={bulkBusySubs}
+                              onClick={() => setConfirmBulkDeleteSubs(false)}
+                              className="text-slate-600 hover:underline cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmBulkDeleteSubs(true)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-semibold text-white bg-red-600 hover:bg-red-700 rounded-md transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Delete Selected ({selectedSubmissionIds.size})
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedSubmissionIds(new Set());
+                                setConfirmBulkDeleteSubs(false);
+                              }}
+                              className="text-slate-600 hover:text-slate-900 cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                        <th className="py-3 pl-4 pr-2 w-10">
+                          <input
+                            type="checkbox"
+                            aria-label="Select all filtered results"
+                            checked={
+                              filteredSubmissions.length > 0 &&
+                              filteredSubmissions.every((s) => selectedSubmissionIds.has(s.id))
+                            }
+                            onChange={(e) => {
+                              setConfirmBulkDeleteSubs(false);
+                              const ids = filteredSubmissions.map((s) => s.id);
+                              setSelectedSubmissionIds((prev) => {
+                                const next = new Set(prev);
+                                if (e.target.checked) {
+                                  for (const id of ids) next.add(id);
+                                } else {
+                                  for (const id of ids) next.delete(id);
+                                }
+                                return next;
+                              });
+                            }}
+                            className="w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B] cursor-pointer"
+                          />
+                        </th>
                         <th className="py-3 px-4">Student</th>
                         <th className="py-3 px-4">Exam</th>
                         <th className="py-3 px-4 text-right">Score</th>
@@ -1844,8 +2437,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {filteredSubmissions.map((sub) => (
                         <tr
                           key={sub.id}
-                          className="hover:bg-slate-50/70 transition-colors"
+                          className={`hover:bg-slate-50/70 transition-colors ${
+                            selectedSubmissionIds.has(sub.id) ? 'bg-teal-50/40' : ''
+                          }`}
                         >
+                          <td className="py-3 pl-4 pr-2 w-10">
+                            <input
+                              type="checkbox"
+                              aria-label={`Select ${sub.studentName}`}
+                              checked={selectedSubmissionIds.has(sub.id)}
+                              onChange={(e) => {
+                                setConfirmBulkDeleteSubs(false);
+                                setSelectedSubmissionIds((prev) => {
+                                  const next = new Set(prev);
+                                  if (e.target.checked) next.add(sub.id);
+                                  else next.delete(sub.id);
+                                  return next;
+                                });
+                              }}
+                              className="w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B] cursor-pointer"
+                            />
+                          </td>
                           <td className="py-3 px-4">
                             <div className="font-medium text-slate-900">
                               {sub.studentName}
@@ -1888,7 +2500,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             <div className="inline-flex items-center gap-2">
                               <button
                                 type="button"
-                                onClick={() => setInspectingSubmission(sub)}
+                                onClick={() => handleInspectSubmission(sub)}
                                 className="px-2.5 py-1 text-xs font-medium text-[#064E4B] hover:bg-teal-50 rounded-md transition-colors cursor-pointer"
                               >
                                 Inspect
@@ -2125,7 +2737,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* Answer Sheet Inspector Modal */}
-      {inspectingSubmission && inspectedExam && (
+      {inspectingSubmission && (inspectedExam || loadingInspectExam) && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
           <div className="max-w-4xl w-full max-h-[90vh] overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl shadow-xl">
             <div className="sticky top-0 z-10 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
@@ -2139,19 +2751,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => setInspectingSubmission(null)}
+                onClick={() => {
+                  setInspectingSubmission(null);
+                  setInspectedExamOverride(null);
+                }}
                 className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-6">
-              <ResultSummaryView
-                exam={inspectedExam}
-                submission={inspectingSubmission}
-                allowBreakdown={true}
-                isAdminInspector={true}
-              />
+              {loadingInspectExam || !inspectedExam ? (
+                <div className="text-sm text-slate-500 py-8 text-center">
+                  Loading answer sheet and question key...
+                </div>
+              ) : (
+                <Suspense
+                  fallback={<div className="text-sm text-slate-500">Loading result summary...</div>}
+                >
+                  <ResultSummaryView
+                    exam={inspectedExam}
+                    submission={inspectingSubmission}
+                    allowBreakdown={true}
+                    isAdminInspector={true}
+                  />
+                </Suspense>
+              )}
             </div>
           </div>
         </div>

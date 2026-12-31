@@ -32,14 +32,6 @@ import {
   TraineeExamStatus,
   TraineeRecord,
 } from '../types';
-import bundledQuestionBank from '../data/question-bank-seed.json';
-import bundledExcelAndWord from '../data/excel-and-word-seed.json';
-import bundledEmailPart1 from '../data/email-etiquette-part-1-seed.json';
-import bundledEmailPart2 from '../data/email-etiquette-part-2-seed.json';
-import bundledAdditionalPart1 from '../data/additional-question-part-1-seed.json';
-import bundledAdditionalPart2 from '../data/additional-question-part-2-seed.json';
-import bundledAdditionalPart3 from '../data/additional-question-part-3-seed.json';
-import { parseSpreadsheetInBrowser } from './spreadsheetParser';
 
 export async function safeParseJson<T = Record<string, unknown>>(res: Response): Promise<T> {
   const raw = await res.text();
@@ -55,183 +47,139 @@ export async function safeParseJson<T = Record<string, unknown>>(res: Response):
   try {
     return JSON.parse(trimmed) as T;
   } catch {
-    throw new Error('Server returned an unexpected non-JSON response. Please retry or restart the server.');
+    throw new Error(
+      `Server returned an unexpected non-JSON response (HTTP ${res.status}). Please retry or restart the server.`
+    );
   }
 }
 
-function getBundledQuestionBankExam(): ExamDoc {
-  const questions = (bundledQuestionBank.questions ?? []) as MCQQuestion[];
-  const now = 1765300000000;
-  return {
-    id: 'question-bank',
-    title: bundledQuestionBank.title || 'Question Bank - Additional Type Questions',
-    subject: bundledQuestionBank.subject || 'Module 1 - Computer Fundamentals & MS Office',
+interface BundledExamMeta extends PublicExamSummary {
+  loadJson: () => Promise<{ title?: string; subject?: string; questions?: unknown[] }>;
+}
+
+const BUNDLED_EXAM_FALLBACKS: BundledExamMeta[] = [
+  {
+    id: 'computer-objective-part-2',
+    title: 'Question Bank - Computer Objective Questions (Part 2)',
+    subject: 'Module 9 - Computer Objective (Part 2)',
     description:
-      'Objective CBT test generated from Question Bank - Additional Type Questions PDF (104 MCQs). Select one option per question and click Save & Next to record your answer.',
-    ownerId: 'local_host',
-    ownerName: 'ExamDesk Local',
+      'Random 100-MCQ CBT test drawn from Questions 421–840 of Computer Objective Questions Bank. Select one option per question and click Save & Next to record your answer.',
     durationMinutes: 90,
     passingPercent: 40,
-    marksPerQuestion: 1,
-    negativeMarking: 0,
-    shuffleQuestions: false,
-    showResultBreakdown: true,
-    isPublished: true,
-    questionCount: questions.length,
-    questions,
-    createdAtMs: now,
-    updatedAtMs: now,
-  };
-}
-
-function getBundledExcelAndWordExam(): ExamDoc {
-  const questions = (bundledExcelAndWord.questions ?? []) as MCQQuestion[];
-  const now = 1765400000000;
-  return {
-    id: 'excel-and-word',
-    title: bundledExcelAndWord.title || 'Question Bank - Excel and Word',
-    subject: bundledExcelAndWord.subject || 'Module 2 - Excel and Word',
+    questionCount: 100,
+    createdAtMs: 1766100000000,
+    loadJson: () => import('../data/computer-objective-part-2-seed.json'),
+  },
+  {
+    id: 'computer-objective-part-1',
+    title: 'Question Bank - Computer Objective Questions (Part 1)',
+    subject: 'Module 8 - Computer Objective (Part 1)',
     description:
-      'Separate objective CBT test for Question Bank - Excel and Word (151 MCQs). Select one option per question and click Save & Next to record your answer.',
-    ownerId: 'local_host',
-    ownerName: 'ExamDesk Local',
-    durationMinutes: 120,
+      'Random 100-MCQ CBT test drawn from Questions 1–420 of Computer Objective Questions Bank. Select one option per question and click Save & Next to record your answer.',
+    durationMinutes: 90,
     passingPercent: 40,
-    marksPerQuestion: 1,
-    negativeMarking: 0,
-    shuffleQuestions: false,
-    showResultBreakdown: true,
-    isPublished: true,
-    questionCount: questions.length,
-    questions,
-    createdAtMs: now,
-    updatedAtMs: now,
-  };
-}
-
-function getBundledEmailEtiquettePart1Exam(): ExamDoc {
-  const questions = (bundledEmailPart1.questions ?? []) as MCQQuestion[];
-  const now = 1765500000000;
-  return {
-    id: 'email-etiquette-part-1',
-    title:
-      bundledEmailPart1.title ||
-      'Question Bank - Email Etiquette and Best Practices (Part 1)',
-    subject: bundledEmailPart1.subject || 'Module 3 - Email Etiquette (Part 1)',
-    description:
-      'Separate objective CBT test — Part 1 (Questions 1–161) of Question Bank - Email Etiquette and Best Practices. Select one option per question and click Save & Next to record your answer.',
-    ownerId: 'local_host',
-    ownerName: 'ExamDesk Local',
-    durationMinutes: 120,
-    passingPercent: 40,
-    marksPerQuestion: 1,
-    negativeMarking: 0,
-    shuffleQuestions: false,
-    showResultBreakdown: true,
-    isPublished: true,
-    questionCount: questions.length,
-    questions,
-    createdAtMs: now,
-    updatedAtMs: now,
-  };
-}
-
-function getBundledEmailEtiquettePart2Exam(): ExamDoc {
-  const questions = (bundledEmailPart2.questions ?? []) as MCQQuestion[];
-  const now = 1765600000000;
-  return {
-    id: 'email-etiquette-part-2',
-    title:
-      bundledEmailPart2.title ||
-      'Question Bank - Email Etiquette and Best Practices (Part 2)',
-    subject: bundledEmailPart2.subject || 'Module 4 - Email Etiquette (Part 2)',
-    description:
-      'Separate objective CBT test — Part 2 (Questions 162–322) of Question Bank - Email Etiquette and Best Practices. Select one option per question and click Save & Next to record your answer.',
-    ownerId: 'local_host',
-    ownerName: 'ExamDesk Local',
-    durationMinutes: 120,
-    passingPercent: 40,
-    marksPerQuestion: 1,
-    negativeMarking: 0,
-    shuffleQuestions: false,
-    showResultBreakdown: true,
-    isPublished: true,
-    questionCount: questions.length,
-    questions,
-    createdAtMs: now,
-    updatedAtMs: now,
-  };
-}
-
-function getBundledAdditionalQuestionPart1Exam(): ExamDoc {
-  const questions = (bundledAdditionalPart1.questions ?? []) as MCQQuestion[];
-  const now = 1765700000000;
-  return {
-    id: 'additional-question-part-1',
-    title:
-      bundledAdditionalPart1.title || 'Question Bank - Additional Question (Part 1)',
-    subject:
-      bundledAdditionalPart1.subject || 'Module 5 - Additional Question (Part 1)',
-    description:
-      'Separate objective CBT test — Part 1 (Questions 1–137) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
-    ownerId: 'local_host',
-    ownerName: 'ExamDesk Local',
-    durationMinutes: 120,
-    passingPercent: 40,
-    marksPerQuestion: 1,
-    negativeMarking: 0,
-    shuffleQuestions: false,
-    showResultBreakdown: true,
-    isPublished: true,
-    questionCount: questions.length,
-    questions,
-    createdAtMs: now,
-    updatedAtMs: now,
-  };
-}
-
-function getBundledAdditionalQuestionPart2Exam(): ExamDoc {
-  const questions = (bundledAdditionalPart2.questions ?? []) as MCQQuestion[];
-  const now = 1765800000000;
-  return {
-    id: 'additional-question-part-2',
-    title:
-      bundledAdditionalPart2.title || 'Question Bank - Additional Question (Part 2)',
-    subject:
-      bundledAdditionalPart2.subject || 'Module 6 - Additional Question (Part 2)',
-    description:
-      'Separate objective CBT test — Part 2 (Questions 138–274) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
-    ownerId: 'local_host',
-    ownerName: 'ExamDesk Local',
-    durationMinutes: 120,
-    passingPercent: 40,
-    marksPerQuestion: 1,
-    negativeMarking: 0,
-    shuffleQuestions: false,
-    showResultBreakdown: true,
-    isPublished: true,
-    questionCount: questions.length,
-    questions,
-    createdAtMs: now,
-    updatedAtMs: now,
-  };
-}
-
-function getBundledAdditionalQuestionPart3Exam(): ExamDoc {
-  const questions = (bundledAdditionalPart3.questions ?? []) as MCQQuestion[];
-  const now = 1765900000000;
-  return {
+    questionCount: 100,
+    createdAtMs: 1766000000000,
+    loadJson: () => import('../data/computer-objective-part-1-seed.json'),
+  },
+  {
     id: 'additional-question-part-3',
-    title:
-      bundledAdditionalPart3.title || 'Question Bank - Additional Question (Part 3)',
-    subject:
-      bundledAdditionalPart3.subject || 'Module 7 - Additional Question (Part 3)',
+    title: 'Question Bank - Additional Question (Part 3)',
+    subject: 'Module 7 - Additional Question (Part 3)',
     description:
       'Separate objective CBT test — Part 3 (Questions 275–410) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
-    ownerId: 'local_host',
-    ownerName: 'ExamDesk Local',
     durationMinutes: 120,
     passingPercent: 40,
+    questionCount: 136,
+    createdAtMs: 1765900000000,
+    loadJson: () => import('../data/additional-question-part-3-seed.json'),
+  },
+  {
+    id: 'additional-question-part-2',
+    title: 'Question Bank - Additional Question (Part 2)',
+    subject: 'Module 6 - Additional Question (Part 2)',
+    description:
+      'Separate objective CBT test — Part 2 (Questions 138–274) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
+    durationMinutes: 120,
+    passingPercent: 40,
+    questionCount: 137,
+    createdAtMs: 1765800000000,
+    loadJson: () => import('../data/additional-question-part-2-seed.json'),
+  },
+  {
+    id: 'additional-question-part-1',
+    title: 'Question Bank - Additional Question (Part 1)',
+    subject: 'Module 5 - Additional Question (Part 1)',
+    description:
+      'Separate objective CBT test — Part 1 (Questions 1–137) of Question Bank - Additional Question. Select one option per question and click Save & Next to record your answer.',
+    durationMinutes: 120,
+    passingPercent: 40,
+    questionCount: 137,
+    createdAtMs: 1765700000000,
+    loadJson: () => import('../data/additional-question-part-1-seed.json'),
+  },
+  {
+    id: 'email-etiquette-part-2',
+    title: 'Question Bank - Email Etiquette and Best Practices (Part 2)',
+    subject: 'Module 4 - Email Etiquette (Part 2)',
+    description:
+      'Separate objective CBT test — Part 2 (Questions 162–322) of Question Bank - Email Etiquette and Best Practices. Select one option per question and click Save & Next to record your answer.',
+    durationMinutes: 120,
+    passingPercent: 40,
+    questionCount: 161,
+    createdAtMs: 1765600000000,
+    loadJson: () => import('../data/email-etiquette-part-2-seed.json'),
+  },
+  {
+    id: 'email-etiquette-part-1',
+    title: 'Question Bank - Email Etiquette and Best Practices (Part 1)',
+    subject: 'Module 3 - Email Etiquette (Part 1)',
+    description:
+      'Separate objective CBT test — Part 1 (Questions 1–161) of Question Bank - Email Etiquette and Best Practices. Select one option per question and click Save & Next to record your answer.',
+    durationMinutes: 120,
+    passingPercent: 40,
+    questionCount: 161,
+    createdAtMs: 1765500000000,
+    loadJson: () => import('../data/email-etiquette-part-1-seed.json'),
+  },
+  {
+    id: 'excel-and-word',
+    title: 'Question Bank - Excel and Word',
+    subject: 'Module 2 - Excel and Word',
+    description:
+      'Separate objective CBT test for Question Bank - Excel and Word (151 MCQs). Select one option per question and click Save & Next to record your answer.',
+    durationMinutes: 120,
+    passingPercent: 40,
+    questionCount: 151,
+    createdAtMs: 1765400000000,
+    loadJson: () => import('../data/excel-and-word-seed.json'),
+  },
+  {
+    id: 'question-bank',
+    title: 'Question Bank - Additional Type Questions',
+    subject: 'Module 1 - Computer Fundamentals & MS Office',
+    description:
+      'Objective CBT test generated from Question Bank - Additional Type Questions PDF (104 MCQs). Select one option per question and click Save & Next to record your answer.',
+    durationMinutes: 90,
+    passingPercent: 40,
+    questionCount: 104,
+    createdAtMs: 1765300000000,
+    loadJson: () => import('../data/question-bank-seed.json'),
+  },
+];
+
+async function loadBundledFallbackExam(meta: BundledExamMeta): Promise<ExamDoc> {
+  const raw = await meta.loadJson();
+  const questions = (raw.questions ?? []) as MCQQuestion[];
+  return {
+    id: meta.id,
+    title: raw.title || meta.title,
+    subject: raw.subject || meta.subject,
+    description: meta.description,
+    ownerId: 'local_host',
+    ownerName: 'ExamDesk Local',
+    durationMinutes: meta.durationMinutes,
+    passingPercent: meta.passingPercent,
     marksPerQuestion: 1,
     negativeMarking: 0,
     shuffleQuestions: false,
@@ -239,8 +187,8 @@ function getBundledAdditionalQuestionPart3Exam(): ExamDoc {
     isPublished: true,
     questionCount: questions.length,
     questions,
-    createdAtMs: now,
-    updatedAtMs: now,
+    createdAtMs: meta.createdAtMs,
+    updatedAtMs: meta.createdAtMs,
   };
 }
 
@@ -372,38 +320,35 @@ export async function listPublicLocalExams(): Promise<PublicExamSummary[]> {
   } catch {
     // fallback below
   }
-  const fallbacks = [
-    getBundledAdditionalQuestionPart3Exam(),
-    getBundledAdditionalQuestionPart2Exam(),
-    getBundledAdditionalQuestionPart1Exam(),
-    getBundledEmailEtiquettePart2Exam(),
-    getBundledEmailEtiquettePart1Exam(),
-    getBundledExcelAndWordExam(),
-    getBundledQuestionBankExam(),
-  ];
-  return fallbacks.map((b) => ({
-    id: b.id,
-    title: b.title,
-    subject: b.subject,
-    description: b.description,
-    durationMinutes: b.durationMinutes,
-    passingPercent: b.passingPercent,
-    questionCount: b.questionCount,
-    createdAtMs: b.createdAtMs,
-  }));
+  return BUNDLED_EXAM_FALLBACKS.map(({ loadJson: _load, ...summary }) => summary);
 }
 
 export async function importSpreadsheetFile(file: File): Promise<SpreadsheetImportResult> {
+  const { parseSpreadsheetInBrowser } = await import('./spreadsheetParser');
   return parseSpreadsheetInBrowser(file);
+}
+
+export class AdminUnauthorizedError extends Error {
+  constructor(message = 'Admin session expired. Please sign in again.') {
+    super(message);
+    this.name = 'AdminUnauthorizedError';
+  }
 }
 
 export async function getLocalAdminStatus(): Promise<{
   configured: boolean;
   envOverride: boolean;
+  isServerless?: boolean;
+  persistentStore?: boolean;
 }> {
   const res = await fetch('/api/admin/status');
   if (!res.ok) throw new Error('Unable to reach local server.');
-  return safeParseJson<{ configured: boolean; envOverride: boolean }>(res);
+  return safeParseJson<{
+    configured: boolean;
+    envOverride: boolean;
+    isServerless?: boolean;
+    persistentStore?: boolean;
+  }>(res);
 }
 
 export async function claimLocalAdminPasscode(passcode: string): Promise<string> {
@@ -443,12 +388,28 @@ function bearerHeaders(token: string): Record<string, string> {
 }
 
 export async function listLocalExams(token: string): Promise<ExamDoc[]> {
-  const res = await fetch('/api/local/exams', {
+  const res = await fetch('/api/local/exams?summary=1', {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!res.ok) return [];
-  const data = await safeParseJson<{ exams?: ExamDoc[] }>(res).catch(() => ({ exams: [] }));
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to load exams.');
+  }
+  const data = await safeParseJson<{ exams?: ExamDoc[] }>(res);
   return Array.isArray(data?.exams) ? data.exams : [];
+}
+
+export async function getLocalExamById(examId: string, token: string): Promise<ExamDoc> {
+  const res = await fetch(`/api/local/exams/${encodeURIComponent(examId)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to load exam details.');
+  }
+  return safeParseJson<ExamDoc>(res);
 }
 
 export async function createLocalExam(draft: ExamDraft, token: string): Promise<ExamDoc> {
@@ -489,9 +450,23 @@ export async function deleteLocalExam(examId: string, token: string): Promise<vo
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   });
+  if (res.status === 401) throw new AdminUnauthorizedError();
   if (!res.ok) {
     const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
     throw new Error(data?.error || 'Failed to delete local exam.');
+  }
+}
+
+export async function bulkDeleteLocalExams(examIds: string[], token: string): Promise<void> {
+  const res = await fetch('/api/local/exams/bulk-delete', {
+    method: 'POST',
+    headers: bearerHeaders(token),
+    body: JSON.stringify({ examIds }),
+  });
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to delete selected exams.');
   }
 }
 
@@ -499,10 +474,12 @@ export async function listLocalSubmissions(token: string): Promise<SubmissionDoc
   const res = await fetch('/api/local/submissions', {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!res.ok) return [];
-  const data = await safeParseJson<{ submissions?: SubmissionDoc[] }>(res).catch(() => ({
-    submissions: [],
-  }));
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to load student results.');
+  }
+  const data = await safeParseJson<{ submissions?: SubmissionDoc[] }>(res);
   return Array.isArray(data?.submissions) ? data.submissions : [];
 }
 
@@ -510,10 +487,28 @@ export async function deleteLocalSubmission(
   submissionId: string,
   token: string
 ): Promise<void> {
-  await fetch(`/api/local/submissions/${encodeURIComponent(submissionId)}`, {
+  const res = await fetch(`/api/local/submissions/${encodeURIComponent(submissionId)}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   });
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to delete submission.');
+  }
+}
+
+export async function bulkDeleteLocalSubmissions(ids: string[], token: string): Promise<void> {
+  const res = await fetch('/api/local/submissions/bulk-delete', {
+    method: 'POST',
+    headers: bearerHeaders(token),
+    body: JSON.stringify({ ids }),
+  });
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to delete selected submissions.');
+  }
 }
 
 // --- Live Exam Process (Session Save / Resume / Auto-Delete on Submit) ---
@@ -585,6 +580,7 @@ export async function startOrResumeExamSession(
   const cleanRoll = studentRollNo.trim().slice(0, LIMITS.STUDENT_ROLL_MAX);
 
   if (exam.ownerId === 'local_host') {
+    let rejectedMessage: string | null = null;
     try {
       const res = await fetch('/api/local/sessions/start-or-resume', {
         method: 'POST',
@@ -602,9 +598,17 @@ export async function startOrResumeExamSession(
           writeLocalSessionBackup(data.session);
           return { resumed: Boolean(data.resumed), session: data.session };
         }
+      } else if (res.status >= 400 && res.status < 500) {
+        const errData = await safeParseJson<{ error?: string }>(res).catch(() => ({
+          error: undefined,
+        }));
+        rejectedMessage = errData?.error || 'Unable to start exam session.';
       }
     } catch {
       // fall back to localStorage backup below
+    }
+    if (rejectedMessage) {
+      throw new Error(rejectedMessage);
     }
   }
 
@@ -763,10 +767,12 @@ export async function listLocalSessions(token: string): Promise<ExamSessionDoc[]
   const res = await fetch('/api/local/sessions', {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!res.ok) return [];
-  const data = await safeParseJson<{ sessions?: ExamSessionDoc[] }>(res).catch(() => ({
-    sessions: [],
-  }));
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to load live exam sessions.');
+  }
+  const data = await safeParseJson<{ sessions?: ExamSessionDoc[] }>(res);
   return Array.isArray(data?.sessions) ? data.sessions : [];
 }
 
@@ -775,9 +781,26 @@ export async function deleteLocalSession(sessionKey: string, token: string): Pro
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   });
+  if (res.status === 401) throw new AdminUnauthorizedError();
   if (!res.ok) {
     const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
     throw new Error(data?.error || 'Failed to delete in-progress session.');
+  }
+}
+
+export async function bulkDeleteLocalSessions(
+  sessionKeys: string[],
+  token: string
+): Promise<void> {
+  const res = await fetch('/api/local/sessions/bulk-delete', {
+    method: 'POST',
+    headers: bearerHeaders(token),
+    body: JSON.stringify({ sessionKeys }),
+  });
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to delete selected sessions.');
   }
 }
 
@@ -792,6 +815,7 @@ export async function forceSubmitLocalSession(
       headers: { Authorization: `Bearer ${token}` },
     }
   );
+  if (res.status === 401) throw new AdminUnauthorizedError();
   const data = await safeParseJson<SubmissionDoc & { error?: string }>(res);
   if (!res.ok) {
     throw new Error(data?.error || 'Failed to finalize in-progress exam.');
@@ -834,26 +858,9 @@ export async function getExamById(examId: string): Promise<ExamDoc | null> {
     // ignore and check fallback
   }
 
-  if (examId === 'question-bank') {
-    return getBundledQuestionBankExam();
-  }
-  if (examId === 'excel-and-word') {
-    return getBundledExcelAndWordExam();
-  }
-  if (examId === 'email-etiquette-part-1') {
-    return getBundledEmailEtiquettePart1Exam();
-  }
-  if (examId === 'email-etiquette-part-2') {
-    return getBundledEmailEtiquettePart2Exam();
-  }
-  if (examId === 'additional-question-part-1') {
-    return getBundledAdditionalQuestionPart1Exam();
-  }
-  if (examId === 'additional-question-part-2') {
-    return getBundledAdditionalQuestionPart2Exam();
-  }
-  if (examId === 'additional-question-part-3') {
-    return getBundledAdditionalQuestionPart3Exam();
+  const bundledMeta = BUNDLED_EXAM_FALLBACKS.find((b) => b.id === examId);
+  if (bundledMeta) {
+    return loadBundledFallbackExam(bundledMeta);
   }
 
   const path = `exams/${examId}`;
@@ -1201,10 +1208,12 @@ export async function listLocalTrainees(token: string): Promise<TraineeRecord[]>
   const res = await fetch('/api/local/trainees', {
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!res.ok) return [];
-  const data = await safeParseJson<{ trainees?: TraineeRecord[] }>(res).catch(() => ({
-    trainees: [],
-  }));
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to load trainees.');
+  }
+  const data = await safeParseJson<{ trainees?: TraineeRecord[] }>(res);
   return Array.isArray(data.trainees) ? data.trainees : [];
 }
 

@@ -3,13 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from './lib/firebase';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { AdminDashboard } from './components/AdminDashboard';
-import { StudentExamPortal } from './components/StudentExamPortal';
-import { TraineePortal } from './components/TraineePortal';
+
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const StudentExamPortal = lazy(() =>
+  import('./components/StudentExamPortal').then((m) => ({ default: m.StudentExamPortal }))
+);
+const TraineePortal = lazy(() =>
+  import('./components/TraineePortal').then((m) => ({ default: m.TraineePortal }))
+);
 
 type AppRoute =
   | { mode: 'trainee'; examId: string | null }
@@ -64,12 +71,16 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
+    if (route.mode !== 'admin') {
+      setAuthReady(true);
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setAuthReady(true);
     });
     return unsubscribe;
-  }, []);
+  }, [route.mode]);
 
   useEffect(() => {
     const syncLocation = () => setRoute(parseRouteFromLocation());
@@ -89,24 +100,32 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      {route.mode === 'trainee' ? (
-        <TraineePortal
-          initialExamId={route.examId}
-          onNavigateUrl={navigate}
-        />
-      ) : route.mode === 'exam' ? (
-        <StudentExamPortal
-          examId={route.examId}
-          onNavigateHome={() => navigate('/')}
-        />
-      ) : (
-        <AdminDashboard
-          user={user}
-          authReady={authReady}
-          onOpenExam={(id) => navigate(`/exam/${id}`)}
-          onOpenTraineePortal={() => navigate('/trainee')}
-        />
-      )}
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+            <div className="text-sm text-slate-500">Loading ExamDesk...</div>
+          </div>
+        }
+      >
+        {route.mode === 'trainee' ? (
+          <TraineePortal
+            initialExamId={route.examId}
+            onNavigateUrl={navigate}
+          />
+        ) : route.mode === 'exam' ? (
+          <StudentExamPortal
+            examId={route.examId}
+            onNavigateHome={() => navigate('/')}
+          />
+        ) : (
+          <AdminDashboard
+            user={user}
+            authReady={authReady}
+            onOpenExam={(id) => navigate(`/exam/${id}`)}
+            onOpenTraineePortal={() => navigate('/trainee')}
+          />
+        )}
+      </Suspense>
     </ErrorBoundary>
   );
 }

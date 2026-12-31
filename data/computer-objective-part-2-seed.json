@@ -1,0 +1,1109 @@
+{
+    "title":  "Question Bank - Computer Objective Questions (Part 2)",
+    "subject":  "Module 9 - Computer Objective (Part 2)",
+    "pageCount":  39,
+    "processedPages":  39,
+    "detectedMode":  "extracted",
+    "questions":  [
+                      {
+                          "id":  "q_1",
+                          "text":  "While browsing internet, what do we call the area of storage that compensates for the different speeds of data flow or timings of events by temporarily holding a block of data that is waiting to be processed?",
+                          "options":  [
+                                          "Cache",
+                                          "Buffer",
+                                          "Flash",
+                                          "Trash"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_2",
+                          "text":  "You click at B to make the text... ?",
+                          "options":  [
+                                          "italics",
+                                          "underlined",
+                                          "italics and underlined",
+                                          "bold"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_3",
+                          "text":  "A keyboard is _________ device.",
+                          "options":  [
+                                          "black",
+                                          "input",
+                                          "output",
+                                          "word Process"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_4",
+                          "text":  "Number 25 in BCD?",
+                          "options":  [
+                                          "100 101",
+                                          "0010 0101",
+                                          "0100 101",
+                                          "100 1001"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_5",
+                          "text":  "In recent years, people can approach government department or offices through internet the mechanism is known as__________.",
+                          "options":  [
+                                          "Internet Government",
+                                          "E-Governance",
+                                          "Web Government meeting",
+                                          "All of the above"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_6",
+                          "text":  "Decimal 16 in octal will be..?",
+                          "options":  [
+                                          "16",
+                                          "20",
+                                          "14",
+                                          "13"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_7",
+                          "text":  "Decimal 20 in octal will be..?",
+                          "options":  [
+                                          "21",
+                                          "22",
+                                          "24",
+                                          "29"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_8",
+                          "text":  "_______________ is an example of input device.",
+                          "options":  [
+                                          "Keyboard",
+                                          "Monitor",
+                                          "Mouse",
+                                          "Both 1 \u0026 3"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_9",
+                          "text":  "The group of data and operations together are known as..?",
+                          "options":  [
+                                          "Object",
+                                          "Function",
+                                          "Class",
+                                          "Structure"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_10",
+                          "text":  "____________ is the study of molecules and structures whose size ranges from 1 to 100 nanometers.",
+                          "options":  [
+                                          "Nanoscience",
+                                          "Microelectrodes",
+                                          "Computer forensics",
+                                          "Artificial intelligence"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_11",
+                          "text":  "The instructions to a computer are given in _____________ language.",
+                          "options":  [
+                                          "machine",
+                                          "codes",
+                                          "assembly",
+                                          "compiler"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_12",
+                          "text":  "A(n) __________ contains commands that can be selected.",
+                          "options":  [
+                                          "Pointer",
+                                          "menu",
+                                          "icon",
+                                          "button"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_13",
+                          "text":  "Capital letters on a keyboard are referred to as _________.",
+                          "options":  [
+                                          "Caps lock key",
+                                          "Grownups",
+                                          "Big guys",
+                                          "Lower case letters"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_14",
+                          "text":  "The process of starting or restarting a computer system by loading instruction from a secondary storage device into the computer memory is called:",
+                          "options":  [
+                                          "Duping",
+                                          "Booting",
+                                          "Padding",
+                                          "All of the above"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_15",
+                          "text":  "A series of instructions that tells a computer what to do and how to do it is called ___________.",
+                          "options":  [
+                                          "program",
+                                          "command",
+                                          "user response",
+                                          "processor"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_16",
+                          "text":  "In Excel you can copy cell formats from one cell to another by using the.",
+                          "options":  [
+                                          "Backspace key",
+                                          "Default font",
+                                          "Format painter",
+                                          "Formatting toolbar"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_17",
+                          "text":  "Software that manages data in more than one file at a time and these files are treated as tables with rows and columns rather than as lists of records is:",
+                          "options":  [
+                                          "Relational Data Base Management System",
+                                          "Document Base Management System",
+                                          "Documentation Package",
+                                          "MS - Excel"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_18",
+                          "text":  "A string of eight 0s and 1s is called a:",
+                          "options":  [
+                                          "megabyte",
+                                          "byte",
+                                          "kilobyte",
+                                          "gigabyte"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_19",
+                          "text":  "What is Windows Explorer?",
+                          "options":  [
+                                          "A drive",
+                                          "A personal computer",
+                                          "A network",
+                                          "A file manager"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_20",
+                          "text":  "A _______is a major database object used to display information in a printable page format.",
+                          "options":  [
+                                          "form",
+                                          "query",
+                                          "report",
+                                          "table"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_21",
+                          "text":  "To delete an incorrect character in a document, _______ to erase to the right of the insertion point",
+                          "options":  [
+                                          "press the left mouse key",
+                                          "press the Delete key",
+                                          "press the Backspace key",
+                                          "press the F9 key"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_22",
+                          "text":  "A computer program is..?",
+                          "options":  [
+                                          "a set of instructions that enable the computer to solve a problem or perform a task",
+                                          "main memory",
+                                          "pseudocode",
+                                          "a flow chart"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_23",
+                          "text":  "What are two types of output devices?",
+                          "options":  [
+                                          "Monitor and Speaker",
+                                          "Keyboard and mouse",
+                                          "Storage-disks (floppy, CD)",
+                                          "Pendrive and mouse"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_24",
+                          "text":  "Which of the following is a permanent memory?",
+                          "options":  [
+                                          "SRAM",
+                                          "DRAM",
+                                          "ROM",
+                                          "All the above"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_25",
+                          "text":  "What type of software is most useful for the creation of brouchers, posters and newsletters ?",
+                          "options":  [
+                                          "Spread sheet software",
+                                          "web authorising software",
+                                          "Multimedia authorising software",
+                                          "Desktop publishing software"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_26",
+                          "text":  "Total different characters is hexadecimal..?",
+                          "options":  [
+                                          "16",
+                                          "7",
+                                          "2",
+                                          "8"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_27",
+                          "text":  "Decimal 80 in octal will be..?",
+                          "options":  [
+                                          "80",
+                                          "90",
+                                          "100",
+                                          "120"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_28",
+                          "text":  "Micro Processor speed is measured in..?",
+                          "options":  [
+                                          "megabytes",
+                                          "bytes",
+                                          "kilobytes",
+                                          "gigahertz"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_29",
+                          "text":  "The portion of the CPU that coordinates the activities of all other computer components is the â€¦?",
+                          "options":  [
+                                          "motherboard",
+                                          "coordination board",
+                                          "control unit",
+                                          "arithmetic logic unit"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_30",
+                          "text":  "___________ applications refers to those applications in which text, sound, graphics, motion video and animation are all combined.",
+                          "options":  [
+                                          "Videography",
+                                          "Multimedia",
+                                          "Animation",
+                                          "Flash"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_31",
+                          "text":  "The CPU and memory are located on the:",
+                          "options":  [
+                                          "expansion board",
+                                          "motherboard",
+                                          "storage device",
+                                          "output device"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_32",
+                          "text":  "What is the Short cut key for line break?",
+                          "options":  [
+                                          "CTRL + Enter",
+                                          "Alt + Space",
+                                          "Shift + Enter",
+                                          "Space + Enter"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_33",
+                          "text":  "A device that is connected to the motherboard is called?",
+                          "options":  [
+                                          "an external device",
+                                          "an adjunct device",
+                                          "a peripheral device",
+                                          "a ribbon cable"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_34",
+                          "text":  "A computer cannot \"boot\" if it does not have the ____________.",
+                          "options":  [
+                                          "Compiler",
+                                          "Loader",
+                                          "Operating System",
+                                          "assembler"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_35",
+                          "text":  "The process of moving from main memory to disk is called..?",
+                          "options":  [
+                                          "Caching",
+                                          "Swapping",
+                                          "Spooling",
+                                          "Transferring"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_36",
+                          "text":  "All of the following are examples of real security and privacy risks EXCEPT:",
+                          "options":  [
+                                          "hackers",
+                                          "Browser",
+                                          "viruses",
+                                          "identity theft"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_37",
+                          "text":  "Binary 10 100001 is in octal will be.",
+                          "options":  [
+                                          "241",
+                                          "242",
+                                          "A5",
+                                          "A0"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_38",
+                          "text":  "Which of the following is handy to carry yet can store large amounts of data?",
+                          "options":  [
+                                          "Floppy Disk",
+                                          "DVD",
+                                          "CDROM",
+                                          "Pen Drive"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_39",
+                          "text":  "A (n) ______________is a special visual and audio effect applied in Powerpoint to text or content.",
+                          "options":  [
+                                          "animation",
+                                          "flash",
+                                          "wipe",
+                                          "dissolve"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_40",
+                          "text":  "The \"desktop\" of a computer refers to ___________.",
+                          "options":  [
+                                          "the visible screen",
+                                          "the area around the monitor",
+                                          "the top of the mouse pad",
+                                          "the inside of a folder"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_41",
+                          "text":  "To combine two or more cells into a single cell is calledâ€¦?",
+                          "options":  [
+                                          "Merging",
+                                          "Joining",
+                                          "Sharing",
+                                          "Splitting"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_42",
+                          "text":  "What is the storage area for email messages called?",
+                          "options":  [
+                                          "A folder",
+                                          "A directory",
+                                          "A mailbox",
+                                          "The hard disk"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_43",
+                          "text":  "Java is a?",
+                          "options":  [
+                                          "machine code",
+                                          "spreadsheet",
+                                          "database",
+                                          "high-level language"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_44",
+                          "text":  "What is the purpose of providing a Draft folder in an email system?",
+                          "options":  [
+                                          "to save unsent emails",
+                                          "to store spam emails",
+                                          "to save a copy of sent emails",
+                                          "to store deleted emails"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_45",
+                          "text":  "The process of ________ involves automated study of consumers buying patterns is order to support marketing, inventory replenishment and pricing decisions.",
+                          "options":  [
+                                          "transaction processing",
+                                          "data mining",
+                                          "simulation",
+                                          "information processing"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_46",
+                          "text":  "______are symbols used to replace or represent one or more characters.",
+                          "options":  [
+                                          "Playing cards",
+                                          "Wildcard",
+                                          "Private keys",
+                                          "Public keys"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_47",
+                          "text":  "In a spreadsheet, a _____________ is a number you will use in a calculation.",
+                          "options":  [
+                                          "label",
+                                          "cell",
+                                          "field",
+                                          "value"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_48",
+                          "text":  "A collection of unprocessed items is..?",
+                          "options":  [
+                                          "information",
+                                          "data",
+                                          "memory",
+                                          "reports"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_49",
+                          "text":  "Flash Drives plug into a(n)?",
+                          "options":  [
+                                          "Serial port",
+                                          "USB port",
+                                          "Drive bay",
+                                          "Serial bay"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_50",
+                          "text":  "If you press _________, the cell in MS-Excel accepts your typing as its contents?",
+                          "options":  [
+                                          "Tab",
+                                          "Enter",
+                                          "Ctrl+Enter",
+                                          "Alt+Enter"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_51",
+                          "text":  "Function in Ms-Excel to count number of cells.",
+                          "options":  [
+                                          "COUNTIF",
+                                          "DIVIF",
+                                          "SUBIF",
+                                          "EOUNTIF"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_52",
+                          "text":  "BINARY â€˜1111â€™ means in decimal?",
+                          "options":  [
+                                          "12",
+                                          "13",
+                                          "15",
+                                          "16"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_53",
+                          "text":  "Third-generation language is..?",
+                          "options":  [
+                                          "machine language",
+                                          "assembly language",
+                                          "high-level language",
+                                          "middle-level language"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_54",
+                          "text":  "Which among following is odd one?",
+                          "options":  [
+                                          "Spyware",
+                                          "Malware",
+                                          "Virus",
+                                          "Hub"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_55",
+                          "text":  "Surgeons can perform delicate operations by manipulating devices through computers instead of manually. This technology is known as:",
+                          "options":  [
+                                          "robotics",
+                                          "computer forensics",
+                                          "simulation",
+                                          "forecasting"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_56",
+                          "text":  "IBM stands for-",
+                          "options":  [
+                                          "Indian Business Machines",
+                                          "International Business Machines",
+                                          "International Banking Machines",
+                                          "International Business Model"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_57",
+                          "text":  "Most Advanced form of ROM is -",
+                          "options":  [
+                                          "PROM",
+                                          "EEPROM",
+                                          "EPROM",
+                                          "Cache Memory"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_58",
+                          "text":  "Which of the following companies developed MS office?",
+                          "options":  [
+                                          "Microsoft",
+                                          "Novell",
+                                          "Corel",
+                                          "Lotus"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_59",
+                          "text":  "Which of the following is an acceptable way to shut down the computer?",
+                          "options":  [
+                                          "Select the \u0027Shut down \u0027 option from a menu",
+                                          "turn the computer off at the power point",
+                                          "press the reset button",
+                                          "pull the power cord from the back of the computer"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_60",
+                          "text":  "A compiler translates a program written in a high-level language into __________.",
+                          "options":  [
+                                          "Machine language",
+                                          "An algorithm",
+                                          "A debugged program",
+                                          "Java"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_61",
+                          "text":  "The ____________ settings are automatic and standard.",
+                          "options":  [
+                                          "icon",
+                                          "default",
+                                          "CPU",
+                                          "peripheral"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_62",
+                          "text":  "In Word you click at symbol I to make the text ________.",
+                          "options":  [
+                                          "Italics",
+                                          "Underlined",
+                                          "Italics and under lined",
+                                          "all above"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_63",
+                          "text":  "Signed BINARY â€˜001â€™ means in decimal?",
+                          "options":  [
+                                          "+2",
+                                          "+3",
+                                          "+1",
+                                          "-2"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_64",
+                          "text":  "A ______ is a unique name that you give to a file of information.",
+                          "options":  [
+                                          "Folder",
+                                          "Filename",
+                                          "filename extension",
+                                          "device letter"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_65",
+                          "text":  "Hub is Associated with ________ network.",
+                          "options":  [
+                                          "Ring",
+                                          "Star",
+                                          "Mesh",
+                                          "Tree"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_66",
+                          "text":  "in Excel Tab scrolling buttons..?",
+                          "options":  [
+                                          "Allow you to view a different worksheet",
+                                          "Allow you to view additional worksheet row down",
+                                          "Allow you to view additional worksheet columns to the right",
+                                          "Allow you to view additional sheet tabs"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_67",
+                          "text":  "When your computer stops working suddenly, it is referred to as a _______.",
+                          "options":  [
+                                          "crash",
+                                          "die",
+                                          "death",
+                                          "penalty"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_68",
+                          "text":  "Example of non-numerical data is?",
+                          "options":  [
+                                          "Employee name",
+                                          "Bank balance",
+                                          "Examination score",
+                                          "Payroll data"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_69",
+                          "text":  "The example of Non - Impact printer is_______ .",
+                          "options":  [
+                                          "Laser and Dot Matrix",
+                                          "Inkjet and Laser Printer",
+                                          "Inkjet and Dot Matrix",
+                                          "Dot Matrix"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_70",
+                          "text":  "What is the process of copying software programs from secondary storage media to the hard disk called?",
+                          "options":  [
+                                          "configuration",
+                                          "download",
+                                          "storage",
+                                          "installation"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_71",
+                          "text":  "Decimal 60 in octal will be..?",
+                          "options":  [
+                                          "71",
+                                          "72",
+                                          "74",
+                                          "79"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_72",
+                          "text":  "A(n) ____________ is a combination of hardware and software that facilitates the sharing of information between computing devices.",
+                          "options":  [
+                                          "network",
+                                          "peripheral",
+                                          "expansion board",
+                                          "digital device"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_73",
+                          "text":  "The number system which is not a positional notation system is ______________.",
+                          "options":  [
+                                          "Octal",
+                                          "Roman",
+                                          "Decimal",
+                                          "Binary"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_74",
+                          "text":  "Decimal 10 in octal will be..?",
+                          "options":  [
+                                          "11",
+                                          "12",
+                                          "10",
+                                          "09"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_75",
+                          "text":  "Decimal 56 in octal will be..?",
+                          "options":  [
+                                          "40",
+                                          "50",
+                                          "60",
+                                          "70"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_76",
+                          "text":  "Computers manipulate data in many ways, and this manipulation is called?",
+                          "options":  [
+                                          "upgrading",
+                                          "utilizing",
+                                          "batching",
+                                          "processing"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_77",
+                          "text":  "Which of the following is used by the browsers to connect to the location of the Internet resources?",
+                          "options":  [
+                                          "Linkers",
+                                          "Protocol",
+                                          "Cable",
+                                          "URL"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_78",
+                          "text":  "Binary â€˜010 010â€™ will be in Octal?",
+                          "options":  [
+                                          "22",
+                                          "21",
+                                          "20",
+                                          "23"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_79",
+                          "text":  "________________ shows the files, folders, and drives on your computer, making it easy to navigate from one location to another within the file hierarchy.",
+                          "options":  [
+                                          "Windows Explorer",
+                                          "Microsoft Internet Explorer",
+                                          "My Documents",
+                                          "Folders Manager"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_80",
+                          "text":  "Decimal 32 in octal will be..?",
+                          "options":  [
+                                          "40",
+                                          "41",
+                                          "48",
+                                          "31"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_81",
+                          "text":  "Which of the following refers to a small, single-site network?",
+                          "options":  [
+                                          "CPU",
+                                          "USB",
+                                          "RAM",
+                                          "LAN"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_82",
+                          "text":  "A(n) _________ is text that you want printed at the bottom of the page?",
+                          "options":  [
+                                          "header",
+                                          "endnote",
+                                          "footnote",
+                                          "footer"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_83",
+                          "text":  "Decimal 49 in octal will be..?",
+                          "options":  [
+                                          "61",
+                                          "60",
+                                          "40",
+                                          "69"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_84",
+                          "text":  "Binary 0010 0001 is in hexadecimal will be.",
+                          "options":  [
+                                          "21",
+                                          "22",
+                                          "25",
+                                          "20"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_85",
+                          "text":  "Different components on the motherboard of a PC processor unit are linked together by sets of parallel electrical conducting lines. What are these lines called ?",
+                          "options":  [
+                                          "Conductors",
+                                          "Buses",
+                                          "Connectors",
+                                          "All of the above"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_86",
+                          "text":  "The ability to recover and read deleted or damaged files from a criminal\u0027s computer is an example of a law enforcement specialty called:",
+                          "options":  [
+                                          "robotics",
+                                          "simulation",
+                                          "computer forensics",
+                                          "animation"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_87",
+                          "text":  "EPROM can be used for _________.",
+                          "options":  [
+                                          "erasing the contents of ROM",
+                                          "reconstructing the contents of ROM",
+                                          "erasing and reconstructing the contents of ROM",
+                                          "duplicating the ROM"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_88",
+                          "text":  "In a Word document, _______ bar gives the information about the page number, number of pages etc.",
+                          "options":  [
+                                          "Tool",
+                                          "Menu",
+                                          "Task",
+                                          "Status"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_89",
+                          "text":  "Which is a secondary memory device?",
+                          "options":  [
+                                          "Mouse",
+                                          "Pen Drive",
+                                          "Scanner",
+                                          "CPU"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_90",
+                          "text":  "Codes consisting of bars or lines of varying widths or lengths that are computer-readable are known as..?",
+                          "options":  [
+                                          "A bar code",
+                                          "An ASCII code",
+                                          "A magnetic tape",
+                                          "A light pen"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_91",
+                          "text":  "Data processing computer built to conventional architecture is known as :",
+                          "options":  [
+                                          "Super computer",
+                                          "Mainframe",
+                                          "Micro computer",
+                                          "Mini computer"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_92",
+                          "text":  "Letters, numbers and symbols found on a keyboard are",
+                          "options":  [
+                                          "icons",
+                                          "screen",
+                                          "keys",
+                                          "menu"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_93",
+                          "text":  "Internet Explorer is a ___________.",
+                          "options":  [
+                                          "Web Browser",
+                                          "Graphing Package",
+                                          "News Reader",
+                                          "Any person browsing the net"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_94",
+                          "text":  "Periodically adding, changing and deleting file records is called file..?",
+                          "options":  [
+                                          "updating",
+                                          "upgrading",
+                                          "restructuring",
+                                          "renewing"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_95",
+                          "text":  "A light sensitive device that converts drawing, printed text or other image into digital form is ___________.",
+                          "options":  [
+                                          "Keyboard",
+                                          "Plotter",
+                                          "Scanner",
+                                          "OMR"
+                                      ],
+                          "correctIndex":  2
+                      },
+                      {
+                          "id":  "q_96",
+                          "text":  "Dynamic Adhoc Wireless Networks (DAWN) usually come under ________?",
+                          "options":  [
+                                          "2G",
+                                          "5G",
+                                          "4G",
+                                          "3G"
+                                      ],
+                          "correctIndex":  1
+                      },
+                      {
+                          "id":  "q_97",
+                          "text":  "Portrait is a ____________.",
+                          "options":  [
+                                          "A font style",
+                                          "Paper Size",
+                                          "Page Layout",
+                                          "Page Orientation"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_98",
+                          "text":  "Which of the following is the latest version of Windows?",
+                          "options":  [
+                                          "Windows 98",
+                                          "Windows XP",
+                                          "Windows 2000",
+                                          "Windows 10"
+                                      ],
+                          "correctIndex":  3
+                      },
+                      {
+                          "id":  "q_99",
+                          "text":  "Information that comes from an external source and is fed into computer software is called â€¦.?",
+                          "options":  [
+                                          "Input",
+                                          "Output",
+                                          "Throughput",
+                                          "Reports"
+                                      ],
+                          "correctIndex":  0
+                      },
+                      {
+                          "id":  "q_100",
+                          "text":  "A modem â€¦.. ?",
+                          "options":  [
+                                          "translates analog signals from a computer into digital signals that can travel along conventional telephone lines",
+                                          "translates digital signals from a computer into analog signals that can travel along conventional",
+                                          "demodulates digital signals from a computer.",
+                                          "modulates signals from an analog telephone line."
+                                      ],
+                          "correctIndex":  1
+                      }
+                  ]
+}
