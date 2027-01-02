@@ -16,7 +16,11 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { PublicExamSummary, TraineeExamStatus, TraineeRecord } from '../types';
-import { listPublicLocalExams, loginTraineeByIdentifier } from '../lib/examService';
+import {
+  getEffectiveExamQuestionCount,
+  listPublicLocalExams,
+  loginTraineeByIdentifier,
+} from '../lib/examService';
 import { StudentExamPortal } from './StudentExamPortal';
 
 interface TraineePortalProps {
@@ -60,6 +64,10 @@ export const TraineePortal: React.FC<TraineePortalProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [loadingExams, setLoadingExams] = useState(true);
   const [activeExamId, setActiveExamId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActiveExamId(trainee ? initialExamId : null);
+  }, [initialExamId, trainee]);
 
   useEffect(() => {
     let mounted = true;
@@ -120,6 +128,9 @@ export const TraineePortal: React.FC<TraineePortalProps> = ({
     setIdentifier('');
     setLoginError(null);
     setExamStatus({ inProgressExamIds: [], completedExamIds: [] });
+    if (window.location.pathname !== '/trainee' || window.location.search) {
+      onNavigateUrl('/trainee');
+    }
   };
 
   // If trainee selected an exam, render the full CBT portal pre-linked to their verified identity
@@ -420,7 +431,7 @@ export const TraineePortal: React.FC<TraineePortalProps> = ({
                       <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 text-xs text-slate-600 tabular-nums">
                           <span className="font-semibold text-slate-800">
-                            {exam.questionCount} MCQs
+                            {getEffectiveExamQuestionCount(exam)} MCQs
                           </span>
                           <span aria-hidden="true">·</span>
                           <span className="inline-flex items-center gap-1">
@@ -431,7 +442,10 @@ export const TraineePortal: React.FC<TraineePortalProps> = ({
 
                         <button
                           type="button"
-                          onClick={() => setActiveExamId(exam.id)}
+                          onClick={() => {
+                            setActiveExamId(exam.id);
+                            onNavigateUrl(`/trainee/exam/${encodeURIComponent(exam.id)}`);
+                          }}
                           className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white rounded-lg transition-colors cursor-pointer shrink-0 ${
                             isInProgress
                               ? 'bg-amber-600 hover:bg-amber-700'

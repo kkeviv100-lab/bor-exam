@@ -10,6 +10,7 @@ import {
   FileText,
   FileUp,
   Layers,
+  ListChecks,
   Loader2,
   Plus,
   Search,
@@ -24,17 +25,20 @@ import {
   LIMITS,
   MCQQuestion,
   PdfExtractionResult,
+  QuestionBankEntry,
 } from '../types';
 import {
   exportExamQuestionsFile,
   getShareableExamUrl,
   importSpreadsheetFile,
+  listQuestionBank,
   safeParseJson,
 } from '../lib/examService';
 
 interface ExamCreatorPanelProps {
   editingExam: ExamDoc | null;
   focusSection?: 'settings' | 'questions';
+  adminToken?: string | null;
   lanBaseUrl?: string | null;
   existingModules?: string[];
   onSave: (draft: ExamDraft, existingExamId?: string) => Promise<ExamDoc>;
@@ -48,6 +52,7 @@ const PAGE_SIZE = 20;
 export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
   editingExam,
   focusSection = 'settings',
+  adminToken,
   lanBaseUrl,
   existingModules = [],
   onSave,
@@ -58,7 +63,9 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
   const excelInputRef = useRef<HTMLInputElement | null>(null);
   const questionBankRef = useRef<HTMLElement | null>(null);
 
-  const [sourceTab, setSourceTab] = useState<'pdf' | 'excel'>('pdf');
+  const [sourceTab, setSourceTab] = useState<'pdf' | 'excel' | 'bank'>(() =>
+    focusSection === 'questions' && adminToken ? 'bank' : 'pdf'
+  );
 
   const [title, setTitle] = useState(editingExam?.title ?? '');
   const [category, setCategory] = useState(editingExam?.category || 'Computer');
@@ -72,11 +79,32 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
   const [marksPerQuestion, setMarksPerQuestion] = useState(editingExam?.marksPerQuestion ?? 1);
   const [negativeMarking, setNegativeMarking] = useState(editingExam?.negativeMarking ?? 0);
   const [shuffleQuestions, setShuffleQuestions] = useState(editingExam?.shuffleQuestions ?? false);
+  const [questionsToServeInput, setQuestionsToServeInput] = useState<string>(() =>
+    editingExam?.questionsToServe ? String(editingExam.questionsToServe) : ''
+  );
   const [showResultBreakdown, setShowResultBreakdown] = useState(
     editingExam?.showResultBreakdown ?? true
   );
   const [isPublished, setIsPublished] = useState(editingExam?.isPublished ?? true);
   const [questions, setQuestions] = useState<MCQQuestion[]>(editingExam?.questions ?? []);
+
+  // MongoDB Question Bank Selector state
+  const [bankLoaded, setBankLoaded] = useState(false);
+  const [bankLoading, setBankLoading] = useState(false);
+  const [bankError, setBankError] = useState<string | null>(null);
+  const [bankQuestions, setBankQuestions] = useState<QuestionBankEntry[]>([]);
+  const [bankExams, setBankExams] = useState<
+    Array<{ examId: string; examTitle: string; category: string; subject: string; count: number }>
+  >([]);
+  const [bankExamFilter, setBankExamFilter] = useState<string>('computer-objective-all-845');
+  const [bankSearch, setBankSearch] = useState('');
+  const [bankPage, setBankPage] = useState(1);
+  const [selectedBankKeys, setSelectedBankKeys] = useState<Set<string>>(new Set());
+  const [bankRangeFrom, setBankRangeFrom] = useState('1');
+  const [bankRangeTo, setBankRangeTo] = useState('100');
+  const [bankRandomPickCount, setBankRandomPickCount] = useState('100');
+  const [showModuleMix, setShowModuleMix] = useState(false);
+  const [moduleMixCounts, setModuleMixCounts] = useState<Record<string, string>>({});
 
   const [extractMode, setExtractMode] = useState<'auto' | 'extract' | 'generate'>('auto');
   const [targetGenCount, setTargetGenCount] = useState(20);
@@ -116,12 +144,191 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
   }, []);
 
   useEffect(() => {
-    if (focusSection === 'questions' && questionBankRef.current) {
+    if (focusSection === 'questions' && sourceTab !== 'bank' && questionBankRef.current) {
       window.setTimeout(() => {
         questionBankRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 80);
     }
   }, [focusSection, editingExam?.id]);
+
+  const loadStoredQuestionBank = async () => {
+    if (!adminToken || bankLoading) return;
+    setBankLoading(true);
+    setBankError(null);
+    try {
+      const data = await listQuestionBank(adminToken);
+      setBankQuestions(data.questions);
+      setBankExams(data.exams);
+      setBankLoaded(true);
+      if (
+        data.exams.length > 0 &&
+        !data.exams.some((e) => e.examId === bankExamFilter) &&
+        bankExamFilter !== 'all'
+      ) {
+        setBankExamFilter('all');
+      }
+    } catch (err) {
+      setBankError(err instanceof Error ? err.message : 'Unable to load MongoDB question bank.');
+    } finally {
+      setBankLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (sourceTab === 'bank' && !bankLoaded && !bankLoading && adminToken) {
+      void loadStoredQuestionBank();
+    }
+  }, [sourceTab, bankLoaded, bankLoading, adminToken]);
+
+  const bankFilteredQuestions = (() => {
+    const qNeedle = bankSearch.trim().toLowerCase();
+    return bankQuestions.filter((item) => {
+      if (bankExamFilter !== 'all' && item.examId !== bankExamFilter) return false;
+      if (!qNeedle) return true;
+      return (
+        String(item.order).includes(qNeedle) ||
+        item.text.toLowerCase().includes(qNeedle) ||
+        item.options.some((o) => o.toLowerCase().includes(qNeedle))
+      );
+    });
+  })();
+
+  const bankKey = (q: QuestionBankEntry) => `${q.examId}::${q.id}`;
+  const bankTotalPages = Math.max(1, Math.ceil(bankFilteredQuestions.length / 25));
+  const safeBankPage = Math.min(bankPage, bankTotalPages);
+  const visibleBankQuestions = bankFilteredQuestions.slice(
+    (safeBankPage - 1) * 25,
+    safeBankPage * 25
+  );
+
+  const toggleBankQuestion = (key: string) => {
+    setSelectedBankKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  };
+
+  const selectAllFilteredBank = () => {
+    setSelectedBankKeys((prev) => {
+      const next = new Set(prev);
+      for (const item of bankFilteredQuestions) next.add(bankKey(item));
+      return next;
+    });
+  };
+
+  const clearSelectedBank = () => setSelectedBankKeys(new Set());
+
+  const selectBankRange = () => {
+    const from = Math.max(1, Number(bankRangeFrom) || 1);
+    const to = Math.max(from, Number(bankRangeTo) || from);
+    setSelectedBankKeys((prev) => {
+      const next = new Set(prev);
+      bankFilteredQuestions.forEach((item, idx) => {
+        const pos = bankExamFilter !== 'all' ? item.order : idx + 1;
+        if (pos >= from && pos <= to) next.add(bankKey(item));
+      });
+      return next;
+    });
+  };
+
+  const pickRandomFromBank = () => {
+    const count = Math.max(1, Math.min(bankFilteredQuestions.length, Number(bankRandomPickCount) || 100));
+    const pool = [...bankFilteredQuestions];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const next = new Set<string>();
+    for (const item of pool.slice(0, count)) {
+      next.add(bankKey(item));
+    }
+    setSelectedBankKeys(next);
+  };
+
+  const applyModuleMixCounts = (mode: 'append' | 'replace') => {
+    const picked: QuestionBankEntry[] = [];
+    for (const ex of bankExams) {
+      const raw = (moduleMixCounts[ex.examId] ?? '').trim();
+      if (!raw) continue;
+      const reqCount = Math.max(0, Math.round(Number(raw) || 0));
+      if (reqCount <= 0) continue;
+      const pool = bankQuestions.filter((q) => q.examId === ex.examId);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      picked.push(...pool.slice(0, Math.min(pool.length, reqCount)));
+    }
+    if (picked.length === 0) {
+      setError('Enter question count in at least one Module above.');
+      return;
+    }
+    const nextSelected = new Set<string>();
+    for (const item of picked) nextSelected.add(bankKey(item));
+    setSelectedBankKeys(nextSelected);
+    const converted: MCQQuestion[] = picked.map((item, idx) => ({
+      id: `q_${idx + 1}`,
+      text: item.text,
+      options: [...item.options],
+      correctIndex: item.correctIndex,
+    }));
+    if (mode === 'replace') {
+      setQuestions(converted.slice(0, LIMITS.MAX_QUESTIONS));
+    } else {
+      setQuestions((prev) => {
+        const existingTexts = new Set(prev.map((q) => q.text.trim().toLowerCase()));
+        const uniqueAdds = converted.filter((q) => !existingTexts.has(q.text.trim().toLowerCase()));
+        return [...prev, ...uniqueAdds]
+          .slice(0, LIMITS.MAX_QUESTIONS)
+          .map((q, idx) => ({ ...q, id: `q_${idx + 1}` }));
+      });
+    }
+    setShuffleQuestions(true);
+    setCurrentPage(1);
+    setError(null);
+  };
+
+  const applySelectedFromBank = (mode: 'append' | 'replace') => {
+    const chosen = bankQuestions.filter((item) => selectedBankKeys.has(bankKey(item)));
+    if (chosen.length === 0) {
+      setError('Please select at least one question from the Question Bank.');
+      return;
+    }
+    const converted: MCQQuestion[] = chosen.map((item, idx) => ({
+      id: `q_${idx + 1}`,
+      text: item.text,
+      options: [...item.options],
+      correctIndex: item.correctIndex,
+    }));
+
+    if (mode === 'replace') {
+      const capped = converted.slice(0, LIMITS.MAX_QUESTIONS);
+      setQuestions(capped);
+      if (!editingExam && !title.trim()) {
+        const sourceExam = bankExams.find((e) => e.examId === bankExamFilter);
+        if (sourceExam) {
+          setTitle(`${sourceExam.examTitle} - Custom (${capped.length} Qs)`.slice(0, LIMITS.TITLE_MAX));
+          setSubject(sourceExam.subject.slice(0, LIMITS.SUBJECT_MAX));
+        }
+      }
+      if (!editingExam) {
+        setDurationMinutes(suggestDuration(Number(questionsToServeInput) || capped.length));
+      }
+    } else {
+      setQuestions((prev) => {
+        const existingTexts = new Set(prev.map((q) => q.text.trim().toLowerCase()));
+        const uniqueAdds = converted.filter(
+          (q) => !existingTexts.has(q.text.trim().toLowerCase())
+        );
+        const merged = [...prev, ...uniqueAdds].slice(0, LIMITS.MAX_QUESTIONS);
+        return merged.map((q, idx) => ({ ...q, id: `q_${idx + 1}` }));
+      });
+    }
+    setCurrentPage(1);
+    setError(null);
+  };
 
   const suggestDuration = (questionCount: number) =>
     Math.min(90, Math.max(10, Math.round(questionCount * 0.6)));
@@ -422,6 +629,14 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
     }
 
     setSaving(true);
+    const parsedServeRaw = Math.round(Number(questionsToServeInput));
+    const parsedQuestionsToServe =
+      questionsToServeInput.trim() !== '' &&
+      Number.isFinite(parsedServeRaw) &&
+      parsedServeRaw > 0 &&
+      parsedServeRaw < questions.length
+        ? parsedServeRaw
+        : null;
     try {
       const saved = await onSave(
         {
@@ -434,6 +649,7 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
           marksPerQuestion: Number(marksPerQuestion) || 1,
           negativeMarking: Number(negativeMarking) || 0,
           shuffleQuestions,
+          questionsToServe: parsedQuestionsToServe,
           showResultBreakdown,
           isPublished,
           questions,
@@ -579,8 +795,25 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
             </p>
           </div>
 
-          {/* Source switcher: PDF vs Excel */}
-          <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg self-start shrink-0">
+          {/* Source switcher: Question Bank vs PDF vs Excel */}
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-lg self-start shrink-0">
+            {adminToken && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSourceTab('bank');
+                  setError(null);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  sourceTab === 'bank'
+                    ? 'bg-white text-[#064E4B] shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <ListChecks className="w-3.5 h-3.5" />
+                Question Bank (Select)
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -688,7 +921,312 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
           </div>
         )}
 
-        {/* Drag & Drop Zone */}
+        {/* Question Bank Selector (from MongoDB) */}
+        {sourceTab === 'bank' ? (
+          <div className="border border-slate-200 rounded-xl bg-slate-50/70 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+                <select
+                  value={bankExamFilter}
+                  onChange={(e) => {
+                    setBankExamFilter(e.target.value);
+                    setBankPage(1);
+                  }}
+                  className="px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                >
+                  <option value="all">
+                    All Stored Questions ({bankQuestions.length})
+                  </option>
+                  {bankExams.map((ex) => (
+                    <option key={ex.examId} value={ex.examId}>
+                      {ex.examTitle} ({ex.count} Qs)
+                    </option>
+                  ))}
+                </select>
+
+                <div className="relative flex-1 max-w-sm">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search bank questions..."
+                    value={bankSearch}
+                    onChange={(e) => {
+                      setBankSearch(e.target.value);
+                      setBankPage(1);
+                    }}
+                    className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={selectAllFilteredBank}
+                  className="px-3 py-1.5 font-semibold text-[#064E4B] bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg cursor-pointer"
+                >
+                  Select All ({bankFilteredQuestions.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={clearSelectedBank}
+                  className="px-3 py-1.5 font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg cursor-pointer"
+                >
+                  Clear ({selectedBankKeys.size})
+                </button>
+                <button
+                  type="button"
+                  onClick={loadStoredQuestionBank}
+                  disabled={bankLoading}
+                  className="px-3 py-1.5 font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg cursor-pointer"
+                >
+                  {bankLoading ? 'Loading...' : 'Refresh Bank'}
+                </button>
+              </div>
+            </div>
+
+            {/* Range & Random Picker Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-slate-700">Range Select:</span>
+                <input
+                  type="number"
+                  min={1}
+                  value={bankRangeFrom}
+                  onChange={(e) => setBankRangeFrom(e.target.value)}
+                  className="w-16 px-2 py-1 border border-slate-300 rounded font-mono text-xs"
+                  aria-label="From question number"
+                />
+                <span className="text-slate-400">to</span>
+                <input
+                  type="number"
+                  min={1}
+                  value={bankRangeTo}
+                  onChange={(e) => setBankRangeTo(e.target.value)}
+                  className="w-16 px-2 py-1 border border-slate-300 rounded font-mono text-xs"
+                  aria-label="To question number"
+                />
+                <button
+                  type="button"
+                  onClick={selectBankRange}
+                  className="px-2.5 py-1 font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded cursor-pointer"
+                >
+                  Select Range
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-slate-700">Random Pick:</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={Math.max(1, bankFilteredQuestions.length)}
+                  value={bankRandomPickCount}
+                  onChange={(e) => setBankRandomPickCount(e.target.value)}
+                  className="w-16 px-2 py-1 border border-slate-300 rounded font-mono text-xs"
+                  aria-label="Random pick count"
+                />
+                <button
+                  type="button"
+                  onClick={pickRandomFromBank}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded cursor-pointer"
+                >
+                  <Shuffle className="w-3 h-3" />
+                  Pick Random
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowModuleMix((v) => !v)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 font-semibold rounded border cursor-pointer ${
+                    showModuleMix
+                      ? 'bg-[#064E4B] text-white border-[#064E4B]'
+                      : 'bg-teal-50 text-[#064E4B] border-teal-200 hover:bg-teal-100'
+                  }`}
+                >
+                  <Layers className="w-3 h-3" />
+                  Module-Wise Counts
+                </button>
+              </div>
+            </div>
+
+            {showModuleMix && bankExams.length > 0 && (
+              <div className="bg-white border border-teal-200 rounded-lg p-3.5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold text-[#064E4B]">
+                      Module-Wise Question Picker (Har Module se Kitne Questions Lene Hain)
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      Enter how many questions to pick from each module (e.g. 25, 50, 100), then apply.
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => applyModuleMixCounts('append')}
+                      className="px-2.5 py-1.5 font-semibold text-[#064E4B] bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-md cursor-pointer"
+                    >
+                      + Add Module Mix
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyModuleMixCounts('replace')}
+                      className="px-2.5 py-1.5 font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-md cursor-pointer"
+                    >
+                      Use Module Mix Only
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-1">
+                  {bankExams.map((ex) => (
+                    <div
+                      key={ex.examId}
+                      className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1.5 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold text-slate-800 truncate" title={ex.examTitle}>
+                          {ex.subject || ex.examTitle}
+                        </div>
+                        <div className="text-[10px] text-slate-500">{ex.count} Qs available</div>
+                      </div>
+                      <input
+                        type="number"
+                        min={0}
+                        max={ex.count}
+                        placeholder="0"
+                        value={moduleMixCounts[ex.examId] ?? ''}
+                        onChange={(e) =>
+                          setModuleMixCounts((prev) => ({
+                            ...prev,
+                            [ex.examId]: e.target.value,
+                          }))
+                        }
+                        className="w-16 px-2 py-1 text-xs font-mono border border-slate-300 rounded bg-white text-slate-900 shrink-0"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {bankError && (
+              <div className="bg-red-50 border border-red-200 text-red-700 rounded-lg px-3 py-2 text-xs">
+                {bankError}
+              </div>
+            )}
+
+            {bankLoading ? (
+              <div className="py-10 flex items-center justify-center gap-2 text-sm text-slate-600">
+                <Loader2 className="w-4 h-4 animate-spin text-[#064E4B]" />
+                Loading questions from MongoDB Question Bank...
+              </div>
+            ) : bankFilteredQuestions.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-500 bg-white border border-slate-200 rounded-lg">
+                No questions match this filter in MongoDB Question Bank.
+              </div>
+            ) : (
+              <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                  {visibleBankQuestions.map((item) => {
+                    const key = bankKey(item);
+                    const checked = selectedBankKeys.has(key);
+                    return (
+                      <label
+                        key={key}
+                        className={`flex items-start gap-3 px-3.5 py-2.5 text-xs cursor-pointer transition-colors ${
+                          checked ? 'bg-teal-50/60' : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleBankQuestion(key)}
+                          className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B] shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                            <span className="font-mono font-bold text-[#064E4B]">
+                              #{item.order}
+                            </span>
+                            <span className="text-slate-900 font-medium">{item.text}</span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+                            {item.options.map((opt, idx) => (
+                              <span
+                                key={idx}
+                                className={
+                                  idx === item.correctIndex
+                                    ? 'text-emerald-700 font-semibold'
+                                    : ''
+                                }
+                              >
+                                {OPTION_LETTERS[idx] ?? idx + 1}. {opt}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </label>
+                    );
+                  })}
+                </div>
+
+                {bankTotalPages > 1 && (
+                  <div className="px-3.5 py-2 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
+                    <span className="text-slate-500 tabular-nums">
+                      Page {safeBankPage} / {bankTotalPages} ({bankFilteredQuestions.length} matching)
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={safeBankPage <= 1}
+                        onClick={() => setBankPage((p) => Math.max(1, p - 1))}
+                        className="px-2.5 py-1 bg-white border border-slate-300 rounded disabled:opacity-40 cursor-pointer"
+                      >
+                        Prev
+                      </button>
+                      <button
+                        type="button"
+                        disabled={safeBankPage >= bankTotalPages}
+                        onClick={() => setBankPage((p) => Math.min(bankTotalPages, p + 1))}
+                        className="px-2.5 py-1 bg-white border border-slate-300 rounded disabled:opacity-40 cursor-pointer"
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span className="text-xs text-slate-600">
+                Selected:{' '}
+                <strong className="font-mono text-slate-900">{selectedBankKeys.size}</strong>{' '}
+                question{selectedBankKeys.size === 1 ? '' : 's'}
+              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={selectedBankKeys.size === 0}
+                  onClick={() => applySelectedFromBank('append')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#064E4B] bg-white border border-[#064E4B] hover:bg-teal-50 disabled:opacity-40 rounded-lg cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add to Current Exam ({selectedBankKeys.size})
+                </button>
+                <button
+                  type="button"
+                  disabled={selectedBankKeys.size === 0}
+                  onClick={() => applySelectedFromBank('replace')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] disabled:opacity-40 rounded-lg cursor-pointer"
+                >
+                  <ListChecks className="w-3.5 h-3.5" />
+                  Use Selected Only ({selectedBankKeys.size})
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -804,6 +1342,7 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
             </div>
           )}
         </div>
+        )}
 
         {extractMeta && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-4 border-t border-slate-100">
@@ -1062,18 +1601,73 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
           </div>
         </div>
 
-        <div className="mt-5 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-6 text-sm text-slate-700">
-          <label className="inline-flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={shuffleQuestions}
-              onChange={(e) => setShuffleQuestions(e.target.checked)}
-              className="w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B]"
-            />
-            <span>Shuffle question order per student</span>
-          </label>
+        <div className="mt-5 pt-5 border-t border-slate-100 space-y-4">
+          <div className="bg-teal-50/70 border border-teal-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="min-w-0">
+              <label
+                htmlFor="questionsToServeInput"
+                className="block text-sm font-semibold text-[#064E4B]"
+              >
+                Questions Shown Per Student Login (Random Set Size)
+              </label>
+              <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                Pool has <strong className="font-mono">{questions.length}</strong> questions. Leave blank to show all questions, or enter e.g. <strong className="font-mono">100</strong> with <em>Shuffle</em> enabled so every student login receives a different random 100-question set.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <input
+                id="questionsToServeInput"
+                type="number"
+                min={1}
+                max={Math.max(1, questions.length || LIMITS.MAX_QUESTIONS)}
+                placeholder={questions.length > 0 ? `All (${questions.length})` : 'All'}
+                value={questionsToServeInput}
+                onChange={(e) => setQuestionsToServeInput(e.target.value)}
+                className="w-28 px-3 py-2 text-sm font-mono tabular-nums border border-teal-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+              />
+              <button
+                type="button"
+                onClick={() => setQuestionsToServeInput('')}
+                className={`px-2.5 py-1.5 text-xs font-semibold rounded-md border cursor-pointer ${
+                  questionsToServeInput.trim() === ''
+                    ? 'bg-[#064E4B] text-white border-[#064E4B]'
+                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                All
+              </button>
+              {[50, 100].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    setQuestionsToServeInput(String(preset));
+                    setShuffleQuestions(true);
+                  }}
+                  className={`px-2.5 py-1.5 text-xs font-semibold rounded-md border cursor-pointer ${
+                    questionsToServeInput.trim() === String(preset)
+                      ? 'bg-[#064E4B] text-white border-[#064E4B]'
+                      : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                  }`}
+                >
+                  {preset} Qs
+                </button>
+              ))}
+            </div>
+          </div>
 
-          <label className="inline-flex items-center gap-2 cursor-pointer">
+          <div className="flex flex-wrap items-center gap-6 text-sm text-slate-700">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={shuffleQuestions}
+                onChange={(e) => setShuffleQuestions(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-300 text-[#064E4B] focus:ring-[#064E4B]"
+              />
+              <span>Randomize &amp; serve unique question set per student login</span>
+            </label>
+
+            <label className="inline-flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={showResultBreakdown}
@@ -1092,6 +1686,7 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
             />
             <span>Active Exam (visible to students immediately)</span>
           </label>
+          </div>
         </div>
       </section>
 
@@ -1113,6 +1708,19 @@ export const ExamCreatorPanel: React.FC<ExamCreatorPanelProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {adminToken && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSourceTab('bank');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#064E4B] bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <ListChecks className="w-3.5 h-3.5" />
+                Select from Bank / Modules
+              </button>
+            )}
             {questions.length > 0 && (
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

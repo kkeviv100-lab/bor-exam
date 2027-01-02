@@ -13,6 +13,7 @@ import {
   beaconSaveExamSessionProgress,
   clearLocalSessionBackup,
   formatDurationClock,
+  getEffectiveExamQuestionCount,
   getExamById,
   saveExamSessionProgress,
   startOrResumeExamSession,
@@ -413,12 +414,14 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
     const boundedElapsed = Math.max(1, Math.min(totalSeconds, totalSeconds - remainingNow));
 
     try {
+      const orderedAnswers = questionOrder.map((origIdx) => finalAnswers[origIdx] ?? -1);
       const saved = await submitExamAttempt(
         exam,
         studentName,
         studentRollNo,
-        finalAnswers,
-        boundedElapsed
+        orderedAnswers,
+        boundedElapsed,
+        questionOrder
       );
       clearLocalSessionBackup(exam.id, studentName, studentRollNo);
       latestPayloadRef.current = null;
@@ -510,9 +513,12 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
     setStartingExam(true);
 
     try {
-      const initialOrder = exam.shuffleQuestions
-        ? shuffleIndices(exam.questions.length)
-        : Array.from({ length: exam.questions.length }, (_, i) => i);
+      const serveCount = getEffectiveExamQuestionCount(exam);
+      const initialOrder = (
+        exam.shuffleQuestions
+          ? shuffleIndices(exam.questions.length)
+          : Array.from({ length: exam.questions.length }, (_, i) => i)
+      ).slice(0, serveCount);
 
       const { resumed, session } = await startOrResumeExamSession(
         exam,
@@ -521,10 +527,14 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
         initialOrder
       );
 
-      const safeOrder =
-        session.questionOrder.length === exam.questions.length
-          ? session.questionOrder
-          : initialOrder;
+      const hasValidServerOrder =
+        Array.isArray(session.questionOrder) &&
+        session.questionOrder.length > 0 &&
+        session.questionOrder.length <= exam.questions.length &&
+        session.questionOrder.every(
+          (n) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < exam.questions.length
+        );
+      const safeOrder = hasValidServerOrder ? session.questionOrder : initialOrder;
       const safeAnswers =
         session.savedAnswers.length === exam.questions.length
           ? session.savedAnswers
@@ -574,17 +584,21 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
     }
   };
 
-  // Compute the 4 exact CBT status legend counters
+  // Compute the 4 exact CBT status legend counters over the served questions
   const statusCounts = useMemo(() => {
     if (!exam) {
       return { notVisited: 0, answered: 0, marked: 0, visited: 0 };
     }
+    const activeIndices =
+      questionOrder.length > 0
+        ? questionOrder
+        : Array.from({ length: getEffectiveExamQuestionCount(exam) }, (_, i) => i);
     let notVisited = 0;
     let answered = 0;
     let marked = 0;
     let visited = 0;
 
-    for (let i = 0; i < exam.questions.length; i++) {
+    for (const i of activeIndices) {
       if (markedSet.has(i)) {
         marked++;
       } else if (savedAnswers[i] !== -1) {
@@ -596,7 +610,7 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
       }
     }
     return { notVisited, answered, marked, visited };
-  }, [exam, savedAnswers, visitedSet, markedSet]);
+  }, [exam, questionOrder, savedAnswers, visitedSet, markedSet]);
 
   if (loading) {
     return (
@@ -647,7 +661,8 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
 
   // STAGE 1: CANDIDATE NAME ENTRY GATE (Matched to Dark Teal CBT Theme)
   if (stage === 'entry') {
-    const maxMarks = Number((exam.questionCount * exam.marksPerQuestion).toFixed(2));
+    const serveCount = getEffectiveExamQuestionCount(exam);
+    const maxMarks = Number((serveCount * exam.marksPerQuestion).toFixed(2));
     return (
       <div className="min-h-screen bg-[#F2F5F7] flex flex-col">
         <header className="bg-[#064E4B] text-white px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -696,7 +711,7 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
                 <div>
                   <div className="text-xs text-slate-500">Questions</div>
                   <div className="text-lg font-bold font-mono tabular-nums text-slate-900 mt-0.5">
-                    {exam.questionCount}
+                    {serveCount}
                   </div>
                 </div>
                 <div>
@@ -1161,7 +1176,7 @@ export const StudentExamPortal: React.FC<StudentExamPortalProps> = ({
               <div className="grid grid-cols-2 gap-3 pb-4 border-b border-slate-200 text-xs tabular-nums">
                 <div>
                   <span className="text-slate-500">Total Questions:</span>{' '}
-                  <strong className="text-slate-900">{exam.questionCount}</strong>
+                  <strong className="text-slate-900">{getEffectiveExamQuestionCount(exam)}</strong>
                 </div>
                 <div>
                   <span className="text-slate-500">Total Time:</span>{' '}

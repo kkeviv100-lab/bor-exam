@@ -30,6 +30,7 @@ import {
   mongoInsertTrainee,
   mongoListExams,
   mongoListPublishedExamSummaries,
+  mongoListQuestionBank,
   mongoListSessions,
   mongoListSubmissions,
   mongoListTrainees,
@@ -314,6 +315,7 @@ interface LocalExamRecord {
   marksPerQuestion: number;
   negativeMarking: number;
   shuffleQuestions: boolean;
+  questionsToServe?: number | null;
   showResultBreakdown: boolean;
   isPublished: boolean;
   questionCount: number;
@@ -340,6 +342,7 @@ interface LocalSubmissionRecord {
   passed: boolean;
   timeTakenSeconds: number;
   answers: number[];
+  questionIndices?: number[];
   submittedAtMs: number;
 }
 
@@ -532,6 +535,7 @@ interface PublicExamSummaryCacheEntry {
     durationMinutes: number;
     passingPercent: number;
     questionCount: number;
+    questionsToServe?: number | null;
     createdAtMs: number;
   }>;
 }
@@ -623,6 +627,58 @@ async function deleteSessionByKey(sessionKey: string): Promise<boolean> {
   return false;
 }
 
+function normalizeQuestionsToServe(raw: unknown, poolSize: number): number | null {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const parsed = Math.round(Number(raw));
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed >= poolSize) return null;
+  return Math.max(1, Math.min(poolSize, parsed));
+}
+
+function getEffectiveServeCount(exam: {
+  questionCount?: number;
+  questions?: unknown[];
+  questionsToServe?: number | null;
+}): number {
+  const poolSize =
+    Array.isArray(exam.questions) && exam.questions.length > 0
+      ? exam.questions.length
+      : Number(exam.questionCount || 0);
+  const raw = exam.questionsToServe;
+  if (typeof raw === 'number' && Number.isInteger(raw) && raw > 0 && raw < poolSize) {
+    return raw;
+  }
+  return poolSize;
+}
+
+function generateServerQuestionOrder(
+  poolSize: number,
+  serveCount: number,
+  shuffle: boolean
+): number[] {
+  const count = Math.max(0, Math.min(poolSize, serveCount));
+  const indices = Array.from({ length: poolSize }, (_, i) => i);
+  if (shuffle) {
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = crypto.randomInt(i + 1);
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+  }
+  return indices.slice(0, count);
+}
+
+function isValidQuestionOrder(order: unknown, poolSize: number, expectedCount?: number): order is number[] {
+  if (!Array.isArray(order) || order.length === 0 || order.length > poolSize) return false;
+  if (expectedCount !== undefined && order.length !== expectedCount) return false;
+  const seen = new Set<number>();
+  for (const n of order) {
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n >= poolSize || seen.has(n)) {
+      return false;
+    }
+    seen.add(n);
+  }
+  return true;
+}
+
 function buildSanitizedSessionRecord(
   exam: LocalExamRecord,
   sessionKey: string,
@@ -631,26 +687,24 @@ function buildSanitizedSessionRecord(
   body: Record<string, unknown>,
   existing?: LocalExamSessionRecord | null
 ): LocalExamSessionRecord {
-  const totalQuestions = exam.questions.length;
+  const poolSize = exam.questions.length;
+  const serveCount = getEffectiveServeCount(exam);
   const durationSeconds = exam.durationMinutes * 60;
 
   let questionOrder: number[];
-  if (
-    Array.isArray(body.questionOrder) &&
-    body.questionOrder.length === totalQuestions &&
-    body.questionOrder.every(
-      (n) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < totalQuestions
-    )
-  ) {
-    questionOrder = body.questionOrder as number[];
-  } else if (existing && existing.questionOrder.length === totalQuestions) {
+  if (isValidQuestionOrder(body.questionOrder, poolSize, serveCount)) {
+    questionOrder = body.questionOrder;
+  } else if (existing && isValidQuestionOrder(existing.questionOrder, poolSize, serveCount)) {
     questionOrder = existing.questionOrder;
+  } else if (isValidQuestionOrder(body.questionOrder, poolSize)) {
+    questionOrder = body.questionOrder;
   } else {
-    questionOrder = Array.from({ length: totalQuestions }, (_, i) => i);
+    questionOrder = generateServerQuestionOrder(poolSize, serveCount, exam.shuffleQuestions);
   }
 
+  const totalQuestions = questionOrder.length;
   const rawAnswers = Array.isArray(body.savedAnswers) ? body.savedAnswers : existing?.savedAnswers ?? [];
-  const savedAnswers: number[] = Array.from({ length: totalQuestions }, (_, idx) => {
+  const savedAnswers: number[] = Array.from({ length: poolSize }, (_, idx) => {
     const val = Number(rawAnswers[idx]);
     return Number.isInteger(val) && val >= -1 && val <= 10 ? val : -1;
   });
@@ -660,7 +714,7 @@ function buildSanitizedSessionRecord(
     const seen = new Set<number>();
     for (const item of src) {
       const n = Number(item);
-      if (Number.isInteger(n) && n >= 0 && n < totalQuestions) {
+      if (Number.isInteger(n) && n >= 0 && n < poolSize) {
         seen.add(n);
       }
     }
@@ -690,10 +744,10 @@ function buildSanitizedSessionRecord(
   let answeredCount = 0;
   let markedCount = 0;
   let visitedCount = 0;
-  for (let i = 0; i < totalQuestions; i++) {
-    if (markedSet.has(i)) markedCount++;
-    else if (savedAnswers[i] !== -1) answeredCount++;
-    else if (visitedSet.has(i)) visitedCount++;
+  for (const idx of questionOrder) {
+    if (markedSet.has(idx)) markedCount++;
+    else if (savedAnswers[idx] !== -1) answeredCount++;
+    else if (visitedSet.has(idx)) visitedCount++;
   }
 
   const now = Date.now();
@@ -727,9 +781,18 @@ async function gradeAndSaveLocalSubmission(
   studentName: string,
   studentRollNo: string,
   rawAnswers: unknown[],
-  timeTakenSeconds: number
+  timeTakenSeconds: number,
+  rawQuestionIndices?: unknown[]
 ): Promise<LocalSubmissionRecord> {
-  const normalizedAnswers: number[] = exam.questions.map((_q, idx) => {
+  const poolSize = exam.questions.length;
+  const validIndices = isValidQuestionOrder(rawQuestionIndices, poolSize)
+    ? rawQuestionIndices
+    : null;
+  const evaluatedQuestions = validIndices
+    ? validIndices.map((idx) => exam.questions[idx])
+    : exam.questions;
+
+  const normalizedAnswers: number[] = evaluatedQuestions.map((_q, idx) => {
     const val = Number(rawAnswers[idx]);
     return Number.isInteger(val) && val >= -1 && val <= 10 ? val : -1;
   });
@@ -738,7 +801,7 @@ async function gradeAndSaveLocalSubmission(
   let wrongCount = 0;
   let skippedCount = 0;
 
-  exam.questions.forEach((q, idx) => {
+  evaluatedQuestions.forEach((q, idx) => {
     const chosen = normalizedAnswers[idx];
     if (chosen === -1) skippedCount++;
     else if (chosen === q.correctIndex) correctCount++;
@@ -746,7 +809,7 @@ async function gradeAndSaveLocalSubmission(
   });
 
   const answeredCount = correctCount + wrongCount;
-  const maxScore = Number((exam.questions.length * exam.marksPerQuestion).toFixed(2));
+  const maxScore = Number((evaluatedQuestions.length * exam.marksPerQuestion).toFixed(2));
   const score = Number(
     (correctCount * exam.marksPerQuestion - wrongCount * exam.negativeMarking).toFixed(2)
   );
@@ -762,7 +825,7 @@ async function gradeAndSaveLocalSubmission(
     examOwnerId: exam.ownerId,
     studentName,
     studentRollNo,
-    totalQuestions: exam.questions.length,
+    totalQuestions: evaluatedQuestions.length,
     answeredCount,
     correctCount,
     wrongCount,
@@ -773,6 +836,7 @@ async function gradeAndSaveLocalSubmission(
     passed,
     timeTakenSeconds,
     answers: normalizedAnswers,
+    ...(validIndices ? { questionIndices: validIndices } : {}),
     submittedAtMs: Date.now(),
   };
 
@@ -795,7 +859,7 @@ async function gradeAndSaveLocalSubmission(
 
 function sanitizeQuestionsInput(rawQuestions: unknown): MCQQuestion[] {
   if (!Array.isArray(rawQuestions)) return [];
-  return rawQuestions.slice(0, 300).map((item, idx) => {
+  return rawQuestions.slice(0, 2000).map((item, idx) => {
     const q = item as Partial<MCQQuestion>;
     const opts = (Array.isArray(q.options) ? q.options : [])
       .map((o) => String(o ?? '').trim().slice(0, 300))
@@ -1767,6 +1831,7 @@ export function createApiApp(): express.Express {
           durationMinutes: exam.durationMinutes,
           passingPercent: exam.passingPercent,
           questionCount: exam.questionCount,
+          questionsToServe: exam.questionsToServe ?? null,
           createdAtMs: exam.createdAtMs,
         }));
     }
@@ -1808,6 +1873,9 @@ export function createApiApp(): express.Express {
     }
     const studentRollNo = String(req.body?.studentRollNo ?? '').trim().slice(0, 60);
     const rawAnswers = Array.isArray(req.body?.answers) ? req.body.answers : [];
+    const rawQuestionIndices = Array.isArray(req.body?.questionIndices)
+      ? req.body.questionIndices
+      : undefined;
     const timeTakenSeconds = Math.max(
       0,
       Math.min(86400, Math.round(Number(req.body?.timeTakenSeconds) || 0))
@@ -1818,7 +1886,8 @@ export function createApiApp(): express.Express {
       studentName,
       studentRollNo,
       rawAnswers,
-      timeTakenSeconds
+      timeTakenSeconds,
+      rawQuestionIndices
     );
     return res.status(201).json(record);
   });
@@ -1848,9 +1917,15 @@ export function createApiApp(): express.Express {
       ? (await ensureStoreInitialized(), await mongoFindSessionByKey(sessionKey))
       : (await readLocalSessions()).find((s) => s.sessionKey === sessionKey);
 
-    if (existing && existing.totalQuestions === exam.questions.length) {
+    const serveCount = getEffectiveServeCount(exam);
+    if (
+      existing &&
+      existing.savedAnswers.length === exam.questions.length &&
+      isValidQuestionOrder(existing.questionOrder, exam.questions.length, serveCount)
+    ) {
       const refreshed: LocalExamSessionRecord = {
         ...existing,
+        totalQuestions: existing.questionOrder.length,
         studentName,
         studentRollNo,
         lastUpdatedAtMs: Date.now(),
@@ -1864,9 +1939,12 @@ export function createApiApp(): express.Express {
       return res.json({ resumed: true, session: refreshed });
     }
 
-    const initialOrder = Array.isArray(req.body?.questionOrder)
-      ? req.body.questionOrder
-      : Array.from({ length: exam.questions.length }, (_, i) => i);
+    // Generate server-side unique random subset per login when shuffleQuestions is enabled
+    const initialOrder = generateServerQuestionOrder(
+      exam.questions.length,
+      serveCount,
+      exam.shuffleQuestions
+    );
 
     const created = buildSanitizedSessionRecord(
       exam,
@@ -1949,6 +2027,52 @@ export function createApiApp(): express.Express {
   });
 
   // --- Protected Local Admin Routes ---
+  app.get('/api/local/question-bank', requireAdminAuth, async (_req, res) => {
+    if (isMongoEnabled()) {
+      await ensureStoreInitialized();
+      const questions = await mongoListQuestionBank();
+      const examMap = new Map<string, { examId: string; examTitle: string; category: string; subject: string; count: number }>();
+      for (const q of questions) {
+        const cur = examMap.get(q.examId);
+        if (cur) {
+          cur.count += 1;
+        } else {
+          examMap.set(q.examId, {
+            examId: q.examId,
+            examTitle: q.examTitle || q.examId,
+            category: q.category || 'Computer',
+            subject: q.subject || 'General Module',
+            count: 1,
+          });
+        }
+      }
+      return res.json({ questions, exams: Array.from(examMap.values()) });
+    }
+
+    const allExams = await getAllLocalExams(false);
+    const questions = allExams.flatMap((ex) =>
+      ex.questions.map((q, idx) => ({
+        id: q.id,
+        examId: ex.id,
+        examTitle: ex.title,
+        category: ex.category || 'Computer',
+        subject: ex.subject || 'General Module',
+        order: idx + 1,
+        text: q.text,
+        options: q.options,
+        correctIndex: q.correctIndex,
+      }))
+    );
+    const exams = allExams.map((ex) => ({
+      examId: ex.id,
+      examTitle: ex.title,
+      category: ex.category || 'Computer',
+      subject: ex.subject || 'General Module',
+      count: ex.questions.length,
+    }));
+    return res.json({ questions, exams });
+  });
+
   app.get('/api/local/exams', requireAdminAuth, async (req, res) => {
     const summaryOnly = req.query.summary === '1' || req.query.summary === 'true';
     res.json({ exams: await getAllLocalExams(summaryOnly) });
@@ -1974,6 +2098,7 @@ export function createApiApp(): express.Express {
       marksPerQuestion: Number(clamp(Number(req.body?.marksPerQuestion) || 1, 1, 100).toFixed(2)),
       negativeMarking: Number(clamp(Number(req.body?.negativeMarking) || 0, 0, 10).toFixed(2)),
       shuffleQuestions: Boolean(req.body?.shuffleQuestions),
+      questionsToServe: normalizeQuestionsToServe(req.body?.questionsToServe, questions.length),
       showResultBreakdown: Boolean(req.body?.showResultBreakdown ?? true),
       isPublished: Boolean(req.body?.isPublished ?? true),
       questionCount: questions.length,
@@ -2050,6 +2175,10 @@ export function createApiApp(): express.Express {
         req.body?.shuffleQuestions !== undefined
           ? Boolean(req.body.shuffleQuestions)
           : existingExam.shuffleQuestions,
+      questionsToServe:
+        req.body?.questionsToServe !== undefined
+          ? normalizeQuestionsToServe(req.body.questionsToServe, questions.length)
+          : normalizeQuestionsToServe(existingExam.questionsToServe, questions.length),
       showResultBreakdown:
         req.body?.showResultBreakdown !== undefined
           ? Boolean(req.body.showResultBreakdown)
@@ -2207,12 +2336,14 @@ export function createApiApp(): express.Express {
       Math.min(session.durationSeconds, session.durationSeconds - session.remainingSeconds)
     );
 
+    const orderedAnswers = session.questionOrder.map((origIdx) => finalAnswers[origIdx] ?? -1);
     const record = await gradeAndSaveLocalSubmission(
       exam,
       session.studentName,
       session.studentRollNo,
-      finalAnswers,
-      timeTakenSeconds
+      orderedAnswers,
+      timeTakenSeconds,
+      session.questionOrder
     );
     return res.status(201).json(record);
   });

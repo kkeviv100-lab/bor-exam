@@ -92,10 +92,19 @@ export default function App() {
     };
   }, []);
 
-  const navigate = (nextUrl: string) => {
-    window.history.pushState({}, '', nextUrl);
-    setRoute(parseRouteFromLocation());
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  const navigate = (nextUrl: string, options?: { replace?: boolean }) => {
+    const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (currentFull !== nextUrl) {
+      if (options?.replace) {
+        window.history.replaceState({}, '', nextUrl);
+      } else {
+        window.history.pushState({}, '', nextUrl);
+      }
+      setRoute(parseRouteFromLocation());
+    }
+    if (!options?.replace) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
   };
 
   return (
@@ -123,6 +132,7 @@ export default function App() {
             authReady={authReady}
             onOpenExam={(id) => navigate(`/exam/${id}`)}
             onOpenTraineePortal={() => navigate('/trainee')}
+            onNavigateUrl={navigate}
           />
         )}
       </Suspense>

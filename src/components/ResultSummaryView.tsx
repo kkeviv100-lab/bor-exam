@@ -28,12 +28,38 @@ export const ResultSummaryView: React.FC<ResultSummaryViewProps> = ({
 }) => {
   const [filter, setFilter] = useState<'all' | 'correct' | 'wrong' | 'skipped'>('all');
 
-  const items = (exam?.questions ?? []).map((q, idx) => {
-    const chosen = submission.answers[idx] ?? -1;
-    const status: 'correct' | 'wrong' | 'skipped' =
-      chosen === -1 ? 'skipped' : chosen === q.correctIndex ? 'correct' : 'wrong';
-    return { q, idx, chosen, status };
-  });
+  const hasSubsetIndices =
+    Array.isArray(submission.questionIndices) &&
+    submission.questionIndices.length === submission.answers.length &&
+    Boolean(exam);
+
+  const items =
+    hasSubsetIndices && exam
+      ? submission.questionIndices!
+          .map((origIdx, slotIdx) => {
+            const q = exam.questions[origIdx];
+            if (!q) return null;
+            const chosen = submission.answers[slotIdx] ?? -1;
+            const status: 'correct' | 'wrong' | 'skipped' =
+              chosen === -1 ? 'skipped' : chosen === q.correctIndex ? 'correct' : 'wrong';
+            return { q, idx: slotIdx, chosen, status };
+          })
+          .filter(
+            (
+              item
+            ): item is {
+              q: ExamDoc['questions'][number];
+              idx: number;
+              chosen: number;
+              status: 'correct' | 'wrong' | 'skipped';
+            } => item !== null
+          )
+      : (exam?.questions ?? []).map((q, idx) => {
+          const chosen = submission.answers[idx] ?? -1;
+          const status: 'correct' | 'wrong' | 'skipped' =
+            chosen === -1 ? 'skipped' : chosen === q.correctIndex ? 'correct' : 'wrong';
+          return { q, idx, chosen, status };
+        });
 
   const filteredItems = items.filter((item) =>
     filter === 'all' ? true : item.status === filter

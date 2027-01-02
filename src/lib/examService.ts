@@ -27,6 +27,7 @@ import {
   LIMITS,
   MCQQuestion,
   PublicExamSummary,
+  QuestionBankEntry,
   SpreadsheetImportResult,
   SubmissionDoc,
   TraineeExamStatus,
@@ -265,6 +266,44 @@ function bearerHeaders(token: string): Record<string, string> {
   return {
     Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json',
+  };
+}
+
+export function getEffectiveExamQuestionCount(exam: {
+  questionCount?: number;
+  questions?: unknown[];
+  questionsToServe?: number | null;
+}): number {
+  const poolSize =
+    Array.isArray(exam.questions) && exam.questions.length > 0
+      ? exam.questions.length
+      : Number(exam.questionCount || 0);
+  const raw = exam.questionsToServe;
+  if (typeof raw === 'number' && Number.isInteger(raw) && raw > 0 && raw < poolSize) {
+    return raw;
+  }
+  return poolSize;
+}
+
+export async function listQuestionBank(token: string): Promise<{
+  questions: QuestionBankEntry[];
+  exams: Array<{ examId: string; examTitle: string; category: string; subject: string; count: number }>;
+}> {
+  const res = await fetch('/api/local/question-bank', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (res.status === 401) throw new AdminUnauthorizedError();
+  if (!res.ok) {
+    const data = await safeParseJson<{ error?: string }>(res).catch(() => ({ error: undefined }));
+    throw new Error(data?.error || 'Failed to load question bank.');
+  }
+  const data = await safeParseJson<{
+    questions?: QuestionBankEntry[];
+    exams?: Array<{ examId: string; examTitle: string; category: string; subject: string; count: number }>;
+  }>(res);
+  return {
+    questions: Array.isArray(data?.questions) ? data.questions : [],
+    exams: Array.isArray(data?.exams) ? data.exams : [],
   };
 }
 
@@ -510,13 +549,15 @@ export async function startOrResumeExamSession(
     }
   }
 
+  const serveCount = getEffectiveExamQuestionCount(exam);
   const backup = readLocalSessionBackup(exam.id, cleanName, cleanRoll);
-  if (backup && backup.totalQuestions === exam.questions.length) {
+  if (backup && backup.questionOrder.length === serveCount && backup.savedAnswers.length === exam.questions.length) {
     return { resumed: true, session: backup };
   }
 
   const now = Date.now();
   const durationSeconds = exam.durationMinutes * 60;
+  const fallbackOrder = initialQuestionOrder.slice(0, serveCount);
   const fresh: ExamSessionDoc = {
     sessionKey: `local_${exam.id}`,
     examId: exam.id,
@@ -525,8 +566,8 @@ export async function startOrResumeExamSession(
     examOwnerId: exam.ownerId,
     studentName: cleanName,
     studentRollNo: cleanRoll,
-    totalQuestions: exam.questions.length,
-    questionOrder: initialQuestionOrder,
+    totalQuestions: fallbackOrder.length,
+    questionOrder: fallbackOrder,
     savedAnswers: Array(exam.questions.length).fill(-1),
     visitedIndices: [],
     markedIndices: [],
@@ -559,10 +600,10 @@ export async function saveExamSessionProgress(
   let answeredCount = 0;
   let markedCount = 0;
   let visitedCount = 0;
-  for (let i = 0; i < exam.questions.length; i++) {
-    if (markedSet.has(i)) markedCount++;
-    else if (payload.savedAnswers[i] !== -1) answeredCount++;
-    else if (visitedSet.has(i)) visitedCount++;
+  for (const idx of payload.questionOrder) {
+    if (markedSet.has(idx)) markedCount++;
+    else if (payload.savedAnswers[idx] !== -1) answeredCount++;
+    else if (visitedSet.has(idx)) visitedCount++;
   }
 
   writeLocalSessionBackup({
@@ -573,7 +614,7 @@ export async function saveExamSessionProgress(
     examOwnerId: exam.ownerId,
     studentName: payload.studentName.trim(),
     studentRollNo: payload.studentRollNo.trim(),
-    totalQuestions: exam.questions.length,
+    totalQuestions: payload.questionOrder.length,
     questionOrder: payload.questionOrder,
     savedAnswers: payload.savedAnswers,
     visitedIndices: payload.visitedIndices,
@@ -906,8 +947,9 @@ export async function submitExamAttempt(
   exam: ExamDoc,
   studentName: string,
   studentRollNo: string,
-  answersByOriginalIndex: number[],
-  timeTakenSeconds: number
+  answersInOrder: number[],
+  timeTakenSeconds: number,
+  questionIndices?: number[]
 ): Promise<SubmissionDoc> {
   if (exam.ownerId === 'local_host') {
     const res = await fetch(`/api/local/exams/${encodeURIComponent(exam.id)}/submit`, {
@@ -916,7 +958,8 @@ export async function submitExamAttempt(
       body: JSON.stringify({
         studentName: studentName.trim().slice(0, LIMITS.STUDENT_NAME_MAX),
         studentRollNo: studentRollNo.trim().slice(0, LIMITS.STUDENT_ROLL_MAX),
-        answers: answersByOriginalIndex,
+        answers: answersInOrder,
+        questionIndices,
         timeTakenSeconds,
       }),
     });
@@ -938,7 +981,7 @@ export async function submitExamAttempt(
 
   const totalQuestions = exam.questions.length;
   const normalizedAnswers: number[] = exam.questions.map((_q, idx) => {
-    const val = answersByOriginalIndex[idx];
+    const val = answersInOrder[idx];
     return typeof val === 'number' && Number.isInteger(val) && val >= -1 && val <= 10
       ? val
       : -1;

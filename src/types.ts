@@ -18,6 +18,7 @@ export interface ExamDoc {
   marksPerQuestion: number;
   negativeMarking: number;
   shuffleQuestions: boolean;
+  questionsToServe?: number | null;
   showResultBreakdown: boolean;
   isPublished: boolean;
   questionCount: number;
@@ -36,6 +37,7 @@ export interface ExamDraft {
   marksPerQuestion: number;
   negativeMarking: number;
   shuffleQuestions: boolean;
+  questionsToServe?: number | null;
   showResultBreakdown: boolean;
   isPublished: boolean;
   questions: MCQQuestion[];
@@ -58,7 +60,8 @@ export interface SubmissionDoc {
   percentage: number;
   passed: boolean;
   timeTakenSeconds: number;
-  answers: number[]; // index selected per exam question, -1 if skipped
+  answers: number[]; // index selected per served question, -1 if skipped
+  questionIndices?: number[]; // original pool indices served in order
   submittedAtMs: number;
 }
 
@@ -117,7 +120,20 @@ export interface PublicExamSummary {
   durationMinutes: number;
   passingPercent: number;
   questionCount: number;
+  questionsToServe?: number | null;
   createdAtMs: number;
+}
+
+export interface QuestionBankEntry {
+  id: string;
+  examId: string;
+  examTitle: string;
+  category: string;
+  subject: string;
+  order: number;
+  text: string;
+  options: string[];
+  correctIndex: number;
 }
 
 export interface ImportedModuleGroup {
@@ -163,6 +179,6 @@ export const LIMITS = {
   MAX_MARKS: 100,
   MIN_NEGATIVE: 0,
   MAX_NEGATIVE: 10,
-  MAX_QUESTIONS: 300,
+  MAX_QUESTIONS: 2000,
   ID_PATTERN: /^[a-zA-Z0-9_-]+$/,
 } as const;

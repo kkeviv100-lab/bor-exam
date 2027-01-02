@@ -59,6 +59,7 @@ import {
   forceSubmitLocalSession,
   formatDurationClock,
   formatDurationHuman,
+  getEffectiveExamQuestionCount,
   getExamById,
   getLocalAdminStatus,
   getLocalExamById,
@@ -96,9 +97,122 @@ interface AdminDashboardProps {
   authReady: boolean;
   onOpenExam: (examId: string) => void;
   onOpenTraineePortal: () => void;
+  onNavigateUrl: (url: string, options?: { replace?: boolean }) => void;
 }
 
 type AdminTab = 'exams' | 'create' | 'process' | 'results' | 'trainees';
+
+function parseAdminLocation(): {
+  wantsLogin: boolean;
+  tab: AdminTab;
+  categoryView: string | null;
+  editExamId: string | null;
+  resultsExamId: string | null;
+} {
+  if (typeof window === 'undefined') {
+    return {
+      wantsLogin: false,
+      tab: 'exams',
+      categoryView: null,
+      editExamId: null,
+      resultsExamId: null,
+    };
+  }
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const hash = window.location.hash;
+  const params = new URLSearchParams(window.location.search);
+
+  if (pathname === '/admin' || pathname === '/admin/login' || /^#\/admin\/?$/.test(hash)) {
+    return {
+      wantsLogin: true,
+      tab: 'exams',
+      categoryView: null,
+      editExamId: null,
+      resultsExamId: null,
+    };
+  }
+  if (pathname === '/admin/create') {
+    return {
+      wantsLogin: true,
+      tab: 'create',
+      categoryView: null,
+      editExamId: params.get('edit'),
+      resultsExamId: null,
+    };
+  }
+  if (pathname === '/admin/process') {
+    return {
+      wantsLogin: true,
+      tab: 'process',
+      categoryView: null,
+      editExamId: null,
+      resultsExamId: null,
+    };
+  }
+  if (pathname === '/admin/results') {
+    return {
+      wantsLogin: true,
+      tab: 'results',
+      categoryView: null,
+      editExamId: null,
+      resultsExamId: params.get('exam'),
+    };
+  }
+  if (pathname === '/admin/trainees') {
+    return {
+      wantsLogin: true,
+      tab: 'trainees',
+      categoryView: null,
+      editExamId: null,
+      resultsExamId: null,
+    };
+  }
+  if (pathname === '/admin/exams') {
+    const rawCat = params.get('category');
+    return {
+      wantsLogin: true,
+      tab: 'exams',
+      categoryView: rawCat === 'all' ? '__ALL__' : rawCat || null,
+      editExamId: null,
+      resultsExamId: null,
+    };
+  }
+  return {
+    wantsLogin: false,
+    tab: 'exams',
+    categoryView: null,
+    editExamId: null,
+    resultsExamId: null,
+  };
+}
+
+function buildAdminUrl(
+  tab: AdminTab,
+  opts?: { categoryView?: string | null; editId?: string | null; resultsExamId?: string | null }
+): string {
+  if (tab === 'exams') {
+    const cat = opts?.categoryView;
+    if (cat) {
+      return `/admin/exams?category=${cat === '__ALL__' ? 'all' : encodeURIComponent(cat)}`;
+    }
+    return '/admin/exams';
+  }
+  if (tab === 'create') {
+    if (opts?.editId) {
+      return `/admin/create?edit=${encodeURIComponent(opts.editId)}`;
+    }
+    return '/admin/create';
+  }
+  if (tab === 'process') return '/admin/process';
+  if (tab === 'results') {
+    if (opts?.resultsExamId && opts.resultsExamId !== 'all') {
+      return `/admin/results?exam=${encodeURIComponent(opts.resultsExamId)}`;
+    }
+    return '/admin/results';
+  }
+  if (tab === 'trainees') return '/admin/trainees';
+  return '/admin/exams';
+}
 
 function formatRelativeTime(timestampMs: number, nowMs: number): string {
   const diffSec = Math.max(0, Math.floor((nowMs - timestampMs) / 1000));
@@ -115,8 +229,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   authReady,
   onOpenExam,
   onOpenTraineePortal,
+  onNavigateUrl,
 }) => {
-  const [activeTab, setActiveTab] = useState<AdminTab>('exams');
+  const [activeTab, setActiveTab] = useState<AdminTab>(() => parseAdminLocation().tab);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Local No-Gmail Admin session (tab-scoped in sessionStorage, cleared on tab close or sign-out)
@@ -142,10 +257,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [passcodeInput, setPasscodeInput] = useState('');
   const [confirmPasscodeInput, setConfirmPasscodeInput] = useState('');
   const [showPasscode, setShowPasscode] = useState(false);
-  const [showAdminLoginPage, setShowAdminLoginPage] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return /^\/admin\/?$/.test(window.location.pathname) || /^#\/admin\/?$/.test(window.location.hash);
-  });
+  const [showAdminLoginPage, setShowAdminLoginPage] = useState<boolean>(
+    () => parseAdminLocation().wantsLogin
+  );
   const [passcodeBusy, setPasscodeBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [signingInGoogle, setSigningInGoogle] = useState(false);
@@ -179,13 +293,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [directCodeInput, setDirectCodeInput] = useState('');
 
   // Exam list filters & UI states
-  const [selectedCategoryView, setSelectedCategoryView] = useState<string | null>(null);
+  const [selectedCategoryView, setSelectedCategoryView] = useState<string | null>(
+    () => parseAdminLocation().categoryView
+  );
   const [examSortKey, setExamSortKey] = useState<
     'createdAt' | 'title' | 'questions' | 'timer' | 'status'
   >('createdAt');
   const [examSortDir, setExamSortDir] = useState<'asc' | 'desc'>('desc');
   const [examSearch, setExamSearch] = useState('');
-  const [examCategoryFilter, setExamCategoryFilter] = useState<string>('all');
+  const [examCategoryFilter, setExamCategoryFilter] = useState<string>(() => {
+    const cv = parseAdminLocation().categoryView;
+    return cv && cv !== '__ALL__' ? cv : 'all';
+  });
   const [examModuleFilter, setExamModuleFilter] = useState<string>('all');
   const [examStatusFilter, setExamStatusFilter] = useState<'all' | 'published' | 'paused'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -198,6 +317,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [loadingExamDetailId, setLoadingExamDetailId] = useState<string | null>(null);
   const [durationDrafts, setDurationDrafts] = useState<Record<string, string>>({});
   const [savingTimerId, setSavingTimerId] = useState<string | null>(null);
+  const [serveDrafts, setServeDrafts] = useState<Record<string, string>>({});
+  const [savingServeId, setSavingServeId] = useState<string | null>(null);
   const [togglingShuffleId, setTogglingShuffleId] = useState<string | null>(null);
   const [downloadingExamId, setDownloadingExamId] = useState<string | null>(null);
 
@@ -212,7 +333,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [bulkBusySessions, setBulkBusySessions] = useState(false);
 
   // Results filters & inspector
-  const [resultsExamFilter, setResultsExamFilter] = useState<string>('all');
+  const [resultsExamFilter, setResultsExamFilter] = useState<string>(
+    () => parseAdminLocation().resultsExamId || 'all'
+  );
   const [resultsSearch, setResultsSearch] = useState('');
   const [inspectingSubmission, setInspectingSubmission] = useState<SubmissionDoc | null>(null);
   const [inspectedExamOverride, setInspectedExamOverride] = useState<ExamDoc | null>(null);
@@ -313,6 +436,117 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
     refreshDashboard(localToken, user);
   }, [authReady, localToken, user, refreshDashboard]);
+
+  const navigateTab = useCallback(
+    (
+      nextTab: AdminTab,
+      opts?: {
+        categoryView?: string | null;
+        editId?: string | null;
+        resultsExamId?: string | null;
+        keepEditing?: boolean;
+        replace?: boolean;
+      }
+    ) => {
+      if (!opts?.keepEditing) {
+        setEditingExam(null);
+      }
+      if (opts?.categoryView !== undefined) {
+        setSelectedCategoryView(opts.categoryView);
+        setExamCategoryFilter(
+          opts.categoryView && opts.categoryView !== '__ALL__' ? opts.categoryView : 'all'
+        );
+        setExamModuleFilter('all');
+        setSelectedExamIds(new Set());
+        setConfirmBulkDeleteExams(false);
+      }
+      if (opts?.resultsExamId !== undefined) {
+        setResultsExamFilter(opts.resultsExamId || 'all');
+      }
+      setActiveTab(nextTab);
+      onNavigateUrl(
+        buildAdminUrl(nextTab, {
+          categoryView:
+            opts?.categoryView !== undefined ? opts.categoryView : selectedCategoryView,
+          editId: opts?.editId,
+          resultsExamId:
+            opts?.resultsExamId !== undefined ? opts.resultsExamId : resultsExamFilter,
+        }),
+        { replace: opts?.replace }
+      );
+    },
+    [onNavigateUrl, resultsExamFilter, selectedCategoryView]
+  );
+
+  // Sync admin state when browser Back / Forward is pressed
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseAdminLocation();
+      setShowAdminLoginPage(parsed.wantsLogin);
+      setActiveTab(parsed.tab);
+      setSelectedCategoryView(parsed.categoryView);
+      setExamCategoryFilter(
+        parsed.categoryView && parsed.categoryView !== '__ALL__' ? parsed.categoryView : 'all'
+      );
+      if (parsed.resultsExamId !== null) {
+        setResultsExamFilter(parsed.resultsExamId);
+      }
+      if (parsed.tab !== 'create' || !parsed.editExamId) {
+        setEditingExam(null);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('hashchange', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('hashchange', handlePopState);
+    };
+  }, []);
+
+  // Ensure authenticated Admin sessions always show an /admin/* URL instead of bare /
+  useEffect(() => {
+    if (!authReady || !isAuthenticated) return;
+    const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (pathname === '/' || pathname === '/admin' || pathname === '/admin/login') {
+      onNavigateUrl(
+        buildAdminUrl(activeTab, {
+          categoryView: selectedCategoryView,
+          editId: editingExam?.id ?? parseAdminLocation().editExamId,
+          resultsExamId: resultsExamFilter,
+        }),
+        { replace: true }
+      );
+    }
+  }, [
+    authReady,
+    isAuthenticated,
+    activeTab,
+    selectedCategoryView,
+    editingExam?.id,
+    resultsExamFilter,
+    onNavigateUrl,
+  ]);
+
+  // Restore deep-linked ?edit=<examId> after refresh
+  useEffect(() => {
+    if (!isAuthenticated || activeTab !== 'create' || editingExam) return;
+    const editId = parseAdminLocation().editExamId;
+    if (!editId) return;
+    const matched = exams.find((e) => e.id === editId);
+    if (!matched) return;
+    if ((matched.questions && matched.questions.length > 0) || !localToken || matched.ownerId !== 'local_host') {
+      setEditingExam(matched);
+      return;
+    }
+    void getLocalExamById(matched.id, localToken)
+      .then((fullExam) => {
+        setExams((prev) => prev.map((e) => (e.id === fullExam.id ? fullExam : e)));
+        setEditingExam(fullExam);
+      })
+      .catch(() => {
+        setEditingExam(matched);
+      });
+  }, [isAuthenticated, activeTab, editingExam, exams, localToken]);
 
   const traineePortalUrl = useMemo(() => {
     const isLocalhost =
@@ -448,6 +682,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setPasscodeInput('');
       setConfirmPasscodeInput('');
       setShowAdminLoginPage(false);
+      onNavigateUrl(
+        buildAdminUrl(activeTab, {
+          categoryView: selectedCategoryView,
+          editId: parseAdminLocation().editExamId,
+          resultsExamId: resultsExamFilter,
+        }),
+        { replace: true }
+      );
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : 'Unable to sign in.');
     } finally {
@@ -485,6 +727,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
     setActionError(null);
     setShowAdminLoginPage(false);
+    setEditingExam(null);
+    setSelectedCategoryView(null);
+    setActiveTab('exams');
+    onNavigateUrl('/');
     listPublicLocalExams().then(setPublicExams);
   };
 
@@ -524,7 +770,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setEditorFocusSection(focusSection);
     if ((exam.questions && exam.questions.length > 0) || !localToken || exam.ownerId !== 'local_host') {
       setEditingExam(exam);
-      setActiveTab('create');
+      navigateTab('create', { editId: exam.id, keepEditing: true });
       return;
     }
     setActionError(null);
@@ -533,7 +779,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const fullExam = await getLocalExamById(exam.id, localToken);
       setExams((prev) => prev.map((e) => (e.id === fullExam.id ? fullExam : e)));
       setEditingExam(fullExam);
-      setActiveTab('create');
+      navigateTab('create', { editId: fullExam.id, keepEditing: true });
     } catch (err) {
       if (err instanceof AdminUnauthorizedError) {
         clearExpiredLocalSession(err.message);
@@ -572,6 +818,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           marksPerQuestion: full.marksPerQuestion,
           negativeMarking: full.negativeMarking,
           shuffleQuestions: full.shuffleQuestions,
+          questionsToServe: full.questionsToServe ?? null,
           showResultBreakdown: full.showResultBreakdown,
           isPublished: full.isPublished,
           questions: full.questions,
@@ -618,6 +865,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           marksPerQuestion: full.marksPerQuestion,
           negativeMarking: full.negativeMarking,
           shuffleQuestions: next,
+          questionsToServe: full.questionsToServe ?? null,
           showResultBreakdown: full.showResultBreakdown,
           isPublished: full.isPublished,
           questions: full.questions,
@@ -634,6 +882,55 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     } finally {
       setTogglingShuffleId(null);
+    }
+  };
+
+  const handleSaveExamServeCount = async (exam: ExamDoc) => {
+    const raw = (serveDrafts[exam.id] ?? (exam.questionsToServe ? String(exam.questionsToServe) : '')).trim();
+    const parsed = raw === '' ? null : Math.round(Number(raw));
+    if (
+      parsed !== null &&
+      (!Number.isFinite(parsed) || parsed < 1 || parsed > exam.questionCount)
+    ) {
+      setActionError(`Serve count must be between 1 and ${exam.questionCount} (or blank for All).`);
+      return;
+    }
+    const nextServeCount = parsed !== null && parsed < exam.questionCount ? parsed : null;
+    const shouldAutoRandomize = nextServeCount !== null && !exam.shuffleQuestions;
+    const nextShuffle = shouldAutoRandomize ? true : exam.shuffleQuestions;
+    setActionError(null);
+    setSavingServeId(exam.id);
+    try {
+      if (exam.ownerId === 'local_host' && localToken) {
+        await updateLocalExam(
+          exam.id,
+          {
+            questionsToServe: nextServeCount,
+            ...(shouldAutoRandomize ? { shuffleQuestions: true } : {}),
+          },
+          localToken
+        );
+      }
+      setExams((prev) =>
+        prev.map((e) =>
+          e.id === exam.id
+            ? { ...e, questionsToServe: nextServeCount, shuffleQuestions: nextShuffle }
+            : e
+        )
+      );
+      setServeDrafts((prev) => {
+        const next = { ...prev };
+        delete next[exam.id];
+        return next;
+      });
+    } catch (err) {
+      if (err instanceof AdminUnauthorizedError) {
+        clearExpiredLocalSession(err.message);
+      } else {
+        setActionError(err instanceof Error ? err.message : 'Unable to update question limit.');
+      }
+    } finally {
+      setSavingServeId(null);
     }
   };
 
@@ -1213,7 +1510,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     const openAdminLogin = () => {
       setAuthError(null);
       setShowAdminLoginPage(true);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      onNavigateUrl('/admin/login');
     };
 
     if (showAdminLoginPage) {
@@ -1240,6 +1537,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onClick={() => {
                   setAuthError(null);
                   setShowAdminLoginPage(false);
+                  onNavigateUrl('/');
                 }}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#064E4B] bg-white hover:bg-teal-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
@@ -1683,7 +1981,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="mt-5 pt-4 border-t border-slate-100 space-y-3">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600 tabular-nums">
                       <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium">
-                        {exam.questionCount} MCQs
+                        {getEffectiveExamQuestionCount(exam)} MCQs
                       </span>
                       <span className="px-2 py-0.5 rounded-md bg-slate-100 font-medium">
                         {exam.durationMinutes} min
@@ -1749,10 +2047,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <nav className="flex-1 overflow-y-auto p-4 space-y-1">
           <button
             type="button"
-            onClick={() => {
-              setEditingExam(null);
-              setActiveTab('exams');
-            }}
+            onClick={() => navigateTab('exams', { categoryView: null })}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
               activeTab === 'exams'
                 ? 'bg-teal-50 text-[#064E4B]'
@@ -1768,10 +2063,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             type="button"
-            onClick={() => {
-              setEditingExam(null);
-              setActiveTab('create');
-            }}
+            onClick={() => navigateTab('create')}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
               activeTab === 'create'
                 ? 'bg-teal-50 text-[#064E4B]'
@@ -1784,10 +2076,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             type="button"
-            onClick={() => {
-              setEditingExam(null);
-              setActiveTab('process');
-            }}
+            onClick={() => navigateTab('process')}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
               activeTab === 'process'
                 ? 'bg-teal-50 text-[#064E4B]'
@@ -1809,10 +2098,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             type="button"
-            onClick={() => {
-              setEditingExam(null);
-              setActiveTab('results');
-            }}
+            onClick={() => navigateTab('results', { resultsExamId: 'all' })}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
               activeTab === 'results'
                 ? 'bg-teal-50 text-[#064E4B]'
@@ -1828,10 +2114,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <button
             type="button"
-            onClick={() => {
-              setEditingExam(null);
-              setActiveTab('trainees');
-            }}
+            onClick={() => navigateTab('trainees')}
             className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
               activeTab === 'trainees'
                 ? 'bg-teal-50 text-[#064E4B]'
@@ -1905,8 +2188,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => {
-                      setEditingExam(null);
-                      setActiveTab(item.id);
+                      navigateTab(item.id, item.id === 'exams' ? { categoryView: null } : undefined);
                       setMobileMenuOpen(false);
                     }}
                     className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-lg cursor-pointer ${
@@ -1982,10 +2264,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {activeTab !== 'create' && (
               <button
                 type="button"
-                onClick={() => {
-                  setEditingExam(null);
-                  setActiveTab('create');
-                }}
+                onClick={() => navigateTab('create')}
                 className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <FilePlus2 className="w-4 h-4" />
@@ -2010,10 +2289,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               key={t.id}
               type="button"
-              onClick={() => {
-                setEditingExam(null);
-                setActiveTab(t.id);
-              }}
+              onClick={() => navigateTab(t.id, t.id === 'exams' ? { categoryView: null } : undefined)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === t.id
                   ? 'bg-[#064E4B] text-white'
@@ -2068,8 +2344,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="button"
                   onClick={() => {
                     setExamStatusFilter('all');
-                    setSelectedCategoryView('__ALL__');
-                    setExamCategoryFilter('all');
+                    navigateTab('exams', { categoryView: '__ALL__' });
                   }}
                   className="text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 sm:p-5 transition-colors cursor-pointer"
                 >
@@ -2087,7 +2362,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('process')}
+                  onClick={() => navigateTab('process')}
                   className="text-left bg-white border border-slate-200 hover:border-amber-300 rounded-xl p-4 sm:p-5 transition-colors cursor-pointer"
                 >
                   <div className="text-xs font-medium text-slate-500 flex items-center justify-between">
@@ -2101,7 +2376,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('results')}
+                  onClick={() => navigateTab('results', { resultsExamId: 'all' })}
                   className="text-left bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 sm:p-5 transition-colors cursor-pointer"
                 >
                   <div className="text-xs font-medium text-slate-500">Final Results</div>
@@ -2134,11 +2409,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </div>
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedCategoryView('__ALL__');
-                        setExamCategoryFilter('all');
-                        setExamModuleFilter('all');
-                      }}
+                      onClick={() => navigateTab('exams', { categoryView: '__ALL__' })}
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#064E4B] bg-white border border-slate-300 hover:border-[#064E4B] hover:bg-teal-50/50 rounded-lg transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
                     >
                       View All Exams Table ({exams.length})
@@ -2173,13 +2444,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <button
                             key={cat}
                             type="button"
-                            onClick={() => {
-                              setSelectedCategoryView(cat);
-                              setExamCategoryFilter(cat);
-                              setExamModuleFilter('all');
-                              setSelectedExamIds(new Set());
-                              setConfirmBulkDeleteExams(false);
-                            }}
+                            onClick={() => navigateTab('exams', { categoryView: cat })}
                             className="text-left bg-white border border-slate-200 hover:border-[#064E4B] hover:shadow-md rounded-2xl p-5 sm:p-6 transition-all cursor-pointer flex flex-col justify-between gap-4 group"
                           >
                             <div>
@@ -2244,13 +2509,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelectedCategoryView(null);
-                        setExamCategoryFilter('all');
-                        setExamModuleFilter('all');
-                        setSelectedExamIds(new Set());
-                        setConfirmBulkDeleteExams(false);
-                      }}
+                      onClick={() => navigateTab('exams', { categoryView: null })}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
@@ -2474,10 +2733,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {exams.length === 0 && (
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditingExam(null);
-                          setActiveTab('create');
-                        }}
+                        onClick={() => navigateTab('create')}
                         className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#064E4B] hover:bg-[#053D3A] rounded-lg transition-colors cursor-pointer"
                       >
                         <FilePlus2 className="w-4 h-4" />
@@ -2517,7 +2773,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 onClick={() => toggleExamSort('questions')}
                                 className="inline-flex items-center gap-1 hover:text-slate-900 cursor-pointer uppercase"
                               >
-                                Questions
+                                Pool Qs
                                 <span>
                                   {examSortKey === 'questions'
                                     ? examSortDir === 'asc'
@@ -2527,6 +2783,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 </span>
                               </button>
                             </th>
+                            <th className="py-3 px-3">Exam Qs / Login</th>
                             <th className="py-3 px-3">
                               <button
                                 type="button"
@@ -2573,6 +2830,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             const timerDirty =
                               durationDrafts[exam.id] !== undefined &&
                               Number(durationDrafts[exam.id]) !== exam.durationMinutes;
+                            const currentServeStr = exam.questionsToServe ? String(exam.questionsToServe) : '';
+                            const draftServeVal = serveDrafts[exam.id] ?? currentServeStr;
+                            const serveDirty =
+                              serveDrafts[exam.id] !== undefined &&
+                              serveDrafts[exam.id].trim() !== currentServeStr;
 
                             return (
                               <tr
@@ -2619,10 +2881,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                     <span aria-hidden="true">·</span>
                                     <button
                                       type="button"
-                                      onClick={() => {
-                                        setResultsExamFilter(exam.id);
-                                        setActiveTab('results');
-                                      }}
+                                      onClick={() =>
+                                        navigateTab('results', { resultsExamId: exam.id })
+                                      }
                                       className="text-[#064E4B] font-semibold hover:underline cursor-pointer"
                                     >
                                       {attempts} result{attempts === 1 ? '' : 's'}
@@ -2636,7 +2897,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 <td className="py-3.5 px-3 whitespace-nowrap align-middle">
                                   <div className="flex flex-col items-start gap-1.5">
                                     <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-xs font-mono font-semibold tabular-nums">
-                                      {exam.questionCount} Qs
+                                      {exam.questionCount} Pool Qs
                                     </span>
                                     {canManage && (
                                       <button
@@ -2650,6 +2911,61 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                       </button>
                                     )}
                                   </div>
+                                </td>
+
+                                <td className="py-3.5 px-3 whitespace-nowrap align-middle">
+                                  {canManage && exam.ownerId === 'local_host' ? (
+                                    <div className="flex flex-col items-start gap-1">
+                                      <div className="inline-flex items-center gap-1">
+                                        <input
+                                          type="number"
+                                          min={1}
+                                          max={exam.questionCount}
+                                          placeholder="All"
+                                          aria-label={`Questions per student for ${exam.title}`}
+                                          value={draftServeVal}
+                                          onChange={(e) =>
+                                            setServeDrafts((prev) => ({
+                                              ...prev,
+                                              [exam.id]: e.target.value,
+                                            }))
+                                          }
+                                          onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                              e.preventDefault();
+                                              handleSaveExamServeCount(exam);
+                                            }
+                                          }}
+                                          className="w-16 px-2 py-1 text-xs font-mono tabular-nums border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064E4B]/20 focus:border-[#064E4B]"
+                                        />
+                                        <button
+                                          type="button"
+                                          disabled={savingServeId === exam.id || !serveDirty}
+                                          onClick={() => handleSaveExamServeCount(exam)}
+                                          className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer disabled:opacity-40 ${
+                                            serveDirty
+                                              ? 'bg-[#064E4B] text-white hover:bg-[#053D3A]'
+                                              : 'bg-slate-100 text-slate-600'
+                                          }`}
+                                        >
+                                          {savingServeId === exam.id ? '...' : 'Set'}
+                                        </button>
+                                      </div>
+                                      <span className="text-[10px] font-medium text-slate-500">
+                                        {exam.questionsToServe && exam.questionsToServe < exam.questionCount
+                                          ? exam.shuffleQuestions
+                                            ? `${exam.questionsToServe} unique / login`
+                                            : `First ${exam.questionsToServe} fixed`
+                                          : exam.shuffleQuestions
+                                          ? `All ${exam.questionCount} shuffled`
+                                          : `All ${exam.questionCount} fixed`}
+                                      </span>
+                                    </div>
+                                  ) : (
+                                    <span className="text-xs font-mono text-slate-700 tabular-nums">
+                                      {getEffectiveExamQuestionCount(exam)} Qs
+                                    </span>
+                                  )}
                                 </td>
 
                                 <td className="py-3.5 px-3 whitespace-nowrap align-middle">
@@ -2850,6 +3166,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         const timerDirty =
                           durationDrafts[exam.id] !== undefined &&
                           Number(durationDrafts[exam.id]) !== exam.durationMinutes;
+                        const currentServeStr = exam.questionsToServe ? String(exam.questionsToServe) : '';
+                        const draftServeVal = serveDrafts[exam.id] ?? currentServeStr;
+                        const serveDirty =
+                          serveDrafts[exam.id] !== undefined &&
+                          serveDrafts[exam.id].trim() !== currentServeStr;
 
                         return (
                           <div
@@ -2883,14 +3204,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                   <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-bold uppercase">
                                     {exam.category || 'Computer'}
                                   </span>
-                                  <span>{exam.questionCount} Qs</span>
+                                  <span>
+                                    {exam.questionsToServe && exam.questionsToServe < exam.questionCount
+                                      ? `${exam.questionsToServe} / ${exam.questionCount} Qs`
+                                      : `${exam.questionCount} Qs`}
+                                  </span>
                                   <span>·</span>
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      setResultsExamFilter(exam.id);
-                                      setActiveTab('results');
-                                    }}
+                                    onClick={() =>
+                                      navigateTab('results', { resultsExamId: exam.id })
+                                    }
                                     className="text-[#064E4B] font-semibold"
                                   >
                                     {attempts} results
@@ -2927,6 +3251,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             )}
 
                             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                              {canManage && exam.ownerId === 'local_host' && (
+                                <div className="inline-flex items-center gap-1">
+                                  <span className="text-[11px] text-slate-500">Show:</span>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    max={exam.questionCount}
+                                    placeholder="All"
+                                    value={draftServeVal}
+                                    onChange={(e) =>
+                                      setServeDrafts((prev) => ({
+                                        ...prev,
+                                        [exam.id]: e.target.value,
+                                      }))
+                                    }
+                                    className="w-14 px-2 py-1 text-xs font-mono border border-slate-300 rounded-md"
+                                  />
+                                  <button
+                                    type="button"
+                                    disabled={savingServeId === exam.id || !serveDirty}
+                                    onClick={() => handleSaveExamServeCount(exam)}
+                                    className={`px-2 py-1 text-xs font-semibold rounded-md disabled:opacity-40 ${
+                                      serveDirty
+                                        ? 'bg-[#064E4B] text-white'
+                                        : 'bg-slate-100 text-slate-600'
+                                    }`}
+                                  >
+                                    Set
+                                  </button>
+                                </div>
+                              )}
                               {canManage && (
                                 <div className="inline-flex items-center gap-1">
                                   <span className="text-[11px] text-slate-500">Timer:</span>
@@ -3081,13 +3436,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 key={`${editingExam?.id ?? 'new'}_${editorFocusSection}`}
                 editingExam={editingExam}
                 focusSection={editorFocusSection}
+                adminToken={localToken}
                 lanBaseUrl={primaryLanBase}
                 existingModules={availableModules}
                 onSave={handleSaveExam}
-                onCancel={() => {
-                  setEditingExam(null);
-                  setActiveTab('exams');
-                }}
+                onCancel={() => navigateTab('exams')}
                 onOpenExam={onOpenExam}
               />
             </Suspense>

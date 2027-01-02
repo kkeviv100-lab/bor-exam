@@ -11,11 +11,15 @@ async function startServer() {
   const publicDir = path.resolve(process.cwd(), 'public');
 
   const mountStaticFrontend = (staticDir: string) => {
-    app.use(express.static(staticDir));
+    const noStoreHeaders = (res: express.Response) => {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    };
+    app.use(express.static(staticDir, { setHeaders: noStoreHeaders }));
     if (fs.existsSync(publicDir)) {
-      app.use(express.static(publicDir));
+      app.use(express.static(publicDir, { setHeaders: noStoreHeaders }));
     }
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       res.sendFile(path.join(staticDir, 'index.html'));
     });
   };
@@ -103,13 +107,14 @@ async function startServer() {
       ? fs.readFileSync(templatePath, 'utf8')
       : '<!doctype html><html><head><meta charset="UTF-8" /></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>';
 
-    const cssTag = '<link rel="stylesheet" href="/app-styles.css" />';
+    const buildStamp = Date.now();
+    const cssTag = `<link rel="stylesheet" href="/app-styles.css?v=${buildStamp}" />`;
     const withCss = rawHtml.includes('</head>')
       ? rawHtml.replace('</head>', `    ${cssTag}\n  </head>`)
       : `${cssTag}\n${rawHtml}`;
     const finalHtml = withCss.replace(
       /<script\s+type="module"\s+src="\/src\/main\.tsx"\s*><\/script>/i,
-      '<script type="module" src="/assets/app.js"></script>'
+      `<script type="module" src="/assets/app.js?v=${buildStamp}"></script>`
     );
 
     fs.writeFileSync(path.join(targetDir, 'index.html'), finalHtml, 'utf8');

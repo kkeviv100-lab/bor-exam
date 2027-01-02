@@ -20,6 +20,7 @@ export interface MongoExamRecord {
   marksPerQuestion: number;
   negativeMarking: number;
   shuffleQuestions: boolean;
+  questionsToServe?: number | null;
   showResultBreakdown: boolean;
   isPublished: boolean;
   questionCount: number;
@@ -46,6 +47,7 @@ export interface MongoSubmissionRecord {
   passed: boolean;
   timeTakenSeconds: number;
   answers: number[];
+  questionIndices?: number[];
   submittedAtMs: number;
 }
 
@@ -100,7 +102,7 @@ interface AppConfigDoc {
   updatedAtMs: number;
 }
 
-interface MongoQuestionDoc {
+export interface MongoQuestionDoc {
   id: string;
   examId: string;
   examTitle: string;
@@ -260,6 +262,7 @@ export async function mongoListPublishedExamSummaries(): Promise<
     durationMinutes: number;
     passingPercent: number;
     questionCount: number;
+    questionsToServe?: number | null;
     createdAtMs: number;
   }>
 > {
@@ -279,6 +282,7 @@ export async function mongoListPublishedExamSummaries(): Promise<
           durationMinutes: 1,
           passingPercent: 1,
           questionCount: 1,
+          questionsToServe: 1,
           createdAtMs: 1,
         },
       }
@@ -295,8 +299,18 @@ export async function mongoListPublishedExamSummaries(): Promise<
     durationMinutes: exam.durationMinutes,
     passingPercent: exam.passingPercent,
     questionCount: exam.questionCount,
+    questionsToServe: exam.questionsToServe ?? null,
     createdAtMs: exam.createdAtMs,
   }));
+}
+
+export async function mongoListQuestionBank(): Promise<MongoQuestionDoc[]> {
+  const db = await getMongoDb();
+  const docs = await collections(db)
+    .questions.find({}, { projection: { _id: 0 } })
+    .sort({ examId: 1, order: 1 })
+    .toArray();
+  return docs as MongoQuestionDoc[];
 }
 
 export async function mongoFindExamById(examId: string): Promise<MongoExamRecord | null> {
